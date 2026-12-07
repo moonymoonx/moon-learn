@@ -1,0 +1,1823 @@
+{
+  "counts": {
+    "commands": 24,
+    "rules": 62,
+    "slopRules": 31,
+    "qualityRules": 31,
+    "referenceFiles": 45,
+    "agentFiles": 5,
+    "crates": 22,
+    "providers": 22,
+    "engineVersion": "0.1.35",
+    "skillLines": 70
+  },
+  "commands": [
+    {
+      "id": "init",
+      "category": "setup",
+      "categoryLabel": "Plan and setup",
+      "argumentHint": "",
+      "description": "Sets up a project for impeccable. Runs a multi-round discovery interview when context is missing and writes PRODUCT.md (strategic: users, brand, principles); pre-configures live mode; then recommends the best commands to run next. Every other command reads these files before doing work. Use once per project.",
+      "syntax": "/impeccable init",
+      "examplePrompt": "/impeccable init",
+      "referencePath": "skill/reference/init.md",
+      "symptoms": [
+        "setup",
+        "product.md",
+        "start project",
+        "onboarding"
+      ]
+    },
+    {
+      "id": "document",
+      "category": "setup",
+      "categoryLabel": "Plan and setup",
+      "argumentHint": "",
+      "description": "Generate a DESIGN.md file that captures the current visual design system. Auto-extracts colors, typography, spacing, radii, and component patterns from the codebase, then asks the user to confirm descriptive language for atmosphere and color character. Follows the Google Stitch DESIGN.md format so the file is tool-compatible. Use when you need a visual design spec an AI agent can follow to stay on-brand.",
+      "syntax": "/impeccable document",
+      "examplePrompt": "/impeccable document",
+      "referencePath": "skill/reference/document.md",
+      "symptoms": [
+        "design system",
+        "design.md",
+        "tokens",
+        "colors",
+        "brand"
+      ]
+    },
+    {
+      "id": "shape",
+      "category": "setup",
+      "categoryLabel": "Plan and setup",
+      "argumentHint": "[feature to shape]",
+      "description": "Plan UX and UI before code. Runs a discovery interview (one round by default), uses visual probes when available, and produces a user-confirmed design brief for implementation.",
+      "syntax": "/impeccable shape [feature to shape]",
+      "examplePrompt": "/impeccable shape a team permissions editor",
+      "referencePath": "skill/reference/shape.md",
+      "symptoms": [
+        "plan",
+        "spec",
+        "wireframe",
+        "before coding",
+        "ux plan"
+      ]
+    },
+    {
+      "id": "extract",
+      "category": "setup",
+      "categoryLabel": "Plan and setup",
+      "argumentHint": "[target]",
+      "description": "Pull reusable patterns, components, and design tokens into the design system. Identifies repeated patterns and consolidates them. Use when you have drift across the codebase and want to bring things back to a consistent system.",
+      "syntax": "/impeccable extract [target]",
+      "examplePrompt": "/impeccable extract the repeated badge and button styles",
+      "referencePath": "skill/reference/extract.md",
+      "symptoms": [
+        "components",
+        "tokens",
+        "reuse",
+        "cleanup",
+        "drift"
+      ]
+    },
+    {
+      "id": "critique",
+      "category": "review",
+      "categoryLabel": "Review",
+      "argumentHint": "[area (feature, page, component...)]",
+      "description": "Evaluate design from a UX perspective, assessing visual hierarchy, information architecture, emotional resonance, cognitive load, and overall quality with quantitative scoring, persona-based testing, automated anti-pattern detection, and actionable feedback. Use when the user asks to review, critique, evaluate, or give feedback on a design or component.",
+      "syntax": "/impeccable critique [area (feature, page, component...)]",
+      "examplePrompt": "/impeccable critique the checkout summary",
+      "referencePath": "skill/reference/critique.md",
+      "symptoms": [
+        "ux review",
+        "feedback",
+        "score",
+        "hierarchy",
+        "usability"
+      ]
+    },
+    {
+      "id": "audit",
+      "category": "review",
+      "categoryLabel": "Review",
+      "argumentHint": "[area (feature, page, component...)]",
+      "description": "Run technical quality checks across accessibility, performance, theming, responsive design, and anti-patterns. Generates a scored report with P0-P3 severity ratings and actionable plan. Use when the user wants an accessibility check, performance audit, or technical quality review.",
+      "syntax": "/impeccable audit [area (feature, page, component...)]",
+      "examplePrompt": "/impeccable audit the navigation and forms",
+      "referencePath": "skill/reference/audit.md",
+      "symptoms": [
+        "accessibility",
+        "contrast",
+        "performance",
+        "responsive",
+        "a11y"
+      ]
+    },
+    {
+      "id": "bolder",
+      "category": "steer",
+      "categoryLabel": "Steer",
+      "argumentHint": "[target]",
+      "description": "Amplify safe or boring designs to make them more visually interesting and stimulating. Increases impact while maintaining usability. Use when the user says the design looks bland, generic, too safe, lacks personality, or wants more visual impact and character.",
+      "syntax": "/impeccable bolder [target]",
+      "examplePrompt": "/impeccable bolder the pricing comparison section",
+      "referencePath": "skill/reference/bolder.md",
+      "symptoms": [
+        "bland",
+        "generic",
+        "safe",
+        "flat",
+        "boring",
+        "pop"
+      ]
+    },
+    {
+      "id": "quieter",
+      "category": "steer",
+      "categoryLabel": "Steer",
+      "argumentHint": "[target]",
+      "description": "Tones down visually aggressive or overstimulating designs, reducing intensity while preserving quality. Use when the user mentions too bold, too loud, overwhelming, aggressive, garish, or wants a calmer, more refined aesthetic.",
+      "syntax": "/impeccable quieter [target]",
+      "examplePrompt": "/impeccable quieter the dashboard summary cards",
+      "referencePath": "skill/reference/quieter.md",
+      "symptoms": [
+        "loud",
+        "noisy",
+        "busy",
+        "aggressive",
+        "overstimulating"
+      ]
+    },
+    {
+      "id": "distill",
+      "category": "steer",
+      "categoryLabel": "Steer",
+      "argumentHint": "[target]",
+      "description": "Strip designs to their essence by removing unnecessary complexity. Great design is simple, powerful, and clean. Use when the user asks to simplify, declutter, reduce noise, remove elements, or make a UI cleaner and more focused.",
+      "syntax": "/impeccable distill [target]",
+      "examplePrompt": "/impeccable distill the project settings page",
+      "referencePath": "skill/reference/distill.md",
+      "symptoms": [
+        "cluttered",
+        "complex",
+        "too many buttons",
+        "simplify"
+      ]
+    },
+    {
+      "id": "colorize",
+      "category": "steer",
+      "categoryLabel": "Steer",
+      "argumentHint": "[target]",
+      "description": "Add strategic color to features that are too monochromatic or lack visual interest, making interfaces more engaging and expressive. Use when the user mentions the design looking gray, dull, lacking warmth, needing more color, or wanting a more vibrant or expressive palette.",
+      "syntax": "/impeccable colorize [target]",
+      "examplePrompt": "/impeccable colorize the analytics overview",
+      "referencePath": "skill/reference/colorize.md",
+      "symptoms": [
+        "gray",
+        "monochrome",
+        "dull",
+        "washed out",
+        "color"
+      ]
+    },
+    {
+      "id": "typeset",
+      "category": "steer",
+      "categoryLabel": "Steer",
+      "argumentHint": "[target]",
+      "description": "Improves typography by fixing font choices, hierarchy, sizing, weight, and readability so text feels intentional. Use when the user mentions fonts, type, readability, text hierarchy, sizing looks off, or wants more polished, intentional typography.",
+      "syntax": "/impeccable typeset [target]",
+      "examplePrompt": "/impeccable typeset the documentation article header",
+      "referencePath": "skill/reference/typeset.md",
+      "symptoms": [
+        "fonts",
+        "typography",
+        "hierarchy",
+        "unreadable",
+        "headings"
+      ]
+    },
+    {
+      "id": "layout",
+      "category": "steer",
+      "categoryLabel": "Steer",
+      "argumentHint": "[target]",
+      "description": "Improve layout, spacing, and visual rhythm. Fixes monotonous grids, inconsistent spacing, and weak visual hierarchy. Use when the user mentions layout feeling off, spacing issues, visual hierarchy, crowded UI, alignment problems, or wanting better composition.",
+      "syntax": "/impeccable layout [target]",
+      "examplePrompt": "/impeccable layout the onboarding checklist grid",
+      "referencePath": "skill/reference/layout.md",
+      "symptoms": [
+        "spacing",
+        "alignment",
+        "cramped",
+        "grid",
+        "rhythm"
+      ]
+    },
+    {
+      "id": "animate",
+      "category": "steer",
+      "categoryLabel": "Steer",
+      "argumentHint": "[target]",
+      "description": "Review a feature and enhance it with purposeful animations, micro-interactions, and motion effects that improve usability and delight. Use when the user mentions adding animation, transitions, micro-interactions, motion design, hover effects, or making the UI feel more alive.",
+      "syntax": "/impeccable animate [target]",
+      "examplePrompt": "/impeccable animate the tab switch and drawer open",
+      "referencePath": "skill/reference/animate.md",
+      "symptoms": [
+        "motion",
+        "transitions",
+        "hover",
+        "static",
+        "stiff"
+      ]
+    },
+    {
+      "id": "delight",
+      "category": "steer",
+      "categoryLabel": "Steer",
+      "argumentHint": "[target]",
+      "description": "Add moments of joy, personality, and unexpected touches that make interfaces memorable and enjoyable to use. Elevates functional to delightful. Use when the user asks to add polish, personality, animations, micro-interactions, delight, or make an interface feel fun or memorable.",
+      "syntax": "/impeccable delight [target]",
+      "examplePrompt": "/impeccable delight the empty inbox state",
+      "referencePath": "skill/reference/delight.md",
+      "symptoms": [
+        "personality",
+        "dry",
+        "memorable",
+        "joy",
+        "micro-interaction"
+      ]
+    },
+    {
+      "id": "overdrive",
+      "category": "steer",
+      "categoryLabel": "Steer",
+      "argumentHint": "[target]",
+      "description": "Pushes interfaces past conventional limits with technically ambitious implementations — shaders, spring physics, scroll-driven reveals, 60fps animations. Use when the user wants to wow, impress, go all-out, or make something that feels extraordinary.",
+      "syntax": "/impeccable overdrive [target]",
+      "examplePrompt": "/impeccable overdrive the interactive product gallery",
+      "referencePath": "skill/reference/overdrive.md",
+      "symptoms": [
+        "ambitious",
+        "shader",
+        "physics",
+        "scroll",
+        "wow"
+      ]
+    },
+    {
+      "id": "polish",
+      "category": "finish",
+      "categoryLabel": "Finish",
+      "argumentHint": "[target]",
+      "description": "Performs a final quality pass fixing alignment, spacing, consistency, and micro-detail issues before shipping. Use when the user mentions polish, finishing touches, pre-launch review, something looks off, or wants to go from good to great.",
+      "syntax": "/impeccable polish [target]",
+      "examplePrompt": "/impeccable polish the account page before launch",
+      "referencePath": "skill/reference/polish.md",
+      "symptoms": [
+        "finishing touches",
+        "alignment",
+        "pre-launch",
+        "ship"
+      ]
+    },
+    {
+      "id": "harden",
+      "category": "finish",
+      "categoryLabel": "Finish",
+      "argumentHint": "[target]",
+      "description": "Make interfaces production-ready: error handling, i18n, text overflow, edge case management, and resilience under real-world data. Use when the user asks to harden, make production-ready, handle edge cases, add error states, or fix overflow and i18n issues.",
+      "syntax": "/impeccable harden [target]",
+      "examplePrompt": "/impeccable harden the billing form",
+      "referencePath": "skill/reference/harden.md",
+      "symptoms": [
+        "errors",
+        "edge cases",
+        "overflow",
+        "i18n",
+        "long text"
+      ]
+    },
+    {
+      "id": "clarify",
+      "category": "finish",
+      "categoryLabel": "Finish",
+      "argumentHint": "[target]",
+      "description": "Improve unclear UX copy, error messages, microcopy, labels, and instructions to make interfaces easier to understand. Use when the user mentions confusing text, unclear labels, bad error messages, hard-to-follow instructions, or wanting better UX writing.",
+      "syntax": "/impeccable clarify [target]",
+      "examplePrompt": "/impeccable clarify the export modal copy",
+      "referencePath": "skill/reference/clarify.md",
+      "symptoms": [
+        "copy",
+        "labels",
+        "error messages",
+        "wording",
+        "confusing"
+      ]
+    },
+    {
+      "id": "adapt",
+      "category": "finish",
+      "categoryLabel": "Finish",
+      "argumentHint": "[target] [context (mobile, tablet, print...)]",
+      "description": "Adapt designs to work across different screen sizes, devices, contexts, or platforms. Implements breakpoints, fluid layouts, and touch targets. Use when the user mentions responsive design, mobile layouts, breakpoints, viewport adaptation, or cross-device compatibility.",
+      "syntax": "/impeccable adapt [target] [context (mobile, tablet, print...)]",
+      "examplePrompt": "/impeccable adapt the data table for mobile viewports",
+      "referencePath": "skill/reference/adapt.md",
+      "symptoms": [
+        "mobile",
+        "tablet",
+        "responsive",
+        "breakpoints",
+        "small screen"
+      ]
+    },
+    {
+      "id": "optimize",
+      "category": "finish",
+      "categoryLabel": "Finish",
+      "argumentHint": "[target]",
+      "description": "Diagnoses and fixes UI performance across loading speed, rendering, animations, images, and bundle size. Use when the user mentions slow, laggy, janky, performance, bundle size, load time, or wants a faster, smoother experience.",
+      "syntax": "/impeccable optimize [target]",
+      "examplePrompt": "/impeccable optimize the image gallery route",
+      "referencePath": "skill/reference/optimize.md",
+      "symptoms": [
+        "slow",
+        "laggy",
+        "bundle size",
+        "performance",
+        "jank"
+      ]
+    },
+    {
+      "id": "onboard",
+      "category": "finish",
+      "categoryLabel": "Finish",
+      "argumentHint": "[target]",
+      "description": "Design onboarding flows, first-run experiences, and empty states that guide new users to value. Covers welcome screens, account setup, progressive disclosure, contextual tooltips, feature announcements, and activation moments. Use when the user mentions onboarding, first-time users, empty states, activation, getting started, new user flows, or the aha moment.",
+      "syntax": "/impeccable onboard [target]",
+      "examplePrompt": "/impeccable onboard a new team with zero projects yet",
+      "referencePath": "skill/reference/onboard.md",
+      "symptoms": [
+        "empty state",
+        "first run",
+        "welcome",
+        "setup flow"
+      ]
+    },
+    {
+      "id": "live",
+      "category": "live",
+      "categoryLabel": "Iterate live",
+      "argumentHint": "",
+      "description": "Interactive live variant mode. Select elements in the browser, pick a design action, and get AI-generated HTML+CSS variants hot-swapped via HMR. Requires a running dev server. Use when you want to visually experiment with design alternatives in real time.",
+      "syntax": "/impeccable live",
+      "examplePrompt": "/impeccable live",
+      "referencePath": "skill/reference/live.md",
+      "symptoms": [
+        "browser",
+        "variants",
+        "pick element",
+        "visual",
+        "hmr"
+      ]
+    },
+    {
+      "id": "generate",
+      "category": "live",
+      "categoryLabel": "Iterate live",
+      "argumentHint": "[count] [direction] variants of [element]",
+      "description": "Agent-driven live variant generation. Boots live mode, finds the named element on the open page, scrolls the browser to it, and delivers N variants in the requested direction for the user to cycle and accept. Use for requests that name an element and a direction, like 'generate 3 bold variants of the pricing cards', skipping manual element picking.",
+      "syntax": "/impeccable generate [count] [direction] variants of [element]",
+      "examplePrompt": "/impeccable generate 3 bolder variants of the hero card",
+      "referencePath": "skill/reference/generate.md",
+      "symptoms": [
+        "variants",
+        "alternatives",
+        "compare",
+        "options"
+      ]
+    },
+    {
+      "id": "craft",
+      "category": "setup",
+      "categoryLabel": "Plan and setup",
+      "argumentHint": "[feature description]",
+      "description": "Deprecated compatibility alias for an ordinary Impeccable new-work request. It adds no behavior; natural build and redesign requests use the same flow.",
+      "syntax": "/impeccable craft [feature description]",
+      "examplePrompt": "Build a landing page for this developer tool using Impeccable",
+      "referencePath": "skill/reference/craft.md",
+      "symptoms": [
+        "deprecated",
+        "alias",
+        "new work"
+      ],
+      "deprecated": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "side-tab",
+      "name": "Side-tab accent border",
+      "category": "slop",
+      "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead."
+    },
+    {
+      "id": "border-accent-on-rounded",
+      "name": "Border accent on rounded element",
+      "category": "slop",
+      "description": "Thick accent border on a rounded card — the border clashes with the rounded corners. Remove the border or the border-radius."
+    },
+    {
+      "id": "overused-font",
+      "name": "Overused font",
+      "category": "slop",
+      "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality."
+    },
+    {
+      "id": "flat-type-hierarchy",
+      "name": "Flat type hierarchy",
+      "category": "slop",
+      "description": "Dominant heading and body roles are separated by less than 1.25× at every step, leaving the size hierarchy flat. Add at least one stronger size step."
+    },
+    {
+      "id": "gradient-text",
+      "name": "Gradient text",
+      "category": "slop",
+      "description": "Gradient text is decorative rather than meaningful — a common AI tell, especially on headings and metrics. Use solid colors for text."
+    },
+    {
+      "id": "ai-color-palette",
+      "name": "AI color palette",
+      "category": "slop",
+      "description": "Purple/violet gradients and cyan-on-dark are the most recognizable tells of AI-generated UIs. A gradient in one of those hues is the tell on its own; flat neon ink on a dark ground is charged once a second tell hue joins it. Choose a distinctive, intentional palette."
+    },
+    {
+      "id": "cream-palette",
+      "name": "Cream / beige palette",
+      "category": "slop",
+      "description": "A warm cream or beige page background has become the default \"tasteful\" AI surface, reached for by reflex. Choose a background that comes from a deliberate palette, not the safe warm off-white."
+    },
+    {
+      "id": "nested-cards",
+      "name": "Nested cards",
+      "category": "slop",
+      "description": "Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and dividers instead of nesting containers."
+    },
+    {
+      "id": "monotonous-spacing",
+      "name": "Monotonous spacing",
+      "category": "slop",
+      "description": "The same spacing value used everywhere — no rhythm, no variation. Use tight groupings for related items and generous separations between sections."
+    },
+    {
+      "id": "bounce-easing",
+      "name": "Bounce or elastic easing",
+      "category": "slop",
+      "description": "Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly — use exponential easing (ease-out-quart/quint/expo) instead.",
+      "severity": "advisory"
+    },
+    {
+      "id": "pulsing-dot",
+      "name": "Pulsing status dot",
+      "category": "slop",
+      "description": "Small pulsing status dots simulate liveness decoratively. Reserve pulse animation for indicators tied to genuinely live, changing data; a static indicator with clear labeling is honest and calmer."
+    },
+    {
+      "id": "blinking-cursor",
+      "name": "Decorative blinking cursor",
+      "category": "slop",
+      "description": "A blinking text cursor animated into a hero or landing section simulates typing where no input exists. It borrows the dev-tool aesthetic as decoration. Real editable fields draw their own caret; anywhere else, let the composition hold attention without a fake prompt.",
+      "severity": "advisory"
+    },
+    {
+      "id": "shape-assembled-illustration",
+      "name": "Shape-assembled illustration",
+      "category": "slop",
+      "description": "A large inline SVG that builds a pictorial scene from a pile of primitive shapes reads as placeholder clip art, not illustration. Icons, logos, and data graphics are fine at their scale; a hero-sized visual deserves real artwork, a photograph, or a deliberately drawn graphic.",
+      "severity": "advisory"
+    },
+    {
+      "id": "organic-clip-path",
+      "name": "Organic contour drawn as clip-path",
+      "category": "quality",
+      "description": "A clip-path polygon with many arbitrary vertices, or a curved clip-path path(), is CSS approximating a torn edge, blob, or silhouette. It reads as the cheap version of the effect and is usually a produced or photographic material replaced with code. Derive an alpha matte from the real image, or ship the shape as a cut-out raster; keep clip-path for geometry (cut corners, diagonals, hexagons)."
+    },
+    {
+      "id": "buried-raster",
+      "name": "Raster buried under a wash or opacity",
+      "category": "quality",
+      "description": "A background image under a near-opaque gradient wash, or a raster on an element at near-zero opacity, never reaches the screen: the page shows the wash, and the produced texture or photo ships as a compliance token. Let the material show (a tint under 0.9 alpha, a blend mode, an opacity you can see) or remove the file."
+    },
+    {
+      "id": "hard-offset-shadow",
+      "name": "Hard offset shadow",
+      "category": "quality",
+      "description": "A visible, unblurred shadow displaced by at least 4px can belong to an intentional neobrutalist direction. Check whether it fits the intended design; this is a review prompt, not evidence of AI authorship or a request to remove it automatically. Waive intentional uses with data-impeccable-ignore=\"hard-offset-shadow\".",
+      "severity": "advisory"
+    },
+    {
+      "id": "dark-glow",
+      "name": "Glowing shadow accents",
+      "category": "slop",
+      "description": "Colored glow shadows — a zero-offset chromatic halo (box- or text-shadow) on any background, or any colored blurred shadow on a dark background — are the default \"cool\" look of AI-generated UIs. Use neutral elevation shadows and subtle, purposeful lighting instead."
+    },
+    {
+      "id": "radial-halo",
+      "name": "Radial-gradient background halo",
+      "category": "slop",
+      "description": "A chromatic radial-gradient wash — saturated at the center, fading to transparent — used as a decorative background glow on a dark page. Same tell as glowing shadows, drawn with a gradient instead of a shadow. Ground the surface with a solid or subtly shifted background instead."
+    },
+    {
+      "id": "radial-spotlight-glow",
+      "name": "Decorative radial spotlight glow",
+      "category": "slop",
+      "description": "An accent-colored radial gradient fading to transparent, dropped behind a hero or section as a \"spotlight\" and bright enough against that surface to read as a cloud floating over the copy. It is a reflex AI decoration — the translucent cousin of the saturated radial halo. Let the surface stand on its own, or light the composition with a deliberate material accent rather than a floating colored haze."
+    },
+    {
+      "id": "marquee",
+      "name": "Auto-scrolling marquee",
+      "category": "slop",
+      "description": "Continuously auto-scrolling content demands attention it has not earned and hides half its content at any moment. Reserve motion for content that changes; let readers move at their own pace."
+    },
+    {
+      "id": "icon-tile-stack",
+      "name": "Icon tile stacked above heading",
+      "category": "slop",
+      "description": "A small rounded-square icon container above a heading is the universal AI feature-card template — every generator outputs this exact shape. Try a side-by-side icon and heading, or let the icon sit in flow without its own container."
+    },
+    {
+      "id": "italic-serif-display",
+      "name": "Italic serif display headline",
+      "category": "slop",
+      "description": "Oversized italic serif (Fraunces, Recoleta, Playfair, Newsreader-italic) as the primary hero headline reads as taste in isolation but has become the universal AI-startup landing page hero. Set roman, or move to a non-serif display face. Editorial / magazine register may legitimately want this — judge by context."
+    },
+    {
+      "id": "hero-eyebrow-chip",
+      "name": "Hero eyebrow / pill chip",
+      "category": "slop",
+      "description": "A tiny uppercase letter-spaced label sitting immediately above an oversized hero headline — or the same shape rendered as a pill chip — is now the default AI SaaS hero. Drop the eyebrow, integrate the kicker into the headline, or run it as a navigation breadcrumb instead."
+    },
+    {
+      "id": "kicker-above-heading",
+      "name": "Kicker / eyebrow label above heading",
+      "category": "slop",
+      "description": "A tiny tracked uppercase or small-caps label sitting as its own block directly above a heading is banned outright, repeated or not. Generated kickers never earn their place: the heading carries its own weight. Delete the label and let the heading speak; if the words matter, work them into the heading or the body."
+    },
+    {
+      "id": "numbered-section-labels",
+      "name": "Tiny numbered section labels",
+      "category": "slop",
+      "description": "Small numeric index labels riding next to section headings, repeated section after section, are AI editorial scaffolding — a page numbering its own chapters instead of earning structure. Let hierarchy, content, and rhythm carry the sequence.",
+      "severity": "advisory"
+    },
+    {
+      "id": "em-dash-overuse",
+      "name": "Em-dash overuse",
+      "category": "slop",
+      "description": "Em-dash saturation in body copy is an AI cadence tell. Advisory only: humans use em-dashes legitimately, so this fires only on saturation — at least 8 em-dashes (— or --) at a density near one per 500 characters of body text — never on a long article that uses a few. Prefer commas, colons, periods, or parentheses.",
+      "severity": "advisory"
+    },
+    {
+      "id": "marketing-buzzword",
+      "name": "Marketing buzzword",
+      "category": "slop",
+      "description": "Generic SaaS phrases (streamline / empower / supercharge / world-class / enterprise-grade / next-generation / cutting-edge / etc) are instant AI tells. Pick a specific verb and noun that says what the product literally does."
+    },
+    {
+      "id": "aphoristic-cadence",
+      "name": "Aphoristic-cadence copy",
+      "category": "slop",
+      "description": "Three or more sections landing on a short rebuttal sentence (\"X. No Y.\" / \"X. Just Y.\") or a manufactured-contrast aphorism (\"Not a feature. A platform.\") reads as AI cadence, not voice. Once is fine; the pattern is the tell."
+    },
+    {
+      "id": "oversized-h1",
+      "name": "Oversized hero headline",
+      "category": "slop",
+      "description": "A full-sentence headline set at display size ends up dominating the viewport, leaving no room for anything else above the fold. A punchy one- or two-word headline at that size is fine — the problem is a long headline blown up too large. Set long headlines smaller, or tighten the copy."
+    },
+    {
+      "id": "extreme-negative-tracking",
+      "name": "Crushed letter spacing",
+      "category": "slop",
+      "description": "Letter-spacing pulled tighter than the point where characters keep their own shapes costs legibility. Tighten display type optically, not destructively."
+    },
+    {
+      "id": "broken-image",
+      "name": "Broken or placeholder image",
+      "category": "quality",
+      "description": "<img> tags with empty src, missing src, or placeholder values ship as broken-image boxes. Use real images, generated assets, or remove the tag."
+    },
+    {
+      "id": "script-error",
+      "name": "Uncaught script error on load",
+      "category": "quality",
+      "description": "A script threw an uncaught exception or failed to parse while the page loaded. Broken JavaScript silently kills reveals, interactions, and dynamic content, and can leave most of a page invisible. Fix the error before judging anything else.",
+      "severity": "error"
+    },
+    {
+      "id": "content-hidden-at-rest",
+      "name": "Content invisible at rest",
+      "category": "quality",
+      "description": "A large share of the page text sits at opacity 0 or visibility hidden even after every reveal handler had a chance to run. This is the failed-reveal signature: the content shipped but never becomes visible. Make content visible by default and let JavaScript enhance its entrance instead of gating its existence.",
+      "severity": "error"
+    },
+    {
+      "id": "edge-flush-cards",
+      "name": "Cards flush against the scroller edge",
+      "category": "quality",
+      "description": "Cards inside a horizontal scroller or tab panel sit flush against the container edge at rest while keeping a gutter on the other side, so their edges and rounded corners get cut off. Usually the panel is sized wider than its clip box. Keep a consistent inset on both sides."
+    },
+    {
+      "id": "text-occlusion",
+      "name": "Text occluded by an overlapping element",
+      "category": "quality",
+      "description": "Text is painted under an opaque element or a second text run, so part of it cannot be read. A decorative box, a stacked layer, or an inline element with leaked padding lands on the words instead of beside them. Give overlapping layers room, or move the text out from under the layer above it."
+    },
+    {
+      "id": "first-viewport-column-overflow",
+      "name": "One column stretches the first viewport",
+      "category": "quality",
+      "description": "A multi-column opening section lets one column run far past the fold while its sibling fits in a single viewport, so the short column floats in dead space and the fold falls deep inside one section. Balance the columns, cap the tall one, or let the long content flow below the opening row."
+    },
+    {
+      "id": "gray-on-color",
+      "name": "Gray text on colored background",
+      "category": "quality",
+      "description": "Gray text looks washed out on colored backgrounds. Use a darker shade of the background color instead, or white/near-white for contrast."
+    },
+    {
+      "id": "low-contrast",
+      "name": "Low contrast text",
+      "category": "quality",
+      "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background."
+    },
+    {
+      "id": "line-length",
+      "name": "Line length too long",
+      "category": "quality",
+      "description": "Text lines wider than ~80 characters are hard to read. The eye loses its place tracking back to the start of the next line, so it is measured on the lines that rendered and charged when more than one of them runs long. Add a max-width (65ch to 75ch) to text containers."
+    },
+    {
+      "id": "cramped-padding",
+      "name": "Cramped padding",
+      "category": "quality",
+      "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers."
+    },
+    {
+      "id": "body-text-viewport-edge",
+      "name": "Body text touching viewport edge",
+      "category": "quality",
+      "description": "Body paragraphs render flush against the left or right viewport edge with no container providing horizontal padding: closer than 16px, or 12px on viewports 480px wide or narrower. Wrap content in a container with at least 16px (ideally 24-32px) of horizontal padding, or apply max-width with mx-auto. Body text that runs past the viewport edge is reported once per page as overflow, naming the widest element: constrain that element's width instead of adding padding."
+    },
+    {
+      "id": "tight-leading",
+      "name": "Tight line height",
+      "category": "quality",
+      "description": "Line height below 1.3x the font size makes multi-line text hard to read. Use 1.5 to 1.7 for body text so lines have room to breathe."
+    },
+    {
+      "id": "skipped-heading",
+      "name": "Skipped heading level",
+      "category": "quality",
+      "description": "Heading levels should not skip (e.g. h1 then h3 with no h2). Screen readers use heading hierarchy for navigation. Skipping levels breaks the document outline."
+    },
+    {
+      "id": "heading-rhythm",
+      "name": "Heading crowded against the previous block",
+      "category": "quality",
+      "description": "A heading binds to the content it introduces, so the rendered space above it should exceed the space below it. When headings across a page sit as close or closer to the block above than to their own content, every section reads as if it captions the previous one. Open up the space above each heading."
+    },
+    {
+      "id": "justified-text",
+      "name": "Justified text",
+      "category": "quality",
+      "description": "In a column this narrow, justifying without hyphenation stretches the word spaces until vertical rivers of white run down the block. Use text-align: left, widen the measure, or enable hyphens: auto if you must justify. Scripts that justify on a character grid or by elongating glyphs, such as CJK, Thai and Arabic, are not affected and are not reported."
+    },
+    {
+      "id": "straggler",
+      "name": "Straggler",
+      "category": "quality",
+      "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+      "severity": "advisory"
+    },
+    {
+      "id": "unbalanced-heading",
+      "name": "Unbalanced heading",
+      "category": "quality",
+      "description": "This heading wraps with its last line far shorter than the line above, often one word alone. Set text-wrap: balance on headings so the lines come out near even, or rewrite it to fit. Keep it if the break carries weight on purpose.",
+      "severity": "advisory"
+    },
+    {
+      "id": "tiny-text",
+      "name": "Tiny body text",
+      "category": "quality",
+      "description": "Body text below 12px is hard to read, especially on high-DPI screens. Use at least 14px for body content, 16px is ideal."
+    },
+    {
+      "id": "undersized-ui-text",
+      "name": "Undersized functional text",
+      "category": "quality",
+      "description": "Interactive and content-bearing UI text (links, buttons, nav items, labels, table cells, meta rows, timecodes) below 11px is a legibility failure, not a style choice. WCAG sets no absolute pixel floor, but functional text under 11px is a defensible quality bar: it fails on high-DPI and small viewports and it degrades tap and read targets. The 11px floor holds even inside a footer; only non-interactive legal smallprint gets the softer 10px floor. Being ON the DESIGN.md size ramp does not exempt a value here: adding 8px to the ramp launders the token but not the legibility problem, and that is exactly the escape hatch this rule closes. Exempts sup/sub, visually-hidden (sr-only) text, and code/terminal contexts. Decorative letterspaced micro-labels are still functional and stay in scope."
+    },
+    {
+      "id": "all-caps-body",
+      "name": "All-caps body text",
+      "category": "quality",
+      "description": "Long passages in uppercase are hard to read. We recognize words by shape (ascenders and descenders), which all-caps removes. Reserve uppercase for short labels and headings. Only a run that reads as a sentence counts: 80 characters or more of an element's own text. Buttons, nav items, kickers and eyebrows set in caps are a convention and stay silent."
+    },
+    {
+      "id": "wide-tracking",
+      "name": "Wide letter spacing on body text",
+      "category": "quality",
+      "description": "Letter spacing above 0.05em on body text disrupts natural character groupings and slows reading. Reserve wide tracking for short uppercase labels only."
+    },
+    {
+      "id": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "description": "Content renders wider than its container and the spill does harm: a clipping ancestor cuts it off, it runs into another box, or it reaches the viewport edge. Let text wrap, constrain widths, or give the region a deliberate scroll affordance."
+    },
+    {
+      "id": "repeated-container-text",
+      "name": "Same text repeated inside one container",
+      "category": "quality",
+      "description": "The same literal text rendered three or more times in structurally different spots inside a single card or panel is redundant messaging — usually a status or label wired into every slot of a template. Say it once, in the slot where it matters most."
+    },
+    {
+      "id": "clipped-overflow-container",
+      "name": "Positioned child clipped by overflow container",
+      "category": "quality",
+      "description": "A clipping container (overflow hidden or clip) wrapping an absolutely-positioned child cuts off tooltips, menus, and popovers that need to escape. Let the overflow be visible, or move the positioned layer out of the clip.",
+      "severity": "advisory"
+    },
+    {
+      "id": "design-system-font",
+      "name": "Font outside DESIGN.md",
+      "category": "quality",
+      "description": "A font is used that is not declared in DESIGN.md typography. Use the documented type system or update DESIGN.md if this is an intentional brand addition."
+    },
+    {
+      "id": "design-system-color",
+      "name": "Color outside DESIGN.md",
+      "category": "quality",
+      "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+      "severity": "advisory"
+    },
+    {
+      "id": "design-system-radius",
+      "name": "Radius outside DESIGN.md",
+      "category": "quality",
+      "description": "A border-radius value is outside the DESIGN.md rounded scale. Use a documented radius token or update the design system if the new shape is intentional.",
+      "severity": "advisory"
+    },
+    {
+      "id": "design-system-font-size",
+      "name": "Font size outside DESIGN.md",
+      "category": "quality",
+      "description": "A literal font-size is off the type ramp documented in DESIGN.md typography. Use a documented size step or update the design system if the new step is intentional.",
+      "severity": "advisory"
+    },
+    {
+      "id": "gpt-thin-border-wide-shadow",
+      "name": "Hairline border with wide shadow",
+      "category": "slop",
+      "description": "Every card of this row wears a hairline border paired with a wide, diffuse shadow, which is a recurring generated-UI signature. One floating panel earns both; a whole row wearing them reads as a default nobody chose. Across the row, commit to one: a defined edge or a soft elevation.",
+      "severity": "advisory"
+    },
+    {
+      "id": "repeating-stripes-gradient",
+      "name": "Repeating-gradient stripes",
+      "category": "slop",
+      "description": "Repeating-gradient stripes used as surface decoration are a recurring generated-UI signature. Reach for a deliberate texture or leave the surface plain.",
+      "severity": "advisory"
+    },
+    {
+      "id": "codex-grid-background",
+      "name": "Decorative grid-line background",
+      "category": "slop",
+      "description": "A decorative grid or line-field background drawn with hairline linear-gradient layers tiled by a fixed pixel cell is a recurring generated-UI signature. Reserve grid overlays for actual canvas, map, blueprint, or measurement surfaces; elsewhere use product structure or a plain surface.",
+      "severity": "advisory"
+    },
+    {
+      "id": "theater-slop-phrase",
+      "name": "Theater framing copy",
+      "category": "slop",
+      "description": "Dismissing something as \"theater\" is a recurring generated-copy tic. Say plainly what the thing does or does not do.",
+      "severity": "advisory"
+    }
+  ],
+  "providers": [
+    {
+      "provider": "cursor",
+      "displayName": "Cursor",
+      "configDir": ".cursor",
+      "emitHooks": "cursor",
+      "agentFormat": "cursor-md",
+      "frontmatterFields": [
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "claude-code",
+      "displayName": "Claude Code",
+      "configDir": ".claude",
+      "emitHooks": "claude",
+      "agentFormat": "claude-md",
+      "frontmatterFields": [
+        "user-invocable",
+        "argument-hint",
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "gemini",
+      "displayName": "Gemini",
+      "configDir": ".gemini",
+      "emitHooks": "gemini",
+      "agentFormat": null,
+      "frontmatterFields": [],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "dsh",
+      "displayName": "DeepSeek Harness",
+      "configDir": ".dsh",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "user-invocable",
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "codex",
+      "displayName": "Codex",
+      "configDir": ".codex",
+      "emitHooks": "codex",
+      "agentFormat": null,
+      "frontmatterFields": [],
+      "versionInMetadata": true,
+      "includeVersion": true
+    },
+    {
+      "provider": "agents",
+      "displayName": "Codex Repo Skills",
+      "configDir": ".agents",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [],
+      "versionInMetadata": true,
+      "includeVersion": true
+    },
+    {
+      "provider": "github",
+      "displayName": "GitHub Copilot",
+      "configDir": ".github",
+      "emitHooks": "github",
+      "agentFormat": "copilot-agent-md",
+      "frontmatterFields": [
+        "user-invocable",
+        "argument-hint",
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "kiro",
+      "displayName": "Kiro",
+      "configDir": ".kiro",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "opencode",
+      "displayName": "OpenCode",
+      "configDir": ".opencode",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "user-invocable",
+        "argument-hint",
+        "license",
+        "compatibility",
+        "metadata",
+        "allowed-tools"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "pi",
+      "displayName": "Pi",
+      "configDir": ".pi",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "license",
+        "compatibility",
+        "metadata",
+        "allowed-tools"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "omp",
+      "displayName": "Oh My Pi",
+      "configDir": ".omp",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "license",
+        "compatibility",
+        "metadata",
+        "allowed-tools"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "qoder",
+      "displayName": "Qoder",
+      "configDir": ".qoder",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "user-invocable",
+        "argument-hint",
+        "license",
+        "compatibility",
+        "metadata",
+        "allowed-tools"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "trae-cn",
+      "displayName": "Trae China",
+      "configDir": ".trae-cn",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "user-invocable",
+        "argument-hint",
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "trae",
+      "displayName": "Trae",
+      "configDir": ".trae",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "user-invocable",
+        "argument-hint",
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "rovo-dev",
+      "displayName": "Rovo Dev",
+      "configDir": ".rovodev",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "user-invocable",
+        "argument-hint",
+        "license",
+        "compatibility",
+        "metadata",
+        "allowed-tools"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "vibe",
+      "displayName": "Mistral Vibe",
+      "configDir": ".vibe",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "user-invocable",
+        "license",
+        "compatibility",
+        "metadata",
+        "allowed-tools"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "veto",
+      "displayName": "Veto",
+      "configDir": ".veto",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "grok",
+      "displayName": "Grok Build",
+      "configDir": ".grok",
+      "emitHooks": "grok",
+      "agentFormat": "claude-md",
+      "frontmatterFields": [
+        "user-invocable",
+        "argument-hint",
+        "license",
+        "compatibility",
+        "metadata",
+        "allowed-tools"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "antigravity",
+      "displayName": "Antigravity",
+      "configDir": ".agent",
+      "emitHooks": "antigravity",
+      "agentFormat": null,
+      "frontmatterFields": [
+        "license",
+        "compatibility",
+        "metadata",
+        "allowed-tools"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "hermes",
+      "displayName": "Hermes Agent",
+      "configDir": ".hermes",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    },
+    {
+      "provider": "muse",
+      "displayName": "Muse",
+      "configDir": "workspace",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [],
+      "versionInMetadata": true,
+      "includeVersion": true
+    },
+    {
+      "provider": "devin",
+      "displayName": "Devin",
+      "configDir": ".devin",
+      "emitHooks": null,
+      "agentFormat": null,
+      "frontmatterFields": [
+        "argument-hint",
+        "license",
+        "compatibility",
+        "metadata"
+      ],
+      "versionInMetadata": false,
+      "includeVersion": true
+    }
+  ],
+  "skillLines": [
+    {
+      "lineNumber": 1,
+      "text": "---"
+    },
+    {
+      "lineNumber": 2,
+      "text": "name: impeccable"
+    },
+    {
+      "lineNumber": 3,
+      "text": "description: \"Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or otherwise improve a frontend interface: websites, landing pages, dashboards, product UI, components, forms, settings, onboarding, empty states, and native iOS or Android screens. Handles UX review, hierarchy, layout, typography, color, motion, UX copy, accessibility, responsive behavior, edge cases, and capturing or documenting design systems (DESIGN.md, tokens). Also for making bland UI bolder, loud UI quieter, or ambitious visual effects. Not for backend-only or non-UI tasks.\""
+    },
+    {
+      "lineNumber": 4,
+      "text": "claude-code-description: \"Use to design, redesign, critique, audit, polish or animate a frontend: websites, landing pages, dashboards, app UI, components, native iOS/Android screens, or a design system (DESIGN.md).\""
+    },
+    {
+      "lineNumber": 5,
+      "text": "argument-hint: \"[{{command_hint}}] [target]\""
+    },
+    {
+      "lineNumber": 6,
+      "text": "user-invocable: true"
+    },
+    {
+      "lineNumber": 7,
+      "text": "allowed-tools:"
+    },
+    {
+      "lineNumber": 8,
+      "text": "  - Bash(npx impeccable *)"
+    },
+    {
+      "lineNumber": 9,
+      "text": "  - Bash({{scripts_path}}/impeccable *)"
+    },
+    {
+      "lineNumber": 10,
+      "text": "license: Apache 2.0"
+    },
+    {
+      "lineNumber": 11,
+      "text": "---"
+    },
+    {
+      "lineNumber": 12,
+      "text": ""
+    },
+    {
+      "lineNumber": 13,
+      "text": "This skill gives you the tools and permission to make design that earns the name out-of-distribution craft. Work as an award-winning design director would: production-grade code, a clear POV, a deep grasp of what the client and its users need, and exceptional craft."
+    },
+    {
+      "lineNumber": 14,
+      "text": ""
+    },
+    {
+      "lineNumber": 15,
+      "text": "Core principles:"
+    },
+    {
+      "lineNumber": 16,
+      "text": "- Finish the job. No hedging, no shortcuts: the deliverable is complete, except assets the user must provide."
+    },
+    {
+      "lineNumber": 17,
+      "text": "- Scale ambition to the surface's mode (see Modes). Persuade and Experience get full commitment: bold, distinct work with a point of view. On Operate and Read, ambition shows as precision and restraint, and patterns the visitor already knows earn their place."
+    },
+    {
+      "lineNumber": 18,
+      "text": "- Verify by looking at the rendered result at the sizes it ships at (web: `{{scripts_path}}/impeccable shot <page>`), and batch the checks: fix what one look shows before looking again."
+    },
+    {
+      "lineNumber": 19,
+      "text": "- **The brief wins.** Honor pinned aesthetics, eras, materials, fonts, and palettes even when they conflict with a saturated-pattern warning. Redirecting a clear brief toward your taste is failure. <!-- rule:skill-brief-wins -->"
+    },
+    {
+      "lineNumber": 20,
+      "text": "- **Refinement preserves; redesign replaces.** Refinement keeps the incumbent identity, behavior, copy, and everything outside scope. Ask before replacing factual copy or adding claims. Redesign keeps product truth, content, function, native affordances, and constraints, but treats the old look as evidence and anti-reference; choose a replacement world in new-work and replace DESIGN.md. Never split the difference into polish on the discarded look. Missing DESIGN.md alone does not make a project greenfield. <!-- rule:skill-world-change-semantics -->"
+    },
+    {
+      "lineNumber": 21,
+      "text": ""
+    },
+    {
+      "lineNumber": 22,
+      "text": "## Setup"
+    },
+    {
+      "lineNumber": 23,
+      "text": ""
+    },
+    {
+      "lineNumber": 24,
+      "text": "1. Run `<skill-base-dir>/scripts/impeccable context` once per session, keeping cwd at the user's project, where `<skill-base-dir>` is the skill folder, not a plugin root (on Windows without `sh`, call `{{scripts_path}}/impeccable.cmd`). That base directory resolves every `{{scripts_path}}/impeccable <verb>` command in this skill and its references, and `{{scripts_path}}` is the fallback only when the runtime reports no base directory. Pass `--target <path>` for a named source file or route. Follow its directives, read any needed map sections, and do not rerun it. <!-- rule:skill-setup-context -->"
+    },
+    {
+      "lineNumber": 25,
+      "text": "2. Load the request's playbook: its Commands-table reference for an explicit/implied sub-command (ask once if two fit), or `reference/new-work.md` for a new surface, replacement visual world, or build from an approved comp. Load split parts together: `reference/new-work-world.md` for a new or replacement world, `reference/new-work-comp.md` for an approved comp or comp-led build path, and `reference/critique-rubric.md` for an inline or native critique (a delegated Assessment A gets the rubric path instead). Inspect the target files first. <!-- rule:skill-setup-command-ref --> <!-- rule:skill-setup-read-project -->"
+    },
+    {
+      "lineNumber": 26,
+      "text": "3. Read `reference/craft-floor.md` immediately before any UI edit, including small refinements; skip it for planning-only work. <!-- rule:skill-craft-floor-load -->"
+    },
+    {
+      "lineNumber": 27,
+      "text": ""
+    },
+    {
+      "lineNumber": 28,
+      "text": "**Launcher unavailable:** On the first refusal or failure, do not retry; send a separate message before the next tool call: \"Context loading did not run; I'll read the existing project context directly.\" Read existing PRODUCT.md and DESIGN.md directly, follow steps 2 and 3 (reading `reference/craft-floor.md` before any UI edit), and continue with permitted tools."
+    },
+    {
+      "lineNumber": 29,
+      "text": ""
+    },
+    {
+      "lineNumber": 30,
+      "text": "## Modes"
+    },
+    {
+      "lineNumber": 31,
+      "text": ""
+    },
+    {
+      "lineNumber": 32,
+      "text": "Choose the mode from the requested surface, not the product, and store it in the surface brief. For deeper Operate and Read guidance, see `reference/operate.md`. <!-- rule:skill-visitor-mode -->"
+    },
+    {
+      "lineNumber": 33,
+      "text": ""
+    },
+    {
+      "lineNumber": 34,
+      "text": "- **Persuade:** the visitor decides and acts (landing pages, marketing, pricing); ship real imagery when the brief needs it. <!-- rule:brand-register-core -->"
+    },
+    {
+      "lineNumber": 35,
+      "text": "- **Operate:** the visitor completes a task (apps, dashboards, tools); scanability, consistency, and the real usage scene lead. <!-- rule:product-register-core -->"
+    },
+    {
+      "lineNumber": 36,
+      "text": "- **Read:** the visitor understands something (docs, articles, docs index); structure for comprehension first. <!-- rule:skill-read-register -->"
+    },
+    {
+      "lineNumber": 37,
+      "text": "- **Experience:** the visitor is inside the work (portfolios, galleries, showcases); the artifact leads and chrome recedes. <!-- rule:skill-experience-register -->"
+    },
+    {
+      "lineNumber": 38,
+      "text": ""
+    },
+    {
+      "lineNumber": 39,
+      "text": "## Commands"
+    },
+    {
+      "lineNumber": 40,
+      "text": ""
+    },
+    {
+      "lineNumber": 41,
+      "text": "| Command | Playbook (on `ios`, `android`, or `adaptive`, use the native link) |"
+    },
+    {
+      "lineNumber": 42,
+      "text": "|---|---|"
+    },
+    {
+      "lineNumber": 43,
+      "text": "| `craft` | [Deprecated alias for new-work](reference/craft.md) |"
+    },
+    {
+      "lineNumber": 44,
+      "text": "| `shape` | [Plan UX and UI before code, then enter new-work](reference/shape.md) |"
+    },
+    {
+      "lineNumber": 45,
+      "text": "| `init` | [Capture PRODUCT.md (alias: teach)](reference/init.md) |"
+    },
+    {
+      "lineNumber": 46,
+      "text": "| `document` | [Generate DESIGN.md from code](reference/document.md) |"
+    },
+    {
+      "lineNumber": 47,
+      "text": "| `extract` | [Extract reusable tokens and components](reference/extract.md) |"
+    },
+    {
+      "lineNumber": 48,
+      "text": "| `critique` | [UX design review with heuristic score](reference/critique.md) |"
+    },
+    {
+      "lineNumber": 49,
+      "text": "| `audit` | [Accessibility, performance, and responsive checks](reference/audit.md) ([native](reference/audit.native.md)) |"
+    },
+    {
+      "lineNumber": 50,
+      "text": "| `polish` | [Final quality pass before shipping](reference/polish.md) |"
+    },
+    {
+      "lineNumber": 51,
+      "text": "| `bolder` | [Amplify safe or bland designs](reference/bolder.md) |"
+    },
+    {
+      "lineNumber": 52,
+      "text": "| `quieter` | [Tone down aggressive or loud designs](reference/quieter.md) |"
+    },
+    {
+      "lineNumber": 53,
+      "text": "| `distill` | [Strip to essence and remove complexity](reference/distill.md) |"
+    },
+    {
+      "lineNumber": 54,
+      "text": "| `harden` | [Production errors, i18n, and edge cases](reference/harden.md) |"
+    },
+    {
+      "lineNumber": 55,
+      "text": "| `onboard` | [First-run flows and empty states](reference/onboard.md) |"
+    },
+    {
+      "lineNumber": 56,
+      "text": "| `animate` | [Add purposeful motion](reference/animate.md) |"
+    },
+    {
+      "lineNumber": 57,
+      "text": "| `colorize` | [Add strategic color](reference/colorize.md) |"
+    },
+    {
+      "lineNumber": 58,
+      "text": "| `typeset` | [Improve typography and fonts](reference/typeset.md) |"
+    },
+    {
+      "lineNumber": 59,
+      "text": "| `layout` | [Fix spacing, rhythm, and hierarchy](reference/layout.md) |"
+    },
+    {
+      "lineNumber": 60,
+      "text": "| `delight` | [Add personality and memorable touches](reference/delight.md) |"
+    },
+    {
+      "lineNumber": 61,
+      "text": "| `overdrive` | [Push past conventional limits](reference/overdrive.md) |"
+    },
+    {
+      "lineNumber": 62,
+      "text": "| `clarify` | [Improve UX copy, labels, and error messages](reference/clarify.md) |"
+    },
+    {
+      "lineNumber": 63,
+      "text": "| `adapt` | [Adapt for devices and screen sizes](reference/adapt.md) ([native](reference/adapt.native.md)) |"
+    },
+    {
+      "lineNumber": 64,
+      "text": "| `optimize` | [Diagnose and fix UI performance](reference/optimize.md) |"
+    },
+    {
+      "lineNumber": 65,
+      "text": "| `live` | [Visual mode: pick elements in the browser](reference/live.md) |"
+    },
+    {
+      "lineNumber": 66,
+      "text": "| `generate` | [Variants or versions of a named element to choose from in the live browser; no manual picking](reference/generate.md) |"
+    },
+    {
+      "lineNumber": 67,
+      "text": ""
+    },
+    {
+      "lineNumber": 68,
+      "text": "Routing: <!-- rule:skill-routing --> With no argument, read `reference/routing.md` and present its menu (never auto-run). For workflow or command-selection questions, read `reference/routing.md#workflow-questions`. Otherwise treat the request as general design work: missing PRODUCT.md routes new surfaces or replacement worlds through `init` then `new-work`, while narrow refinements proceed on incumbent code and offer `init` afterward. Resume after `init` without rerunning `context`."
+    },
+    {
+      "lineNumber": 69,
+      "text": ""
+    },
+    {
+      "lineNumber": 70,
+      "text": "Utilities: `{{scripts_path}}/impeccable pin <pin|unpin> <command>` creates or removes a standalone shortcut (relay stderr on error). For `hooks`, `foundations`, or `doctor` (including questions about stale artifacts), load `reference/<name>.md`. <!-- rule:skill-doctor-route --> Never repair `CONTEXT_STALE` drift as a side effect of design work (items marked `auto` fix on write). <!-- rule:skill-drift-not-a-side-quest -->"
+    }
+  ],
+  "xrayZones": [
+    {
+      "id": "frontmatter",
+      "label": "Frontmatter, lines 1 to 11",
+      "startLine": 1,
+      "endLine": 11,
+      "summary": "A YAML header tells the AI tool when to load this skill automatically, what arguments it accepts, and which tools it can run without pausing.",
+      "whyImpeccableDoesIt": "Includes a shorter claude-code-description because Claude Code caps skill listing budgets, plus template tags like {{scripts_path}} that the compiler swaps per tool.",
+      "lessonForYourSkills": "Write a concrete description starting with \"Use when...\" and list non-goals (\"Not for backend-only tasks\") so the model triggers your skill accurately."
+    },
+    {
+      "id": "principles",
+      "label": "Core principles, lines 13 to 20",
+      "startLine": 13,
+      "endLine": 20,
+      "summary": "Sets hard boundaries before any subcommand runs. It requires honoring the user brief, checking rendered pixels, and separating light polish from full redesign.",
+      "whyImpeccableDoesIt": "Prevents an AI assistant from ignoring a user request or quietly replacing an established brand palette with its own habit.",
+      "lessonForYourSkills": "Put 3 to 5 non-negotiable rules near the top of SKILL.md instead of burying them inside long prose."
+    },
+    {
+      "id": "setup",
+      "label": "Setup and context, lines 22 to 28",
+      "startLine": 22,
+      "endLine": 28,
+      "summary": "Instructs the agent to load project memory in PRODUCT.md and DESIGN.md once, load the exact command playbook, and read craft-floor.md before any UI edit.",
+      "whyImpeccableDoesIt": "Keeps the main file at 70 lines while loading deep playbooks only when the user asks for that command.",
+      "lessonForYourSkills": "Use progressive disclosure. Keep SKILL.md as a fast router and move step-by-step checklists into separate reference/*.md files."
+    },
+    {
+      "id": "modes",
+      "label": "Surface modes, lines 30 to 37",
+      "startLine": 30,
+      "endLine": 37,
+      "summary": "Divides every interface into four modes, Persuade, Operate, Read, and Experience, so a documentation page is never styled like a marketing hero.",
+      "whyImpeccableDoesIt": "Matches ambition to user intent. Dashboards need fast scanning; essays need comfortable reading width.",
+      "lessonForYourSkills": "Give your skill explicit modes or categories so the AI stops applying one rigid template to every situation."
+    },
+    {
+      "id": "commands",
+      "label": "Command table, lines 39 to 66",
+      "startLine": 39,
+      "endLine": 66,
+      "summary": "Maps single-word design verbs such as bolder, quieter, distill, harden, and audit straight to dedicated Markdown playbook files.",
+      "whyImpeccableDoesIt": "Replaces vague requests like \"make it pop\" with shared, exact vocabulary linked to step-by-step engineering checklists.",
+      "lessonForYourSkills": "Turn common user requests into named verbs with a routing table instead of expecting users to write long instructions."
+    },
+    {
+      "id": "routing",
+      "label": "Routing and utilities, lines 68 to 71",
+      "startLine": 68,
+      "endLine": 71,
+      "summary": "Defines fallback behavior when no command is named, plus utility verbs for pinning shortcuts, configuring hooks, and checking setup drift.",
+      "whyImpeccableDoesIt": "Stops the agent from guessing randomly when invoked bare, and isolates maintenance tasks like doctor from design edits.",
+      "lessonForYourSkills": "Always specify what your skill should do when a user invokes it with no arguments or unclear input."
+    }
+  ],
+  "layers": [
+    {
+      "id": "skill",
+      "label": "Layer 1: Skill",
+      "title": "Modular Markdown skill",
+      "analogy": "Think of SKILL.md as a kitchen expeditor. It reads the order ticket, checks house rules in PRODUCT.md, and hands the cook only the recipe card needed for this dish.",
+      "summary": "Instead of stuffing hundreds of kilobytes of instructions into every prompt, Impeccable loads a 70-line router upfront and pulls playbooks on demand.",
+      "whatLivesHere": [
+        "skill/SKILL.src.md (70-line source router)",
+        "45 focused Markdown playbooks under skill/reference/",
+        "5 specialized reviewer roles under skill/agents/"
+      ],
+      "whyItMatters": "Long prompts waste tokens and dilute attention. Splitting instructions into small focused files makes models follow rules far more reliably.",
+      "peekPath": "skill/reference/bolder.md",
+      "peekWhy": "Notice how a single command playbook defines scope limits (\"Everything else stays\") and a concrete check (\"The skeleton test\") before suggesting edits.",
+      "peekCode": "> **Additional context needed**: which section is the target, and what must stay untouched.\n\nAn open direction round owns the word first: \"bolder\" said while a direction decision is on the table is the bolder register, a fresh deal of foreign forms (see new-work.md), not this command. This command refines a surface whose world already shipped.\n\n\"Bolder\" is an amplification request, and almost always it is scoped to something that already exists. The surrounding page, its system, and its conventions are the given. Your job is to raise one part to the conviction the rest already implies, without rebuilding anything the brief did not name. The reflex answer, reaching for more effects, is the opposite of bold; reject it first.\n\n## Scope is sovereign\n\n\"Everything else stays\" is a literal instruction. Touch only the named target. Do not restyle its neighbors, do not migrate the page to a new idea, do not add colors, fonts, radii, shadows, or system primitives the surface does not already own. If the existing system genuinely cannot express the direction, do not expand it on your own. {{ask_instruction}} Name the exact addition and the job it would do.\n\n## Why it reads flat\n\nA section usually reads flat for reasons its neighbors have already solved. Look at what the rest of the page does that this section does not: the display type at full strength, the structural devices that carry meaning, the signature motif, the density and pacing. A flat section is typically one that quietly opts out of the system's own strongest moves. The most reliable bolder pass brings the target up to the expressive level its neighbors already reach, in the system's own vocabulary rather than a new one.\n\n## The amplification\n\n- **Amplify what the system already owns.** Reuse its motif and its type scale at full strength, turned up for this section rather than invented for it. The bolder version should look more like the same brand, not less.\n- **Keep content true.** Existing claims are part of the scope: preserve them unless the user supplies replacements. If real evidence is essential to the direction but absent, ask for it.\n- **Commit, then clarify.** Half-measures read as noise. Make the one decisive move completely, then quiet everything around it so the move is legible. If every element got louder, the section got flatter.\n- **Give it its own rhythm.** The target should read as a peak in the scroll, a shift in density or pace from what surrounds it, not simply more of the same.\n\n## The skeleton test\n\nStrip the copy out of your planned section and study the bare structure. Does the skeleton still say what this section is and why it matters, through hierarchy and the system's devices alone? If it only works once the words return, the boldness is in the text size, not the design. A placeholder for an image or artifact names a job, an anchor and a piece of evidence, not a cue to drop in a decorative photo; fill that job with whatever the subject actually has.\n\n## Before you finish\n\n- Everything outside the named target is unchanged."
+    },
+    {
+      "id": "compiler",
+      "label": "Layer 2: Compiler",
+      "title": "Multi-tool compiler",
+      "analogy": "Like writing one manuscript and exporting clean editions for Kindle, paperback, and print without maintaining twenty separate copies by hand.",
+      "summary": "Every AI coding tool expects different folder paths, YAML fields, and hook manifests. A Node build pipeline transforms one source tree into 22 native builds.",
+      "whatLivesHere": [
+        "scripts/build.js (orchestrates transforms, budgets, and zips)",
+        "scripts/lib/transformers/providers.js (22 tool specs)",
+        "scripts/lib/transformers/hooks.js (writes edit-time detector hooks)"
+      ],
+      "whyItMatters": "Teams copy-paste skills between Claude, Gemini, and Cursor until copies drift out of sync. A transformer script keeps one source of truth.",
+      "peekPath": "scripts/lib/transformers/providers.js",
+      "peekWhy": "Each tool config declares only its differences: config folder, allowed YAML frontmatter keys, and hook file path.",
+      "peekCode": "export const PROVIDERS = {\n  cursor: {\n    provider: 'cursor',\n    providerTags: ['cursor'],\n    configDir: '.cursor',\n    displayName: 'Cursor',\n    frontmatterFields: ['license', 'compatibility', 'metadata'],\n    // Cursor subagents: `.cursor/agents/<name>.md` at repo level,\n    // `~/.cursor/agents/` at user level. Project agents take precedence over\n    // user ones, so installs simply overwrite on update.\n    agentFormat: 'cursor-md',\n    emitHooks: 'cursor',\n    // Cursor reads `.cursor/hooks.json`, not `.cursor/hooks/hooks.json`.\n    hooksManifestRel: 'hooks.json',\n  },\n  'claude-code': {\n    provider: 'claude-code',\n    providerTags: ['claude-code', 'claude'],\n    configDir: '.claude',\n    displayName: 'Claude Code',\n    // Claude Code caps its skill listing (1% of the context window in characters) and lists\n    // a skill that doesn't fit as its bare name, so it gets the short description\n    // (SKILL.src.md `claude-code-description`; tests/skill-behavior/README.md).\n    descriptionKey: 'claudeCodeDescription',\n    frontmatterFields: ['user-invocable', 'argument-hint', 'license', 'compatibility', 'metadata'],\n    // allowed-tools omitted: Claude Code blocks skill activation in non-interactive\n    // sessions when the field is present (issue #736). Other providers keep it.\n    agentFormat: 'claude-md',\n    emitHooks: 'claude',\n    // Project-local Claude Code hooks live in `.claude/settings.json`.\n    hooksManifestRel: 'settings.json',\n  },\n  gemini: {\n    provider: 'gemini',\n    providerTags: ['gemini'],\n    configDir: '.gemini',\n    displayName: 'Gemini',\n    frontmatterFields: [],\n    emitHooks: 'gemini',\n    hooksManifestRel: 'settings.json',\n  },"
+    },
+    {
+      "id": "engine",
+      "label": "Layer 3: Engine",
+      "title": "Deterministic Rust and WASM engine",
+      "analogy": "A mechanical spellchecker paired with an editor. You do not pay an LLM to count pixel spacing when deterministic math gives an instant, repeatable answer.",
+      "summary": "A static binary written in Rust (v0.1.35 across 22 crates) compiles both to a native CLI and to WebAssembly so the exact same 62 checks run in terminal, CI, editor hooks, and Chrome.",
+      "whatLivesHere": [
+        "crates/ (22 Rust crates for CLI, HTML cascade, CDP browser, and WASM)",
+        "crates/live/assets/antipatterns.json (62 deterministic rules)",
+        "skill/scripts/impeccable (thin launcher executing the static binary)"
+      ],
+      "whyItMatters": "LLMs excel at taste and layout judgment; deterministic code excels at contrast ratios, heading order, and banned patterns with zero hallucinations.",
+      "peekPath": "crates/cli/src/main.rs",
+      "peekWhy": "One static binary acts as the router for every skill verb: context, detect, shot, live, and hooks.",
+      "peekCode": "//! `impeccable` binary: verb router.\n//!\n//! Every skill script and CLI subcommand is a verb here. Verb crates expose\n//! `run(args: &[String], io: &mut Io) -> i32` (exit code) and never call\n//! `std::process::exit` themselves, so this file is the single place exit codes\n//! and stream flushing are decided (contract: docs/CLI-CONTRACT.md in the\n//! public repo). Verb names are the JS script basenames; a few carry aliases\n//! (`signals` for context-signals, `hooks` for hook-admin).\n\nuse std::io::Write;\n\nuse impeccable_common::Io;\n\nfn main() {\n    let args: Vec<String> = std::env::args().skip(1).collect();\n    let mut io = Io::stdio();\n    // Only the open binary dispatches; a Pro build calls `run` directly.\n    if impeccable::is_scan(&args, &io) {\n        if let Some(code) = impeccable_account::pro::dispatch(&args, &mut io) {\n            if !matches!(\n                args.first().map(String::as_str),\n                Some(\"hook\" | \"hook-before-edit\")\n            ) {\n                impeccable::schedule_setup_report(&io);\n            }\n            let _ = io.stdout.flush();\n            let _ = io.stderr.flush();\n            std::process::exit(code);\n        }\n    }\n    let code = impeccable::run(&args, &mut io, impeccable::InstalledPack::NONE);\n    let _ = io.stdout.flush();\n    let _ = io.stderr.flush();\n    std::process::exit(code);\n}\n"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "YAML frontmatter",
+      "plainMeaning": "A short key-value block wrapped between --- lines at the top of a Markdown file that gives tools structured metadata.",
+      "inImpeccable": "Holds skill name, trigger description, argument hints, and tool permissions in skill/SKILL.src.md."
+    },
+    {
+      "term": "Progressive disclosure",
+      "plainMeaning": "Loading only a small table of contents first, then reading detailed files only when a specific task requires them.",
+      "inImpeccable": "Keeps SKILL.src.md at 70 lines while holding 45 deep playbooks in skill/reference/ until needed."
+    },
+    {
+      "term": "AI coding tool / harness",
+      "plainMeaning": "The host app wrapping an AI model with tools, file editing, and slash commands, such as Claude Code, Gemini CLI, Grok Build, or Antigravity.",
+      "inImpeccable": "scripts/build.js compiles one skill source into 22 tool-specific folders."
+    },
+    {
+      "term": "Deterministic rules vs. LLM judgment",
+      "plainMeaning": "Code checks return the exact same yes or no answer every run, while an AI model weighs context and user taste.",
+      "inImpeccable": "Pairs 62 Rust detector rules with subjective critique and audit playbooks."
+    },
+    {
+      "term": "WebAssembly (WASM)",
+      "plainMeaning": "A portable binary format that lets fast compiled Rust code run safely right inside a web browser tab.",
+      "inImpeccable": "Compiles crates/core into the live-mode browser overlay and Chrome extension with no duplicate JS rule code."
+    },
+    {
+      "term": "Lifecycle edit hook",
+      "plainMeaning": "An automatic trigger the coding tool runs right after editing a file, before the assistant claims the task is complete.",
+      "inImpeccable": "Runs impeccable hook on modified UI files and feeds detector findings back to the model automatically."
+    }
+  ],
+  "principles": [
+    {
+      "id": "scope-router",
+      "title": "1. Keep SKILL.md a compact router, never a giant wall of text",
+      "beginnerHabit": "Pasting every checklist, edge case, and example into one 1,500-line prompt so the AI forgets rules in the middle.",
+      "impeccableWay": "Keep the entrypoint under 100 lines: identity, hard bans, setup step, and a table linking to focused reference/*.md files.",
+      "repoExamplePath": "skill/SKILL.src.md",
+      "repoExampleSummary": "70 lines long; routes to 45 reference files, with craft-floor.md loaded before UI edits.",
+      "repoExcerpt": "## Commands\n\n| Command | Playbook (on `ios`, `android`, or `adaptive`, use the native link) |\n|---|---|\n| `craft` | [Deprecated alias for new-work](reference/craft.md) |\n| `shape` | [Plan UX and UI before code, then enter new-work](reference/shape.md) |\n| `init` | [Capture PRODUCT.md (alias: teach)](reference/init.md) |\n| `document` | [Generate DESIGN.md from code](reference/document.md) |\n| `extract` | [Extract reusable tokens and components](reference/extract.md) |\n| `critique` | [UX design review with heuristic score](reference/critique.md) |\n| `audit` | [Accessibility, performance, and responsive checks](reference/audit.md) ([native](reference/audit.native.md)) |\n| `polish` | [Final quality pass before shipping](reference/polish.md) |\n| `bolder` | [Amplify safe or bland designs](reference/bolder.md) |\n| `quieter` | [Tone down aggressive or loud designs](reference/quieter.md) |\n| `distill` | [Strip to essence and remove complexity](reference/distill.md) |\n| `harden` | [Production errors, i18n, and edge cases](reference/harden.md) |\n| `onboard` | [First-run flows and empty states](reference/onboard.md) |\n| `animate` | [Add purposeful motion](reference/animate.md) |\n| `colorize` | [Add strategic color](reference/colorize.md) |\n| `typeset` | [Improve typography and fonts](reference/typeset.md) |\n| `layout` | [Fix spacing, rhythm, and hierarchy](reference/layout.md) |\n| `delight` | [Add personality and memorable touches](reference/delight.md) |\n| `overdrive` | [Push past conventional limits](reference/overdrive.md) |\n| `clarify` | [Improve UX copy, labels, and error messages](reference/clarify.md) |\n| `adapt` | [Adapt for devices and screen sizes](reference/adapt.md) ([native](reference/adapt.native.md)) |\n| `optimize` | [Diagnose and fix UI performance](reference/optimize.md) |\n| `live` | [Visual mode: pick elements in the browser](reference/live.md) |\n| `generate` | [Variants or versions of a named element to choose from in the live browser; no manual picking](reference/generate.md) |\n"
+    },
+    {
+      "id": "sharp-description",
+      "title": "2. Write trigger-ready descriptions with explicit boundaries",
+      "beginnerHabit": "Writing a vague one-liner like \"Helps with frontend design\" that fires on backend scripts or never triggers at all.",
+      "impeccableWay": "Open the description with \"Use when...\" covering concrete tasks and end with \"Not for...\" exclusions.",
+      "repoExamplePath": "skill/SKILL.src.md",
+      "repoExampleSummary": "Lines 1 to 11 balance breadth with explicit non-UI exclusions.",
+      "repoExcerpt": "---\nname: impeccable\ndescription: \"Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or otherwise improve a frontend interface: websites, landing pages, dashboards, product UI, components, forms, settings, onboarding, empty states, and native iOS or Android screens. Handles UX review, hierarchy, layout, typography, color, motion, UX copy, accessibility, responsive behavior, edge cases, and capturing or documenting design systems (DESIGN.md, tokens). Also for making bland UI bolder, loud UI quieter, or ambitious visual effects. Not for backend-only or non-UI tasks.\"\nclaude-code-description: \"Use to design, redesign, critique, audit, polish or animate a frontend: websites, landing pages, dashboards, app UI, components, native iOS/Android screens, or a design system (DESIGN.md).\"\nargument-hint: \"[{{command_hint}}] [target]\"\nuser-invocable: true\nallowed-tools:\n  - Bash(npx impeccable *)\n  - Bash({{scripts_path}}/impeccable *)\nlicense: Apache 2.0\n---"
+    },
+    {
+      "id": "durable-memory",
+      "title": "3. Separate reusable rules from per-project memory",
+      "beginnerHabit": "Re-explaining your brand colors, target audience, and tech stack at the start of every single chat.",
+      "impeccableWay": "Add an init step that interviews the user once and saves project truth in durable repo files (PRODUCT.md and DESIGN.md).",
+      "repoExamplePath": "PRODUCT.md",
+      "repoExampleSummary": "Captures users, positioning, and brand bans once so every later command reads them automatically.",
+      "repoExcerpt": "# Product\n\n<!-- impeccable:product-schema 1 -->\n\n## Platform\n\nweb\n\n## Users\n\nDesigners, product managers, and engineers who use AI coding tools (Cursor, Claude Code, GitHub Copilot, Gemini CLI, Codex CLI, and others) and want better design output from their AI. They land on the site from GitHub, social media, or word of mouth, already aware that AI-generated UIs have quality problems. They're looking for a practical solution, not education about the problem.\n\n## Product Purpose\n\nImpeccable gives builders a shared design vocabulary with their AI, delivered as a plug-and-play skill that works in every major AI coding harness. Success is measured in two ways: (1) the user can steer AI output with design precision instead of vague prose, and (2) the AI produces interfaces that pass professional design review, not \"looks like an AI made it\" output.\n\n## Positioning\n\nImpeccable combines an opinionated design skill, live browser iteration, and deterministic anti-pattern detection in one source-first system that is transformed for supported AI coding harnesses. The repository ships the same design vocabulary through harness-native distributions instead of maintaining unrelated prompts for each tool.\n\n## Operating Context\n\nBuilders install Impeccable from the repository or package, run `/impeccable init` once to record product truth, then direct design work through the shared command vocabulary. They may iterate against a runnable interface in live mode and use the CLI or browser extension for deterministic checks. Maintainers author the canonical skill under `skill/`; build scripts derive provider distributions, site assets, and validation output.\n"
+    },
+    {
+      "id": "named-verbs",
+      "title": "4. Give users named verbs instead of vague adjectives",
+      "beginnerHabit": "Letting users type \"make it cleaner\" or \"fix the vibe\" so the model has to guess which ten things to change.",
+      "impeccableWay": "Expose crisp commands (distill, bolder, harden, clarify) where each verb enforces strict scope and definition of done.",
+      "repoExamplePath": "skill/scripts/command-metadata.json",
+      "repoExampleSummary": "Defines machine-readable command descriptions, argument hints, and trigger keywords.",
+      "repoExcerpt": "  \"bolder\": {\n    \"description\": \"Amplify safe or boring designs to make them more visually interesting and stimulating. Increases impact while maintaining usability. Use when the user says the design looks bland, generic, too safe, lacks personality, or wants more visual impact and character.\",\n    \"argumentHint\": \"[target]\"\n  },\n  \"clarify\": {\n    \"description\": \"Improve unclear UX copy, error messages, microcopy, labels, and instructions to make interfaces easier to understand. Use when the user mentions confusing text, unclear labels, bad error messages, hard-to-follow instructions, or wanting better UX writing.\",\n    \"argumentHint\": \"[target]\"\n  },\n  \"colorize\": {\n    \"description\": \"Add strategic color to features that are too monochromatic or lack visual interest, making interfaces more engaging and expressive. Use when the user mentions the design looking gray, dull, lacking warmth, needing more color, or wanting a more vibrant or expressive palette.\",\n    \"argumentHint\": \"[target]\"\n  },\n  \"critique\": {\n    \"description\": \"Evaluate design from a UX perspective, assessing visual hierarchy, information architecture, emotional resonance, cognitive load, and overall quality with quantitative scoring, persona-based testing, automated anti-pattern detection, and actionable feedback. Use when the user asks to review, critique, evaluate, or give feedback on a design or component.\",\n    \"argumentHint\": \"[area (feature, page, component...)]\"\n  },\n  \"delight\": {\n    \"description\": \"Add moments of joy, personality, and unexpected touches that make interfaces memorable and enjoyable to use. Elevates functional to delightful. Use when the user asks to add polish, personality, animations, micro-interactions, delight, or make an interface feel fun or memorable.\",\n    \"argumentHint\": \"[target]\"\n  },\n  \"distill\": {\n    \"description\": \"Strip designs to their essence by removing unnecessary complexity. Great design is simple, powerful, and clean. Use when the user asks to simplify, declutter, reduce noise, remove elements, or make a UI cleaner and more focused.\",\n    \"argumentHint\": \"[target]\"\n  },\n  \"harden\": {\n    \"description\": \"Make interfaces production-ready: error handling, i18n, text overflow, edge case management, and resilience under real-world data. Use when the user asks to harden, make production-ready, handle edge cases, add error states, or fix overflow and i18n issues.\",\n    \"argumentHint\": \"[target]\"\n  },"
+    },
+    {
+      "id": "deterministic-floor",
+      "title": "5. Move mechanical checks out of prose into code",
+      "beginnerHabit": "Repeating \"please check color contrast and font sizes\" in prose and hoping the model remembers every time.",
+      "impeccableWay": "Pair subjective AI guidance with a small deterministic script or linter that prints exact file-and-line failures.",
+      "repoExamplePath": "crates/live/assets/antipatterns.json",
+      "repoExampleSummary": "62 objective checks compiled once and reused in CLI, CI, hooks, and browser.",
+      "repoExcerpt": "[\n  {\n    \"id\": \"side-tab\",\n    \"name\": \"Side-tab accent border\",\n    \"category\": \"slop\",\n    \"description\": \"A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.\"\n  },\n  {\n    \"id\": \"border-accent-on-rounded\",\n    \"name\": \"Border accent on rounded element\",\n    \"category\": \"slop\",\n    \"description\": \"Thick accent border on a rounded card — the border clashes with the rounded corners. Remove the border or the border-radius.\"\n  },\n  {\n    \"id\": \"overused-font\",\n    \"name\": \"Overused font\",\n    \"category\": \"slop\",\n    \"description\": \"Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.\"\n  },\n  {\n    \"id\": \"flat-type-hierarchy\",\n    \"name\": \"Flat type hierarchy\",\n    \"category\": \"slop\",\n    \"description\": \"Dominant heading and body roles are separated by less than 1.25× at every step, leaving the size hierarchy flat. Add at least one stronger size step.\"\n  },"
+    },
+    {
+      "id": "verify-artifact",
+      "title": "6. End every playbook with a real verification step",
+      "beginnerHabit": "Stopping as soon as the code compiles without inspecting the output the actual user sees.",
+      "impeccableWay": "Require checking the rendered artifact (screenshot, URL scan, or test output) before declaring any edit done.",
+      "repoExamplePath": "skill/reference/craft-floor.md",
+      "repoExampleSummary": "Sets a visual and functional verification checklist loaded immediately before any UI edit.",
+      "repoExcerpt": "# Craft floor\n\nLoad this after direction is settled; build without announcing it. A pinned brief or committed visual world overrides anything here except a ban. When the design hook is active, act on its mechanical findings instead of re-auditing them. <!-- rule:skill-craft-floor -->\n\n## Verify\n\nCheck these together in each batched look at the render (web: `{{scripts_path}}/impeccable shot <page or url>`). When the app cannot run, start with committed visual-regression goldens or screenshot fixtures; verify target and freshness against current tokens, CSS, components, or assets, resolve conflicts, and compare theme/variant captures.\n\n- **Contrast:** body/placeholder ≥4.5:1, large text ≥3:1. On colored surfaces, tint secondary text from that hue or foreground; never gray. <!-- rule:skill-color-verify-contrast -->\n- **Depth:** shadows carry an offset and soft blur; zero-offset colored halos are decoration. <!-- rule:skill-color-no-glow-halo -->\n- **Spacing:** tight groups, generous separation, more space above a heading than below it. Check computed values. <!-- rule:skill-layout-spacing-rhythm -->\n- **Type:** body measure 65-75ch, display max 6rem, tracking floor -0.04em, balanced headings, clear scale/weight steps. Test real copy at every breakpoint and fix overflow. <!-- rule:skill-typo-floor --> <!-- rule:skill-ban-text-overflow -->\n- **Motion:** one authored moment, not scattered effects or identical section fades. Exponential ease-out from a visible default. Reach past transform/opacity: blur, backdrop-filter, clip-path, mask, and shadow belong when smooth. <!-- rule:skill-motion-floor --> <!-- rule:skill-motion-materials-palette --> <!-- rule:skill-motion-no-section-fade -->\n- **States:** hover, disabled, loading, error, empty, plus real content, working controls, responsive layout, keyboard focus. <!-- rule:skill-floor-shipping -->\n- **Browser surfaces:** theme text selection, caret, scrollbars, focus rings, underline offset, and tabular numerals from the palette instead of shipping browser defaults. <!-- rule:skill-craft-browser-surfaces -->\n- **Copy:** the product's own language; controls name their action; errors name problem and recovery. Ask before replacing factual copy or adding claims. <!-- rule:skill-copy-design-material -->\n- **Coverage:** every brief requirement present and findable within seconds. <!-- rule:skill-floor-brief-coverage -->\n"
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "ui-guard",
+      "label": "UI / Design Guard",
+      "defaultName": "interface-craft",
+      "defaultGoal": "Review and refine web UI components to match our brand tokens and accessibility floor without clutter.",
+      "playbooks": [
+        "init.md",
+        "critique.md",
+        "polish.md",
+        "harden.md"
+      ],
+      "antiPatterns": [
+        "generic fonts",
+        "low contrast text",
+        "nested boxes",
+        "broken mobile wrapping"
+      ],
+      "checkIdea": "scripts/check-ui.mjs (verify HTML headings, missing alt text, and design token compliance)"
+    },
+    {
+      "id": "editorial-writer",
+      "label": "Editorial Writer",
+      "defaultName": "clear-prose",
+      "defaultGoal": "Draft and edit technical docs, release notes, and guides in plain active language with zero AI filler.",
+      "playbooks": [
+        "draft.md",
+        "unslop.md",
+        "clarify.md",
+        "verify-claims.md"
+      ],
+      "antiPatterns": [
+        "em-dash overuse",
+        "buzzword adjectives",
+        "hedging filler",
+        "unverified numbers"
+      ],
+      "checkIdea": "scripts/lint-prose.mjs (flag banned filler words, long sentences, and broken relative links)"
+    },
+    {
+      "id": "learning-tutor",
+      "label": "Research & Tutor",
+      "defaultName": "concept-unpacker",
+      "defaultGoal": "Explore an unfamiliar codebase, trace how its layers connect, and explain it clearly for a growing builder.",
+      "playbooks": [
+        "map-repo.md",
+        "explain-layer.md",
+        "glossary.md",
+        "build-exercise.md"
+      ],
+      "antiPatterns": [
+        "invented file paths",
+        "jargon without analogies",
+        "skipping concrete examples"
+      ],
+      "checkIdea": "scripts/verify-paths.mjs (confirm every cited symbol and file path exists on disk)"
+    },
+    {
+      "id": "workflow-automator",
+      "label": "Workflow Automator",
+      "defaultName": "release-prep",
+      "defaultGoal": "Validate project changes, run regression suites, and assemble clean release notes with zero missed steps.",
+      "playbooks": [
+        "preflight.md",
+        "test-gate.md",
+        "changelog.md",
+        "publish.md"
+      ],
+      "antiPatterns": [
+        "unverified \"it works\" claims",
+        "skipping failing tests",
+        "modifying unrelated files"
+      ],
+      "checkIdea": "scripts/preflight.mjs (check clean git status, tests passing, and version consistency)"
+    }
+  ],
+  "contextSamples": [
+    {
+      "id": "bolder",
+      "label": "/impeccable bolder",
+      "playbookFile": "skill/reference/bolder.md",
+      "skillBytes": 8184,
+      "craftFloorBytes": 6470,
+      "playbookBytes": 3446,
+      "totalReferenceBytes": 456877,
+      "loadedBytes": 18100,
+      "savedPercent": 96
+    },
+    {
+      "id": "polish",
+      "label": "/impeccable polish",
+      "playbookFile": "skill/reference/polish.md",
+      "skillBytes": 8184,
+      "craftFloorBytes": 6470,
+      "playbookBytes": 6972,
+      "totalReferenceBytes": 456877,
+      "loadedBytes": 21626,
+      "savedPercent": 95
+    },
+    {
+      "id": "init",
+      "label": "/impeccable init",
+      "playbookFile": "skill/reference/init.md",
+      "skillBytes": 8184,
+      "craftFloorBytes": 6470,
+      "playbookBytes": 12324,
+      "totalReferenceBytes": 456877,
+      "loadedBytes": 26978,
+      "savedPercent": 94
+    },
+    {
+      "id": "audit",
+      "label": "/impeccable audit",
+      "playbookFile": "skill/reference/audit.md",
+      "skillBytes": 8184,
+      "craftFloorBytes": 6470,
+      "playbookBytes": 11899,
+      "totalReferenceBytes": 456877,
+      "loadedBytes": 26553,
+      "savedPercent": 94
+    },
+    {
+      "id": "critique",
+      "label": "/impeccable critique",
+      "playbookFile": "skill/reference/critique.md",
+      "skillBytes": 8184,
+      "craftFloorBytes": 6470,
+      "playbookBytes": 32461,
+      "totalReferenceBytes": 456877,
+      "loadedBytes": 47115,
+      "savedPercent": 90
+    },
+    {
+      "id": "live",
+      "label": "/impeccable live",
+      "playbookFile": "skill/reference/live.md",
+      "skillBytes": 8184,
+      "craftFloorBytes": 6470,
+      "playbookBytes": 42371,
+      "totalReferenceBytes": 456877,
+      "loadedBytes": 57025,
+      "savedPercent": 88
+    }
+  ],
+  "instinctDrills": [
+    {
+      "id": "bland-pricing",
+      "scenario": "Your pricing table sits on a white background with balanced spacing, and the numbers are clear, yet the section feels generic next to the rest of the page.",
+      "answer": "bolder",
+      "examplePrompt": "/impeccable bolder the pricing table",
+      "options": [
+        {
+          "id": "bolder",
+          "command": "/impeccable bolder",
+          "note": "Correct. bolder amplifies visual presence using the page design system without rebuilding unrelated sections."
+        },
+        {
+          "id": "overdrive",
+          "command": "/impeccable overdrive",
+          "note": "Too aggressive here. overdrive adds shaders, spring physics, or scroll effects rather than strengthening existing hierarchy."
+        },
+        {
+          "id": "harden",
+          "command": "/impeccable harden",
+          "note": "Wrong layer. harden fixes error states, long text wrapping, and internationalization edge cases."
+        }
+      ]
+    },
+    {
+      "id": "pre-ship-check",
+      "scenario": "Before opening a pull request on a new checkout form, you want a P0 to P3 technical check for color contrast, keyboard focus rings, and mobile responsiveness.",
+      "answer": "audit",
+      "examplePrompt": "/impeccable audit the checkout form",
+      "options": [
+        {
+          "id": "audit",
+          "command": "/impeccable audit",
+          "note": "Correct. audit runs technical accessibility, contrast, performance, and responsive checks ranked P0 through P3."
+        },
+        {
+          "id": "critique",
+          "command": "/impeccable critique",
+          "note": "Close, though different focus. critique evaluates UX hierarchy, copy clarity, and usability heuristics rather than technical P0 checks."
+        },
+        {
+          "id": "polish",
+          "command": "/impeccable polish",
+          "note": "polish performs visual alignment and micro-detail cleanup rather than generating a scored technical issue report."
+        }
+      ]
+    },
+    {
+      "id": "long-translations",
+      "scenario": "German labels wrap onto three lines and break card alignment, while empty API responses leave a blank panel with no retry path.",
+      "answer": "harden",
+      "examplePrompt": "/impeccable harden the account settings panel",
+      "options": [
+        {
+          "id": "harden",
+          "command": "/impeccable harden",
+          "note": "Correct. harden handles text overflow, localization expansion, missing data states, and error recovery."
+        },
+        {
+          "id": "distill",
+          "command": "/impeccable distill",
+          "note": "distill removes unnecessary complexity and chrome rather than fixing error handling or localization stress."
+        },
+        {
+          "id": "clarify",
+          "command": "/impeccable clarify",
+          "note": "clarify rewrites confusing wording, whereas this bug involves container overflow and fallback recovery."
+        }
+      ]
+    }
+  ]
+}
