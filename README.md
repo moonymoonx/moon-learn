@@ -34,7 +34,3 @@ If commands, rules, or supported tools change in a local clone of `impeccable-mo
 IMPECCABLE_SOURCE_REPO=../impeccable-moon bun run snapshot:refresh
 bun run export:standalone
 ```
-
-## Bundled Agent Skills
-
-This repository includes the 60 poteto [`pstack`](https://github.com/poteto/pstack) skills under [`.agents/skills/`](./.agents/skills/) (MIT licensed in [`.agents/PSTACK-LICENSE`](./.agents/PSTACK-LICENSE)).
