@@ -2,6 +2,7 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { withBase } from '../lib/paths';
+import { GUIDE_CONFIGS, type GuideId } from '../lib/guides';
 
 export interface ChapterLink {
   href: string;
@@ -14,6 +15,7 @@ export interface PageSection {
 }
 
 export interface Props {
+  guide?: GuideId;
   title: string;
   description: string;
   currentPath: string;
@@ -25,6 +27,7 @@ export interface Props {
 }
 
 const {
+  guide = 'impeccable',
   title,
   description,
   currentPath,
@@ -35,12 +38,15 @@ const {
   next,
 } = Astro.props;
 
-const navItems = [
-  { href: '', label: 'Overview', railLabel: 'Overview: what and why' },
-  { href: 'anatomy', label: 'Anatomy', railLabel: '1. Anatomy: how it is built' },
-  { href: 'playbook', label: 'Playbook', railLabel: '2. Playbook: how to use it' },
-  { href: 'craft-a-skill', label: 'Craft a skill', railLabel: '3. Craft your own skill' },
-];
+const config = GUIDE_CONFIGS[guide];
+const cleanCurrent = currentPath.replace(/^\/+|\/+$/g, '');
+
+function isActive(itemHref: string): boolean {
+  return cleanCurrent === itemHref;
+}
+
+const currentNavItem = config.navItems.find((item) => item.href === cleanCurrent);
+const currentSlug = currentNavItem?.slug || 'overview';
 
 const fontCss = `
 @font-face {
@@ -65,13 +71,6 @@ const fontCss = `
   src: url("${withBase('fonts/jetbrainsmono.ttf')}") format("truetype");
 }
 `;
-
-function isActive(itemHref: string): boolean {
-  const cleanCurrent = currentPath.replace(/^\/+|\/+$/g, '');
-  return cleanCurrent === itemHref;
-}
-
-const currentSlug = currentPath.replace(/^\/+|\/+$/g, '') || 'overview';
 ---
 
 <!doctype html>
@@ -88,22 +87,22 @@ const currentSlug = currentPath.replace(/^\/+|\/+$/g, '') || 'overview';
     <link rel="preload" as="font" type="font/ttf" href={withBase('fonts/alumnisans.ttf')} crossorigin />
     <style is:inline set:html={fontCss}></style>
   </head>
-  <body data-current-chapter={currentSlug}>
+  <body data-current-chapter={currentSlug} data-guide-id={config.id} data-storage-key={config.storageKey}>
     <a class="skip-link" href="#main">Skip to main content</a>
 
     <header class="site-header">
       <div class="site-shell header-inner">
-        <a class="brand-lockup" href={withBase('')}>
+        <a class="brand-lockup" href={withBase(config.homeHref)}>
           <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M8 12h8m-4-4v8" stroke="var(--ks-kinpaku-rich)" stroke-width="1.8" stroke-linecap="round" />
           </svg>
-          <span class="brand-wordmark">IMPECCABLE</span>
-          <span class="brand-subtitle">Field Guide</span>
+          <span class="brand-wordmark">{config.wordmark}</span>
+          <span class="brand-subtitle">{config.subtitle}</span>
         </a>
 
         <nav class="primary-nav" aria-label="Primary">
-          {navItems.map((item) => {
+          {config.navItems.map((item) => {
             const active = isActive(item.href);
             return (
               <a
@@ -115,6 +114,9 @@ const currentSlug = currentPath.replace(/^\/+|\/+$/g, '') || 'overview';
               </a>
             );
           })}
+          <a class="nav-link nav-switch" href={withBase(config.switchHref)} data-guide-switch>
+            {config.switchLabel}
+          </a>
         </nav>
       </div>
       <div class="read-progress-track" aria-hidden="true">
@@ -127,16 +129,15 @@ const currentSlug = currentPath.replace(/^\/+|\/+$/g, '') || 'overview';
         <div class="rail-group">
           <p class="rail-heading">Chapters</p>
           <ul class="rail-list">
-            {navItems.map((item) => {
+            {config.navItems.map((item) => {
               const active = isActive(item.href);
-              const slug = item.href || 'overview';
               return (
                 <li>
                   <a
                     class={`rail-link${active ? ' is-active' : ''}`}
                     href={withBase(item.href)}
                     aria-current={active ? 'page' : undefined}
-                    data-chapter-link={slug}
+                    data-chapter-link={item.slug}
                   >
                     <span>{item.railLabel}</span>
                     <span class="rail-visited-dot" aria-hidden="true" title="Visited"></span>
@@ -210,10 +211,10 @@ const currentSlug = currentPath.replace(/^\/+|\/+$/g, '') || 'overview';
     <footer class="site-footer">
       <div class="site-shell footer-inner">
         <p class="small-copy">
-          Built directly from the <code>moonymoonx/impeccable-moon</code> repository metadata and rules. Styled with Paper and Instruments.
+          {config.footerSource}
         </p>
         <p class="small-copy mono">
-          Apache-2.0 source · OFL bundled fonts
+          OFL bundled fonts · Zero runtime dependencies
         </p>
       </div>
     </footer>
@@ -231,7 +232,7 @@ const currentSlug = currentPath.replace(/^\/+|\/+$/g, '') || 'overview';
       updateProgress();
 
       const chapterKey = document.body.dataset.currentChapter;
-      const STORAGE_KEY = 'impeccable-learn-visited';
+      const STORAGE_KEY = document.body.dataset.storageKey || 'impeccable-learn-visited';
       try {
         const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
         const visited = new Set<string>(Array.isArray(stored) ? stored : []);

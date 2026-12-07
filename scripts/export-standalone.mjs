@@ -4,31 +4,36 @@ import path from "node:path";
 
 const learnRoot = path.resolve(import.meta.dir, "..");
 const distDir = path.join(learnRoot, "dist");
-const outFile = path.join(learnRoot, "impeccable-field-guide.html");
 
-const CHAPTERS = [
-  { slug: "overview", relHtml: "index.html" },
-  { slug: "anatomy", relHtml: path.join("anatomy", "index.html") },
-  { slug: "playbook", relHtml: path.join("playbook", "index.html") },
-  { slug: "craft-a-skill", relHtml: path.join("craft-a-skill", "index.html") },
-];
+const GUIDES = {
+  impeccable: {
+    id: "impeccable",
+    outFile: path.join(learnRoot, "impeccable-field-guide.html"),
+    storageKey: "impeccable-learn-visited",
+    chapters: [
+      { slug: "overview", relHtml: "index.html", route: "/" },
+      { slug: "anatomy", relHtml: path.join("anatomy", "index.html"), route: "/anatomy" },
+      { slug: "playbook", relHtml: path.join("playbook", "index.html"), route: "/playbook" },
+      { slug: "craft-a-skill", relHtml: path.join("craft-a-skill", "index.html"), route: "/craft-a-skill" },
+    ],
+  },
+  pstack: {
+    id: "pstack",
+    outFile: path.join(learnRoot, "pstack-field-guide.html"),
+    storageKey: "pstack-learn-visited",
+    chapters: [
+      { slug: "overview", relHtml: path.join("pstack", "index.html"), route: "/pstack" },
+      { slug: "anatomy", relHtml: path.join("pstack", "anatomy", "index.html"), route: "/pstack/anatomy" },
+      { slug: "playbook", relHtml: path.join("pstack", "playbook", "index.html"), route: "/pstack/playbook" },
+      { slug: "make-it-yours", relHtml: path.join("pstack", "make-it-yours", "index.html"), route: "/pstack/make-it-yours" },
+    ],
+  },
+};
 
 const FONTS = [
-  {
-    family: "Alumni Sans",
-    file: "alumnisans.ttf",
-    weight: "100 900",
-  },
-  {
-    family: "Albert Sans",
-    file: "albertsans.ttf",
-    weight: "100 900",
-  },
-  {
-    family: "JetBrains Mono",
-    file: "jetbrainsmono.ttf",
-    weight: "100 800",
-  },
+  { family: "Alumni Sans", file: "alumnisans.ttf", weight: "100 900" },
+  { family: "Albert Sans", file: "albertsans.ttf", weight: "100 900" },
+  { family: "JetBrains Mono", file: "jetbrainsmono.ttf", weight: "100 800" },
 ];
 
 function assertExists(targetPath, label) {
@@ -41,16 +46,31 @@ function escapeScriptClose(jsSource) {
   return jsSource.replace(/<\/script/gi, "<\\/script");
 }
 
-function rewriteInternalLinks(html) {
-  return html
-    .replace(
-      /\bhref="\/(?:(overview|anatomy|playbook|craft-a-skill)\/?)?#([^"]+)"/g,
-      (_, _slug, hash) => `href="#${hash}"`,
-    )
-    .replace(
-      /\bhref="\/(anatomy|playbook|craft-a-skill)?"/g,
-      (_, slug) => `href="#${slug || "overview"}"`,
-    );
+function createLinkRewriter(chapters) {
+  const exactMap = new Map();
+  const hashMap = [];
+  for (const ch of chapters) {
+    const cleanRoute = ch.route === "/" ? "/" : ch.route.replace(/\/+$/, "");
+    exactMap.set(cleanRoute, ch.slug);
+    exactMap.set(`${cleanRoute}/`, ch.slug);
+    if (cleanRoute !== "/") {
+      hashMap.push(cleanRoute.slice(1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    }
+  }
+  const routeAlternation = hashMap.join("|");
+  const hashPrefixRe = routeAlternation
+    ? new RegExp(`\\bhref="\\/(?:(?:${routeAlternation}|overview)\\/?)?#([^"]+)"`, "g")
+    : /\bhref="\/(?:overview\/?)?#([^"]+)"/g;
+
+  return function rewriteInternalLinks(html) {
+    let updated = html.replace(/<a\b[^>]*\bdata-guide-switch\b[^>]*>[\s\S]*?<\/a>/g, "");
+    updated = updated.replace(hashPrefixRe, (_, hash) => `href="#${hash}"`);
+    updated = updated.replace(/\bhref="([^"]+)"/g, (full, href) => {
+      const slug = exactMap.get(href);
+      return slug ? `href="#${slug}"` : full;
+    });
+    return updated;
+  };
 }
 
 function extractMainHtml(html, fileLabel) {
@@ -94,7 +114,7 @@ function buildFontCss() {
 function bundleExternalModules(modulePaths) {
   if (modulePaths.length === 0) return "";
   const tmpDir = fs.mkdtempSync(
-    path.join(os.tmpdir(), "impeccable-standalone-"),
+    path.join(os.tmpdir(), "moon-learn-standalone-"),
   );
   try {
     const entryFile = path.join(tmpDir, "entry.mjs");
@@ -118,11 +138,11 @@ function bundleExternalModules(modulePaths) {
   }
 }
 
-function buildRouterScript(chapterTitles) {
+function buildRouterScript(chapterTitles, storageKey) {
   return `(function () {
   var TITLES = ${JSON.stringify(chapterTitles)};
   var CHAPTER_SET = new Set(Object.keys(TITLES));
-  var VISITED_KEY = "impeccable-learn-visited";
+  var VISITED_KEY = ${JSON.stringify(storageKey)};
   var progressBar = document.getElementById("read-progress-bar");
   var tocObserver = null;
   var activeChapter = "overview";
@@ -313,16 +333,15 @@ function buildRouterScript(chapterTitles) {
 })();`;
 }
 
-function main() {
-  assertExists(distDir, "Astro dist directory (run astro build first)");
-
+function exportGuide(guide, fontCss) {
+  const rewriteInternalLinks = createLinkRewriter(guide.chapters);
   const cssHrefs = new Set();
   const extraHeadStyles = new Set();
   const jsModulePaths = new Set();
   const inlineScripts = new Set();
   const chapterData = [];
 
-  for (const chapter of CHAPTERS) {
+  for (const chapter of guide.chapters) {
     const htmlPath = path.join(distDir, chapter.relHtml);
     assertExists(htmlPath, `built page ${chapter.relHtml}`);
     const html = fs.readFileSync(htmlPath, "utf8");
@@ -387,17 +406,18 @@ function main() {
     });
   }
 
-  const overviewHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+  const overviewRel = guide.chapters[0].relHtml;
+  const overviewHtml = fs.readFileSync(path.join(distDir, overviewRel), "utf8");
   const description = extractMatch(
     overviewHtml,
     /<meta name="description" content="([^"]*)"/,
     "meta description",
-    "index.html",
+    overviewRel,
   );
   const headerStart = overviewHtml.indexOf('<a class="skip-link"');
   const headerEnd = overviewHtml.indexOf("</header>");
   if (headerStart === -1 || headerEnd === -1) {
-    throw new Error("Could not extract header from index.html");
+    throw new Error(`Could not extract header from ${overviewRel}`);
   }
   const headerHtml = rewriteInternalLinks(
     overviewHtml.slice(headerStart, headerEnd + "</header>".length),
@@ -407,20 +427,19 @@ function main() {
     /<aside class="docs-rail" aria-label="Guide navigation">\s*<div class="rail-group">\s*<p class="rail-heading">Chapters<\/p>\s*<ul class="rail-list">([\s\S]*?)<\/ul>/,
   );
   if (!chaptersRailMatch) {
-    throw new Error("Could not extract rail chapters list from index.html");
+    throw new Error(`Could not extract rail chapters list from ${overviewRel}`);
   }
   const chaptersRailHtml = rewriteInternalLinks(chaptersRailMatch[1].trim());
 
   const footerStart = overviewHtml.indexOf('<footer class="site-footer">');
   const footerEnd = overviewHtml.indexOf("</footer>");
   if (footerStart === -1 || footerEnd === -1) {
-    throw new Error("Could not extract footer from index.html");
+    throw new Error(`Could not extract footer from ${overviewRel}`);
   }
   const footerHtml = rewriteInternalLinks(
     overviewHtml.slice(footerStart, footerEnd + "</footer>".length),
   );
 
-  const fontCss = buildFontCss();
   const bundledCss = Array.from(cssHrefs)
     .map((href) => {
       const cssPath = path.join(distDir, href.replace(/^\//, ""));
@@ -438,7 +457,7 @@ function main() {
   const chapterTitles = Object.fromEntries(
     chapterData.map(({ slug, title }) => [slug, title]),
   );
-  const routerJs = buildRouterScript(chapterTitles);
+  const routerJs = buildRouterScript(chapterTitles, guide.storageKey);
   const combinedJs = escapeScriptClose(
     [bundledModulesJs, wrappedInlineJs, routerJs].filter(Boolean).join("\n"),
   );
@@ -487,7 +506,7 @@ ${fontCss}
 ${bundledCss}
 </style>
 </head>
-<body data-current-chapter="overview">
+<body data-current-chapter="overview" data-guide-id="${guide.id}" data-storage-key="${guide.storageKey}">
 ${headerHtml}
 <div class="site-shell docs-shell">
 <aside class="docs-rail" aria-label="Guide navigation">
@@ -515,9 +534,29 @@ ${combinedJs}
 </html>
 `;
 
-  fs.writeFileSync(outFile, finalHtml, "utf8");
+  fs.writeFileSync(guide.outFile, finalHtml, "utf8");
   const kb = (Buffer.byteLength(finalHtml, "utf8") / 1024).toFixed(1);
-  console.log(`Wrote ${outFile} (${kb} KB)`);
+  console.log(`Wrote ${guide.outFile} (${kb} KB)`);
+}
+
+function main() {
+  assertExists(distDir, "Astro dist directory (run astro build first)");
+  const arg = process.argv[2] || "impeccable";
+  const targets =
+    arg === "all"
+      ? Object.values(GUIDES)
+      : GUIDES[arg]
+        ? [GUIDES[arg]]
+        : null;
+
+  if (!targets) {
+    throw new Error(`Unknown export target "${arg}". Use impeccable, pstack, or all.`);
+  }
+
+  const fontCss = buildFontCss();
+  for (const guide of targets) {
+    exportGuide(guide, fontCss);
+  }
 }
 
 main();

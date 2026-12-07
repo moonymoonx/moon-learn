@@ -386,6 +386,15 @@ section[id] {
   border-bottom-color: var(--ks-kinpaku-rich);
 }
 
+.nav-link.nav-switch {
+  color: var(--ks-patina-deep);
+  font-size: 0.875rem;
+}
+
+.nav-link.nav-switch:hover {
+  color: var(--ks-patina-ink);
+}
+
 /* Primary & Secondary Buttons (from kinpaku-kit.css) */
 .ks-button-row {
   display: flex;
