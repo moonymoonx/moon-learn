@@ -201,7 +201,7 @@ export function initInstrumentStrips(): void {
   win.__impeccableStripsInit = true;
 
   document.fonts?.ready.then(refreshAll);
-  window.addEventListener('impeccable:chapter-change', () => {
+  window.addEventListener('guide:chapter-change', () => {
     window.requestAnimationFrame(refreshAll);
   });
   window.addEventListener('resize', refreshAll, { passive: true });
