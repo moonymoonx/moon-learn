@@ -18,5 +18,19 @@
   "enabledPlugins": {
     "pstack@cursor-plugins": true,
     "impeccable@impeccable": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/scripts/fetch-skill-packs.sh\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
   }
 }

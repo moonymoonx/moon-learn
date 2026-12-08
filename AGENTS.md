@@ -1,24 +1,22 @@
 <!-- skill-packs:start -->
 ## Skill packs: pstack + Impeccable
 
-This repo gives coding agents two skill packs. Use them instead of improvising.
-
-**pstack** (engineering rigor, by Poteto, <https://github.com/cursor/plugins/tree/main/pstack>) and
-**Impeccable** (frontend design, by Paul Bakaus, <https://impeccable.style>).
+This repo uses two skill packs. **The skills are not committed** (to keep the repo small). They are fetched at session start into `.agents/skills/` (git-ignored):
+- **pstack** (engineering rigor, by Poteto, <https://github.com/cursor/plugins/tree/main/pstack>)
+- **Impeccable** (frontend design, by Paul Bakaus, <https://impeccable.style>)
 
 ### How each agent gets them
+| Agent | How |
+|---|---|
+| Claude Code (local) | `.claude/settings.json` registers the two plugin marketplaces, pinned to a commit. First time: trust the folder, then `claude plugin install pstack@cursor-plugins` and `claude plugin install impeccable@impeccable` (once per machine). |
+| Gemini CLI, Antigravity (local) | Claude's SessionStart hook does not run for them. Run `bash scripts/fetch-skill-packs.sh` once per clone (about 20 s), or ask the agent to run it. It fills `.agents/skills/`. |
+| Antigravity cloud (remote agents) | `.agents/environment.json` runs `bash scripts/fetch-skill-packs.sh` in each new remote conversation. |
+| Jules | Paste `bash scripts/fetch-skill-packs.sh` into the repo's environment setup (Configuration > Initial Setup) and click Run and Snapshot. Jules itself only documents reading `AGENTS.md`, so treat skill use by Jules as unverified. |
+| Manual | `bash scripts/fetch-skill-packs.sh` |
 
-| Agent | Where the skills come from | One-time step |
-|---|---|---|
-| Claude Code | `.claude/settings.json` registers two marketplaces pinned to a commit: `cursor-plugins` (pstack) and `impeccable` | Trust the folder, then run `claude plugin install pstack@cursor-plugins --scope project` and `claude plugin install impeccable@impeccable --scope project` (or `--scope user` once for every repo) |
-| Gemini CLI, Antigravity, Jules | Copied into `.agents/skills/` (read natively by all three; listed in `skills-lock.json`) | None. Refresh with `npx skills update` |
-
-In Claude Code, pstack skills are typed `/pstack:<name>` and Impeccable as `/impeccable ...`. In Gemini CLI and Antigravity they are `/<name>`.
-Antigravity has its own built-in `/swarm`; if it wins over pstack's, read `.agents/skills/swarm/SKILL.md` and follow it.
-pstack names Cursor tools; for Antigravity, <https://github.com/backnotprop/pstack/blob/main/docs/harness/antigravity.md> maps them.
+If `.agents/skills/` is empty, run the fetch script before relying on a skill.
 
 ### When to use which
-
 pstack:
 - `sharpen`: a prompt or task is vague. Make it deeper, not bigger, before starting.
 - `architect`: sketch types and module shape before writing non-trivial code.
