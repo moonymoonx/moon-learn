@@ -11,7 +11,8 @@
     "export": "bun run build && bun scripts/export-standalone.mjs",
     "export:all": "bun run build && bun scripts/export-standalone.mjs all",
     "snapshot": "bun scripts/refresh-snapshot.mjs",
-    "verify": "bun run export:all && bun run check:modules"
+    "verify": "bun run export:all && bun run check:modules",
+    "verify:pstack": "python3 scripts/verify-pstack.py"
   },
   "dependencies": {
     "astro": "^5.7.13"
