@@ -20,34 +20,34 @@ function pctOfFull(partBytes: number, sample: ContextBudgetSample): string {
 const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalReferenceBytes);
 ---
 
-<section class="budget-wrap" aria-label="Measured progressive disclosure context budget visualizer">
+<section class="tt-slate-slide budget-slide" aria-label="Measured progressive disclosure context budget visualizer">
   <div class="budget-top">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Select command to measure loaded bytes" data-budget-tablist>
+    <div class="tt-tab-strip tt-rake" role="tablist" aria-label="Select command to measure loaded bytes" data-budget-tablist>
       {samples.map((sample, idx) => (
         <button
           type="button"
-          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          class={`tt-tab${idx === 0 ? ' is-active' : ''}`}
           role="tab"
           id={`budget-tab-${sample.id}`}
           aria-controls="budget-readout"
           aria-selected={idx === 0 ? 'true' : 'false'}
           data-budget-id={sample.id}
         >
-          {sample.label}
+          <span class="tt-unrake">{sample.label}</span>
         </button>
       ))}
     </div>
 
-    <p class="small-copy mono budget-stat" id="budget-stat" aria-live="polite">
-      {formatKb(defaultSample.loadedBytes)} loaded instead of {fullTotalKb} ({defaultSample.savedPercent}% context saved)
+    <p class="budget-stat tt-mono tt-tabular" id="budget-stat" aria-live="polite">
+      {defaultSample.savedPercent}% SAVED · {formatKb(defaultSample.loadedBytes)} / {fullTotalKb}
     </p>
   </div>
 
-  <div class="paper-panel budget-panel" id="budget-readout" role="tabpanel" aria-labelledby={`budget-tab-${defaultSample.id}`}>
+  <div class="budget-panel" id="budget-readout" role="tabpanel" aria-labelledby={`budget-tab-${defaultSample.id}`}>
     <div class="bar-group">
       <div class="bar-label-row">
         <span class="bar-title">Naive single-file prompt (all 45 playbooks combined)</span>
-        <span class="mono small-copy tabular" id="budget-full-kb">{fullTotalKb}</span>
+        <span class="tt-mono tt-tabular bar-kb" id="budget-full-kb">{fullTotalKb}</span>
       </div>
       <div class="bar-track" aria-hidden="true">
         <div class="bar-fill-full"></div>
@@ -59,7 +59,7 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
         <span class="bar-title" id="budget-loaded-label">
           Impeccable progressive disclosure (SKILL.src.md + craft-floor.md + {defaultSample.id}.md)
         </span>
-        <span class="mono small-copy tabular" id="budget-loaded-kb">{formatKb(defaultSample.loadedBytes)}</span>
+        <span class="tt-mono tt-tabular bar-kb-active" id="budget-loaded-kb">{formatKb(defaultSample.loadedBytes)}</span>
       </div>
       <div class="bar-track" aria-hidden="true">
         <div
@@ -73,7 +73,7 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
           style={`width:${pctOfFull(defaultSample.playbookBytes, defaultSample)}`}
         ></div>
       </div>
-      <div class="bar-scale mono" aria-hidden="true">
+      <div class="bar-scale tt-mono" aria-hidden="true">
         <span>0%</span>
         <span>25%</span>
         <span>50%</span>
@@ -85,13 +85,13 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
     <div class="budget-breakdown">
       <div class="breakdown-item">
         <span class="swatch swatch-router" aria-hidden="true"></span>
-        <span class="small-copy mono tabular" id="budget-router-bytes">
+        <span class="tt-mono tt-tabular breakdown-text" id="budget-router-bytes">
           SKILL.src.md + craft-floor.md: {formatKb(defaultSample.skillBytes + defaultSample.craftFloorBytes)}
         </span>
       </div>
       <div class="breakdown-item">
         <span class="swatch swatch-playbook" aria-hidden="true"></span>
-        <span class="small-copy mono tabular" id="budget-playbook-bytes">
+        <span class="tt-mono tt-tabular breakdown-text" id="budget-playbook-bytes">
           {defaultSample.playbookFile}: {formatKb(defaultSample.playbookBytes)}
         </span>
       </div>
@@ -102,10 +102,10 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
 <script type="application/json" id="budget-samples-data" set:html={JSON.stringify(samples)}></script>
 
 <style>
-  .budget-wrap {
-    margin-top: 24px;
+  .budget-slide {
+    padding: 18px 20px;
     display: grid;
-    gap: 16px;
+    gap: 18px;
   }
 
   .budget-top {
@@ -114,17 +114,42 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
     align-items: center;
     justify-content: space-between;
     gap: 12px 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--tt-slate-rule);
+  }
+
+  @media (max-width: 640px) {
+    .budget-top .tt-tab-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .budget-top .tt-tab {
+      border-bottom: 1px solid var(--tt-slate-rule);
+    }
+
+    .budget-top .tt-tab:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .budget-top .tt-tab:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
   }
 
   .budget-stat {
     margin: 0;
-    color: var(--ks-patina-deep);
-    font-weight: 600;
+    padding: 5px 12px;
+    background: var(--tt-bottle-fill);
+    color: var(--tt-ivory);
+    font-size: 0.875rem;
+    font-weight: 700;
   }
 
   .budget-panel {
     display: grid;
-    gap: 18px;
+    gap: 16px;
   }
 
   .bar-group {
@@ -143,16 +168,25 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
   .bar-title {
     font-size: 0.9375rem;
     font-weight: 500;
-    color: var(--ks-ink);
+    color: var(--tt-slate-ink);
+  }
+
+  .bar-kb {
+    font-size: 0.8125rem;
+    color: var(--tt-slate-muted);
+  }
+
+  .bar-kb-active {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--tt-gold-on-dark);
   }
 
   .bar-track {
-    height: 18px;
+    height: 20px;
     width: 100%;
-    background: var(--ks-paper-deep);
-    border: 1px solid var(--ks-rule);
-    border-radius: var(--ks-radius-sm);
-    box-shadow: var(--ks-track-recess);
+    background: var(--tt-carbon);
+    border: 1px solid var(--tt-slate-edge);
     overflow: hidden;
     display: flex;
   }
@@ -161,25 +195,25 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
     display: flex;
     justify-content: space-between;
     font-size: 0.75rem;
-    color: var(--ks-text-faint);
+    color: var(--tt-slate-muted);
   }
 
   .bar-fill-full {
     width: 100%;
     height: 100%;
-    background: var(--ks-gray-2);
+    background: var(--tt-slate-raised);
   }
 
   .bar-seg-router {
     height: 100%;
-    background: var(--ks-ink);
-    transition: width var(--ks-settle) var(--ks-ease);
+    background: var(--tt-gold-on-dark);
+    transition: width var(--tt-slide) var(--tt-ease);
   }
 
   .bar-seg-playbook {
     height: 100%;
-    background: var(--ks-patina);
-    transition: width var(--ks-settle) var(--ks-ease);
+    background: var(--tt-bottle-on-dark);
+    transition: width var(--tt-slide) var(--tt-ease);
   }
 
   .budget-breakdown {
@@ -187,7 +221,7 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
     flex-wrap: wrap;
     gap: 12px 24px;
     padding-top: 14px;
-    border-top: 1px solid var(--ks-rule);
+    border-top: 1px solid var(--tt-slate-rule);
   }
 
   .breakdown-item {
@@ -196,26 +230,23 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
     gap: 8px;
   }
 
+  .breakdown-text {
+    font-size: 0.8125rem;
+    color: var(--tt-slate-ink);
+  }
+
   .swatch {
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
+    width: 12px;
+    height: 12px;
     flex: none;
   }
 
   .swatch-router {
-    background: var(--ks-ink);
+    background: var(--tt-gold-on-dark);
   }
 
   .swatch-playbook {
-    background: var(--ks-patina);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bar-seg-router,
-    .bar-seg-playbook {
-      transition: none;
-    }
+    background: var(--tt-bottle-on-dark);
   }
 </style>
 
@@ -260,7 +291,7 @@ const fullTotalKb = formatKb(defaultSample.skillBytes + defaultSample.totalRefer
 
     if (readout) readout.setAttribute('aria-labelledby', btn.id);
     if (statEl) {
-      statEl.textContent = `${fmt(sample.loadedBytes)} loaded instead of ${fmt(fullBytes)} (${sample.savedPercent}% context saved)`;
+      statEl.textContent = `${sample.savedPercent}% SAVED · ${fmt(sample.loadedBytes)} / ${fmt(fullBytes)}`;
     }
     if (loadedLabel) {
       loadedLabel.textContent = `Impeccable progressive disclosure (SKILL.src.md + craft-floor.md + ${sample.id}.md)`;

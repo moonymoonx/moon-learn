@@ -1,6 +1,6 @@
 ---
 import type { ArchitectureLayer, RepoCounts } from '../data/repo';
-import FilePeek from './FilePeek.astro';
+import TimetableFilePeek from './TimetableFilePeek.astro';
 
 export interface Props {
   layers: ArchitectureLayer[];
@@ -12,69 +12,77 @@ const { layers, counts } = Astro.props;
 
 <section class="arch-map" aria-label="Interactive three-layer architecture map">
   <div class="arch-controls">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Select architecture layer" data-arch-tablist>
+    <div class="tt-tab-strip tt-rake" role="tablist" aria-label="Select architecture layer" data-arch-tablist>
       {layers.map((layer, index) => (
         <button
           type="button"
-          class={`ks-instrument-key${index === 0 ? ' is-active' : ''}`}
+          class={`tt-tab${index === 0 ? ' is-active' : ''}`}
           role="tab"
           id={`arch-tab-${layer.id}`}
           aria-controls={`arch-panel-${layer.id}`}
           aria-selected={index === 0 ? 'true' : 'false'}
           data-layer-tab={layer.id}
         >
-          {layer.label}
+          <span class="tt-unrake">{layer.label}</span>
         </button>
       ))}
     </div>
   </div>
 
-  <div class="paper-well arch-diagram-box" id="arch-diagram" data-active-layer="skill">
-    <svg
-      class="arch-svg"
-      viewBox="0 0 980 164"
-      role="img"
-      aria-label="Data flow from Markdown Skill through Compiler to Rust and WASM Engine"
-    >
-      <rect class="node-box node-source" x="12" y="24" width="176" height="108" rx="8" />
-      <text class="node-title" x="28" y="64">Builder prompt</text>
-      <text class="node-sub" x="28" y="92">"/impeccable audit"</text>
+  <div class="tt-slate-slide arch-diagram-box" id="arch-diagram" data-active-layer="skill">
+    <div class="arch-schematic-head tt-mono">
+      <span>TECHNICAL ELEVATION SCHEMATIC</span>
+      <span>CLICK A MODULE TO INSPECT</span>
+    </div>
 
-      <path class="flow-arrow" d="M194 78H226M218 70L226 78L218 86" />
+    <div class="arch-svg-scroll">
+      <svg
+        class="arch-svg"
+        viewBox="0 0 980 164"
+        role="img"
+        aria-label="Data flow from Markdown Skill through Compiler to Rust and WASM Engine"
+      >
+        <rect class="node-box node-source" x="12" y="20" width="176" height="120" rx="0" />
+        <text class="node-meta" x="28" y="46">INPUT PROMPT</text>
+        <text class="node-title" x="28" y="78">Builder request</text>
+        <text class="node-sub" x="28" y="106">"/impeccable audit"</text>
 
-      <g class="node-group" data-svg-layer="skill" role="button" tabindex="0" aria-label="Inspect Layer 1: Skill">
-        <rect class="node-box" x="232" y="20" width="242" height="116" rx="8" />
-        <circle class="node-led" cx="456" cy="38" r="4.5" />
-        <text class="node-title" x="248" y="54">SKILL.src.md</text>
-        <text class="node-sub" x="248" y="80">+ {counts.referenceFiles} playbooks + {counts.agentFiles} agents</text>
-        <text class="node-meta" x="248" y="110">Layer 1: skill</text>
-      </g>
+        <path class="flow-bus" d="M188 80H230M221 72L230 80L221 88" />
 
-      <path class="flow-arrow" d="M480 78H512M504 70L512 78L504 86" />
+        <g class="node-group" data-svg-layer="skill" role="button" tabindex="0" aria-label="Inspect Layer 1: Skill">
+          <rect class="node-box" x="234" y="16" width="242" height="128" rx="0" />
+          <rect class="node-led" x="450" y="30" width="10" height="10" rx="0" />
+          <text class="node-meta" x="250" y="42">L1 / SKILL</text>
+          <text class="node-title" x="250" y="76">SKILL.src.md</text>
+          <text class="node-sub" x="250" y="106">+ {counts.referenceFiles} playbooks + {counts.agentFiles} agents</text>
+        </g>
 
-      <g class="node-group" data-svg-layer="compiler" role="button" tabindex="0" aria-label="Inspect Layer 2: Compiler">
-        <rect class="node-box" x="518" y="20" width="206" height="116" rx="8" />
-        <circle class="node-led" cx="706" cy="38" r="4.5" />
-        <text class="node-title" x="534" y="54">scripts/build.js</text>
-        <text class="node-sub" x="534" y="80">{counts.providers} AI coding tools</text>
-        <text class="node-meta" x="534" y="110">Layer 2: compiler</text>
-      </g>
+        <path class="flow-bus" d="M476 80H516M507 72L516 80L507 88" />
 
-      <path class="flow-arrow" d="M730 78H762M754 70L762 78L754 86" />
+        <g class="node-group" data-svg-layer="compiler" role="button" tabindex="0" aria-label="Inspect Layer 2: Compiler">
+          <rect class="node-box" x="520" y="16" width="206" height="128" rx="0" />
+          <rect class="node-led" x="700" y="30" width="10" height="10" rx="0" />
+          <text class="node-meta" x="536" y="42">L2 / COMPILER</text>
+          <text class="node-title" x="536" y="76">scripts/build.js</text>
+          <text class="node-sub" x="536" y="106">{counts.providers} AI coding tools</text>
+        </g>
 
-      <g class="node-group" data-svg-layer="engine" role="button" tabindex="0" aria-label="Inspect Layer 3: Engine">
-        <rect class="node-box" x="768" y="20" width="200" height="116" rx="8" />
-        <circle class="node-led" cx="950" cy="38" r="4.5" />
-        <text class="node-title" x="784" y="54">Rust + WASM</text>
-        <text class="node-sub" x="784" y="80">{counts.rules} rules, CLI &amp; web</text>
-        <text class="node-meta" x="784" y="110">Layer 3: engine</text>
-      </g>
-    </svg>
+        <path class="flow-bus" d="M726 80H766M757 72L766 80L757 88" />
+
+        <g class="node-group" data-svg-layer="engine" role="button" tabindex="0" aria-label="Inspect Layer 3: Engine">
+          <rect class="node-box" x="770" y="16" width="198" height="128" rx="0" />
+          <rect class="node-led" x="942" y="30" width="10" height="10" rx="0" />
+          <text class="node-meta" x="786" y="42">L3 / ENGINE</text>
+          <text class="node-title" x="786" y="76">Rust + WASM</text>
+          <text class="node-sub" x="786" y="106">{counts.rules} rules, CLI &amp; web</text>
+        </g>
+      </svg>
+    </div>
   </div>
 
   {layers.map((layer, index) => (
     <article
-      class="paper-panel layer-detail"
+      class="tt-ivory-pane layer-detail"
       role="tabpanel"
       id={`arch-panel-${layer.id}`}
       aria-labelledby={`arch-tab-${layer.id}`}
@@ -83,10 +91,7 @@ const { layers, counts } = Astro.props;
     >
       <div class="layer-header">
         <h3 class="layer-title">{layer.label}: {layer.title}</h3>
-        <span class="ks-tag ks-tag-status">
-          <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-          Active layer
-        </span>
+        <span class="tt-cell-pass">Active layer</span>
       </div>
 
       <p class="layer-summary">{layer.summary}</p>
@@ -94,7 +99,7 @@ const { layers, counts } = Astro.props;
       <div class="layer-columns">
         <div class="layer-col">
           <h4 class="sub-heading">Everyday analogy</h4>
-          <p class="small-copy">{layer.analogy}</p>
+          <p class="tt-small">{layer.analogy}</p>
         </div>
 
         <div class="layer-col">
@@ -111,7 +116,7 @@ const { layers, counts } = Astro.props;
         <strong>Why this architecture beats one giant prompt:</strong> {layer.whyItMatters}
       </p>
 
-      <FilePeek
+      <TimetableFilePeek
         filePath={layer.peekPath}
         note={layer.peekWhy}
         code={layer.peekCode}
@@ -122,110 +127,147 @@ const { layers, counts } = Astro.props;
 
 <style>
   .arch-map {
-    margin-top: 24px;
     display: grid;
-    gap: 18px;
+    gap: 16px;
   }
 
   .arch-diagram-box {
     padding: 16px 20px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .arch-schematic-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--tt-slate-rule);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--tt-gold-on-dark);
+  }
+
+  .arch-svg-scroll {
     overflow-x: auto;
   }
 
   .arch-svg {
     width: 100%;
-    min-width: 740px;
+    min-width: 720px;
     height: auto;
     display: block;
   }
 
   .node-box {
-    fill: var(--ks-paper-raised);
-    stroke: var(--ks-rule);
+    fill: var(--tt-carbon);
+    stroke: var(--tt-slate-edge);
     stroke-width: 1.5;
-    transition: stroke var(--ks-quick) var(--ks-ease), fill var(--ks-quick) var(--ks-ease);
+    transition: stroke var(--tt-fast) var(--tt-ease), fill var(--tt-fast) var(--tt-ease);
   }
 
   .node-source {
-    fill: var(--ks-paper);
+    fill: var(--tt-slate);
+    stroke-dasharray: 4 3;
   }
 
   .node-led {
-    fill: var(--ks-gray-2);
-    stroke: var(--ks-rule-strong);
+    fill: var(--tt-slate-raised);
+    stroke: var(--tt-slate-edge);
     stroke-width: 1;
-    transition: fill var(--ks-quick) var(--ks-ease), stroke var(--ks-quick) var(--ks-ease);
+    transition: fill var(--tt-fast) var(--tt-ease), stroke var(--tt-fast) var(--tt-ease);
   }
 
-  .arch-diagram-box[data-active-layer='skill'] [data-svg-layer='skill'] .node-led,
-  .arch-diagram-box[data-active-layer='compiler'] [data-svg-layer='compiler'] .node-led,
-  .arch-diagram-box[data-active-layer='engine'] [data-svg-layer='engine'] .node-led {
-    fill: var(--ks-kinpaku);
-    stroke: var(--ks-kinpaku-deep);
+  .arch-diagram-box[data-active-layer="skill"] [data-svg-layer="skill"] .node-led,
+  .arch-diagram-box[data-active-layer="compiler"] [data-svg-layer="compiler"] .node-led,
+  .arch-diagram-box[data-active-layer="engine"] [data-svg-layer="engine"] .node-led {
+    fill: var(--tt-gold-on-dark);
+    stroke: var(--tt-gold-on-dark);
   }
 
   .node-title {
-    font-family: var(--ks-font);
-    font-size: 16px;
-    font-weight: 600;
-    fill: var(--ks-ink);
+    font-family: var(--tt-display);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    fill: var(--tt-slate-ink);
   }
 
   .node-sub {
-    font-family: var(--ks-mono);
+    font-family: var(--tt-mono);
     font-size: 13px;
-    fill: var(--ks-text-muted);
+    fill: var(--tt-slate-muted);
   }
 
   .node-meta {
-    font-family: var(--ks-mono);
+    font-family: var(--tt-mono);
     font-size: 12px;
-    font-weight: 600;
-    fill: var(--ks-patina-deep);
+    font-weight: 700;
+    fill: var(--tt-gold-on-dark);
   }
 
-  .flow-arrow {
+  .flow-bus {
     fill: none;
-    stroke: var(--ks-edge);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    stroke: var(--tt-gold-on-dark);
+    stroke-width: 1.8;
+    stroke-linecap: square;
   }
 
-  .arch-diagram-box[data-active-layer='skill'] [data-svg-layer='skill'] .node-box,
-  .arch-diagram-box[data-active-layer='compiler'] [data-svg-layer='compiler'] .node-box,
-  .arch-diagram-box[data-active-layer='engine'] [data-svg-layer='engine'] .node-box {
-    stroke: var(--ks-kinpaku-deep);
+  .arch-diagram-box[data-active-layer="skill"] [data-svg-layer="skill"] .node-box,
+  .arch-diagram-box[data-active-layer="compiler"] [data-svg-layer="compiler"] .node-box,
+  .arch-diagram-box[data-active-layer="engine"] [data-svg-layer="engine"] .node-box {
+    stroke: var(--tt-gold-on-dark);
     stroke-width: 2.2;
-    fill: var(--ks-paper-raised);
+    fill: var(--tt-slate-raised);
+  }
+
+  .node-group {
+    cursor: pointer;
+  }
+
+  .node-group:hover .node-box,
+  .node-group:focus-visible .node-box {
+    stroke: var(--tt-ivory);
+  }
+
+  .node-group:focus-visible {
+    outline: none;
   }
 
   .layer-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: center;
+    gap: 10px 14px;
     margin-bottom: 12px;
   }
 
   .layer-title {
     margin: 0;
-    font-size: 1.375rem;
-    font-weight: 600;
+    font-family: var(--tt-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--tt-carbon);
   }
 
   .layer-summary {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
 
   .layer-columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 24px;
+    gap: 18px 28px;
     padding-top: 16px;
-    border-top: 1px solid var(--ks-rule);
-    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-top: 1px solid var(--tt-rule);
+    border-bottom: 1px solid var(--tt-rule);
+    margin-bottom: 16px;
   }
 
   @media (max-width: 760px) {
@@ -236,16 +278,19 @@ const { layers, counts } = Astro.props;
 
   .sub-heading {
     margin: 0 0 8px;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--ks-ink);
+    font-family: var(--tt-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--tt-carbon);
   }
 
   .layer-list {
     margin: 0;
     padding-left: 18px;
     font-size: 0.875rem;
-    color: var(--ks-text);
+    color: var(--tt-ivory-ink);
     display: grid;
     gap: 6px;
   }
@@ -253,25 +298,6 @@ const { layers, counts } = Astro.props;
   .layer-why {
     margin-bottom: 4px;
     font-size: 0.9375rem;
-  }
-
-  .node-group {
-    cursor: pointer;
-  }
-
-  .node-group:hover .node-box,
-  .node-group:focus-visible .node-box {
-    stroke: var(--ks-edge);
-  }
-
-  .node-group:focus-visible {
-    outline: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .node-box {
-      transition: none;
-    }
   }
 </style>
 

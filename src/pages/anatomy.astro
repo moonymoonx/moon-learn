@@ -1,9 +1,9 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import TimetableLayout from '../layouts/TimetableLayout.astro';
 import ArchitectureMap from '../components/ArchitectureMap.astro';
 import ContextBudgetMeter from '../components/ContextBudgetMeter.astro';
 import SkillXRay from '../components/SkillXRay.astro';
-import FilePeek from '../components/FilePeek.astro';
+import TimetableFilePeek from '../components/TimetableFilePeek.astro';
 import { loadRepoSnapshot, type ProviderEntry } from '../data/repo';
 
 const repo = await loadRepoSnapshot();
@@ -12,10 +12,10 @@ const remainingProviders = repo.providers.slice(10);
 
 const sections = [
   { id: 'three-layers', label: 'Three layers' },
-  { id: 'context-budget', label: 'Measured context budget' },
+  { id: 'context-budget', label: 'Context budget' },
   { id: 'source-xray', label: 'Source X-ray' },
-  { id: 'harness-builds', label: `${repo.counts.providers} AI tool builds` },
-  { id: 'glossary', label: 'Plain-language glossary' },
+  { id: 'harness-builds', label: `${repo.counts.providers} builds` },
+  { id: 'glossary', label: 'Glossary' },
 ];
 
 function describeEmittedFrontmatter(provider: ProviderEntry): string {
@@ -35,7 +35,7 @@ function describeEmittedFrontmatter(provider: ProviderEntry): string {
 }
 ---
 
-<BaseLayout
+<TimetableLayout
   title="Anatomy: How Impeccable Is Built | Impeccable Field Guide"
   description={`Inside Impeccable's three-layer architecture: modular Markdown playbooks, a ${repo.counts.providers}-tool compiler, and a Rust/WASM engine.`}
   currentPath="anatomy"
@@ -45,128 +45,145 @@ function describeEmittedFrontmatter(provider: ProviderEntry): string {
   prev={{ href: '', label: 'Overview: What and why' }}
   next={{ href: 'playbook', label: 'Chapter 2: How to use Impeccable' }}
 >
-  <section class="hero-band">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <h1>Inside Impeccable's three-layer architecture</h1>
-        <p class="lead">
-          Many starter skills are one long text prompt pasted into a single Markdown file. Impeccable works reliably across {repo.counts.providers} AI coding tools because it separates instructions, tool compilation, and mechanical checks into three distinct layers.
+  <section class="tt-chapter-opener">
+    <div class="tt-shell tt-opener-grid">
+      <h1>01 / THREE-LAYER ARCHITECTURE</h1>
+      <p class="tt-opener-lead">
+        Starter skills fail when they stuff every checklist into a single prompt. Impeccable stays reliable across {repo.counts.providers} AI coding tools because it splits routing instructions, native tool compilation, and mechanical checks into three separate layers.
+      </p>
+
+      <div class="tt-telemetry-strip" aria-label="Architecture telemetry">
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Router</span>
+          <span class="tt-telemetry-v">{repo.counts.skillLines}-LINE SKILL</span>
+        </div>
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Playbooks</span>
+          <span class="tt-telemetry-v">{repo.counts.referenceFiles} FILES</span>
+        </div>
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Compiler</span>
+          <span class="tt-telemetry-v">{repo.counts.providers} TOOL BUILDS</span>
+        </div>
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Engine</span>
+          <span class="tt-telemetry-v">{repo.counts.rules} RUST RULES</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tt-band" id="three-layers">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>THREE LAYERS WORKING TOGETHER</h2>
+        <p>
+          Select a layer button or click a module inside the schematic below to inspect its everyday analogy, repository manifest, and exact source lines.
+        </p>
+      </div>
+      <ArchitectureMap layers={repo.layers} counts={repo.counts} />
+    </div>
+  </section>
+
+  <section class="tt-band" id="context-budget">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>MEASURED CONTEXT BUDGET: WHY SPLITTING FILES MATTERS</h2>
+        <p>
+          Every kilobyte loaded upfront competes with your codebase inside the model window. Pick a command to compare byte sizes measured directly from <code>skill/</code>.
+        </p>
+      </div>
+      <ContextBudgetMeter samples={repo.contextSamples} />
+    </div>
+  </section>
+
+  <section class="tt-band" id="source-xray">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>SOURCE X-RAY: INSIDE SKILL/SKILL.SRC.MD</h2>
+        <p>
+          Inspect all {repo.skillLines.length} lines of the source router checked into the repository. Select any architectural zone or click a line to read the design rationale.
+        </p>
+      </div>
+      <SkillXRay lines={repo.skillLines} zones={repo.xrayZones} />
+    </div>
+  </section>
+
+  <section class="tt-band" id="harness-builds">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>HOW ONE SOURCE COMPILES FOR {repo.counts.providers} AI CODING TOOLS</h2>
+        <p>
+          Claude Code, Cursor, Gemini CLI, Grok Build, Codex, and Antigravity read skills from different directories and YAML headers. Instead of copying files by hand, <code>scripts/build.js</code> compiles <code>skill/</code> into every native format automatically.
         </p>
       </div>
 
-      <aside class="paper-panel chapter-plate" aria-label="Architecture specification">
-        <div class="plate-head">
-          <p class="plate-title">Layer breakdown</p>
-          <span class="ks-tag ks-tag-status">
-            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-            Source-first
-          </span>
+      <div class="tt-ivory-pane provider-sheet">
+        <div class="provider-table-wrap">
+          <table class="provider-table">
+            <thead>
+              <tr>
+                <th scope="col">AI coding tool</th>
+                <th scope="col">Folder</th>
+                <th scope="col">Hook support</th>
+                <th scope="col">Frontmatter fields emitted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {featuredProviders.map((p) => (
+                <tr>
+                  <td data-label="Tool"><strong>{p.displayName}</strong></td>
+                  <td data-label="Folder"><code>{p.configDir}/</code></td>
+                  <td data-label="Hooks">{p.emitHooks ? <span class="tt-cell-pass">{p.emitHooks}</span> : <span class="provider-muted">Skills only</span>}</td>
+                  <td data-label="Frontmatter" class="tt-mono tt-small">{describeEmittedFrontmatter(p)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <dl class="plate-rows">
-          <div class="plate-row">
-            <dt>Layer 1: Skill</dt>
-            <dd class="mono tabular">{repo.counts.skillLines}-line router · {repo.counts.referenceFiles} playbooks</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Layer 2: Compiler</dt>
-            <dd class="mono tabular">{repo.counts.providers} native tool builds</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Layer 3: Engine</dt>
-            <dd class="mono tabular">{repo.counts.rules} rules ({repo.counts.crates} crates)</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Reviewer roles</dt>
-            <dd class="mono tabular">{repo.counts.agentFiles} subagent specs</dd>
-          </div>
-        </dl>
-      </aside>
+
+        <TimetableFilePeek
+          filePath={`scripts/lib/transformers/providers.js (all ${repo.counts.providers} tools)`}
+          note={`Beyond the first 10 above, scripts/lib/transformers/providers.js compiles ${remainingProviders.length} more AI coding tools: ${remainingProviders.map((p) => p.displayName).join(', ')}. Every build originates from skill/.`}
+          code={repo.providers.map((p) => `${p.displayName.padEnd(18)} -> ${p.configDir}/ (${describeEmittedFrontmatter(p)})`).join('\n')}
+        />
+      </div>
     </div>
   </section>
 
-  <section class="section-band" id="three-layers">
-    <h2>Interactive map: three layers working together</h2>
-    <p>
-      Click any button on the instrument strip or click a box inside the diagram to inspect the plain-English analogy, the real repository files, and why each layer prevents common AI failures.
-    </p>
-    <ArchitectureMap layers={repo.layers} counts={repo.counts} />
-  </section>
+  <section class="tt-band" id="glossary">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>TECHNICAL TERMS EXPLAINED IN PLAIN LANGUAGE</h2>
+        <p>
+          Six core engineering concepts inside this repository explained without jargon.
+        </p>
+      </div>
 
-  <section class="section-band" id="context-budget">
-    <h2>Measured context budget: why splitting files matters</h2>
-    <p>
-      Every kilobyte loaded upfront competes with your project code inside the model's context window. Pick a command below to compare real file sizes measured directly from <code>skill/</code> during this site's build.
-    </p>
-    <ContextBudgetMeter samples={repo.contextSamples} />
-  </section>
-
-  <section class="section-band" id="source-xray">
-    <h2>Source X-ray: inside skill/SKILL.src.md</h2>
-    <p>
-      Here is the actual {repo.skillLines.length}-line source router checked into this repository. Click any zone button or click a line directly inside the file to inspect why Impeccable writes it that way and what pattern you can copy.
-    </p>
-    <SkillXRay lines={repo.skillLines} zones={repo.xrayZones} />
-  </section>
-
-  <section class="section-band" id="harness-builds">
-    <h2>How one source builds for {repo.counts.providers} AI coding tools</h2>
-    <p>
-      Claude Code, Cursor, Gemini CLI, Grok Build, Codex, and Google Antigravity read skills from different directories and support different YAML header fields. Instead of maintaining {repo.counts.providers} copies by hand, <code>scripts/build.js</code> compiles <code>skill/</code> into every native format automatically.
-    </p>
-
-    <div class="provider-table-wrap">
-      <table class="provider-table">
-        <thead>
-          <tr>
-            <th scope="col">AI coding tool</th>
-            <th scope="col">Folder</th>
-            <th scope="col">Hook support</th>
-            <th scope="col">Frontmatter fields emitted</th>
-          </tr>
-        </thead>
-        <tbody>
-          {featuredProviders.map((p) => (
-            <tr>
-              <td><strong>{p.displayName}</strong></td>
-              <td><code>{p.configDir}/</code></td>
-              <td>{p.emitHooks ? <span class="mono patina-text">{p.emitHooks}</span> : <span class="muted">Skills only</span>}</td>
-              <td class="mono small-copy">{describeEmittedFrontmatter(p)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <dl class="tt-ivory-pane glossary-grid">
+        {repo.glossary.map((item, idx) => (
+          <div class="glossary-row">
+            <div class="glossary-term-head">
+              <span class="tt-cell-tag">0{idx + 1}</span>
+              <dt class="glossary-term">{item.term}</dt>
+            </div>
+            <dd class="glossary-def">
+              <p>{item.plainMeaning}</p>
+              <p class="tt-small tt-mono glossary-where">IN THIS REPO: {item.inImpeccable}</p>
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
-
-    <FilePeek
-      filePath={`scripts/lib/transformers/providers.js (all ${repo.counts.providers} tools)`}
-      note={`Beyond the first 10 above, scripts/lib/transformers/providers.js compiles ${remainingProviders.length} more AI coding tools: ${remainingProviders.map((p) => p.displayName).join(', ')}. Every build originates from skill/.`}
-      code={repo.providers.map((p) => `${p.displayName.padEnd(18)} -> ${p.configDir}/ (${describeEmittedFrontmatter(p)})`).join('\n')}
-    />
   </section>
-
-  <section class="section-band" id="glossary">
-    <h2>Technical terms explained in plain language</h2>
-    <p>
-      If you mostly prompt AI tools rather than write backend systems every day, these six terms explain nearly every engineering idea inside this repository.
-    </p>
-
-    <dl class="glossary-grid">
-      {repo.glossary.map((item) => (
-        <div class="paper-panel glossary-item">
-          <dt class="glossary-term">{item.term}</dt>
-          <dd class="glossary-def">
-            <p>{item.plainMeaning}</p>
-            <p class="small-copy mono glossary-where">In this repo: {item.inImpeccable}</p>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-</BaseLayout>
+</TimetableLayout>
 
 <style>
+  .provider-sheet {
+    padding: 18px 20px;
+  }
+
   .provider-table-wrap {
-    margin-top: 20px;
     overflow-x: auto;
   }
 
@@ -175,68 +192,147 @@ function describeEmittedFrontmatter(provider: ProviderEntry): string {
     border-collapse: collapse;
     text-align: left;
     font-size: 0.875rem;
-    background: var(--ks-paper-raised);
-    border-top: 1px solid var(--ks-rule);
+    background: var(--tt-ivory);
+    border: 1px solid var(--tt-carbon);
   }
 
   .provider-table th,
   .provider-table td {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--ks-rule);
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--tt-rule);
     vertical-align: top;
   }
 
   .provider-table th {
-    font-family: var(--ks-mono);
+    font-family: var(--tt-mono);
     font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--ks-text-muted);
-    background: var(--ks-paper-deep);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tt-gold-on-dark);
+    background: var(--tt-slate);
+    border-bottom: 1.5px solid var(--tt-carbon);
   }
 
-  .patina-text {
-    color: var(--ks-patina-deep);
-    font-weight: 600;
+  .provider-table tbody tr:nth-child(even) {
+    background: var(--tt-ivory-deep);
   }
 
-  .glossary-grid {
-    margin: 22px 0 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+  .provider-table tbody tr:last-child td {
+    border-bottom: 0;
   }
 
-  @media (max-width: 1160px) {
-    .glossary-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 700px) {
+    .provider-table thead {
+      display: none;
+    }
+
+    .provider-table,
+    .provider-table tbody,
+    .provider-table tr,
+    .provider-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .provider-table tr {
+      padding: 12px;
+      border-bottom: 1px solid var(--tt-carbon);
+    }
+
+    .provider-table tr:last-child {
+      border-bottom: 0;
+    }
+
+    .provider-table td {
+      padding: 4px 0;
+      border-bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 10px;
+    }
+
+    .provider-table td::before {
+      content: attr(data-label);
+      min-width: 92px;
+      font-family: var(--tt-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--tt-ivory-muted);
     }
   }
 
-  @media (max-width: 780px) {
+  .provider-muted {
+    color: var(--tt-ivory-muted);
+    font-family: var(--tt-mono);
+    font-size: 0.78rem;
+  }
+
+  .glossary-grid {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 860px) {
     .glossary-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  .glossary-item {
+  .glossary-row {
     min-width: 0;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--tt-rule);
     display: grid;
-    gap: 8px;
+    gap: 10px;
     align-content: start;
   }
 
+  @media (min-width: 861px) {
+    .glossary-row {
+      border-right: 1px solid var(--tt-rule);
+    }
+
+    .glossary-row:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .glossary-row:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .glossary-row:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .glossary-term-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   .glossary-term {
-    font-weight: 600;
+    font-weight: 700;
     font-size: 1.0625rem;
-    color: var(--ks-ink);
+    color: var(--tt-carbon);
   }
 
   .glossary-def {
     margin: 0;
+    display: grid;
+    gap: 8px;
   }
 
   .glossary-where {
     margin: 0;
-    color: var(--ks-patina-deep);
+    color: var(--tt-bottle);
+    font-weight: 600;
   }
 </style>
