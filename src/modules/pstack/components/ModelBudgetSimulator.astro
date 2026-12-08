@@ -1,6 +1,5 @@
 ---
 import type { PstackBudgetPreset, PstackHarnessConfig, PstackModelRole } from '../data/pstack';
-import ButtonArrow from './ButtonArrow.astro';
 
 export interface Props {
   roles: PstackModelRole[];
@@ -10,462 +9,335 @@ export interface Props {
 
 const { roles, presets, harnesses } = Astro.props;
 
-const LADDER = ['xhigh', 'high', 'medium', 'low'] as const;
-
-function stepModelSlug(slug: string, stepsDown: number): string {
-  const clean = slug.trim();
-  const hasFast = clean.endsWith('-fast');
-  const core = hasFast ? clean.slice(0, -5) : clean;
-  const match = core.match(/^(.*)-(xhigh|high|medium|low)$/);
-  if (!match) return clean;
-  const prefix = match[1];
-  const level = match[2] as (typeof LADDER)[number];
-  const idx = LADDER.indexOf(level);
-  const nextLevel = LADDER[Math.min(LADDER.length - 1, idx + stepsDown)];
-  const isOpus = prefix.startsWith('claude-opus-');
-  const isNoFast = prefix.startsWith('claude-fable-') || prefix.startsWith('gemini-4-neon');
-  const suffix = isOpus ? '-fast' : isNoFast ? '' : hasFast ? '-fast' : '';
-  return `${prefix}-${nextLevel}${suffix}`;
-}
-
-function resolveRoleValue(role: PstackModelRole, budgetId: PstackBudgetPreset['id']): string {
-  if (budgetId === 'large') return role.largeValue;
-  if (budgetId === 'inherit') {
-    if (role.isCrossJudge) return role.largeValue;
-    return 'inherit-parent';
-  }
-  const steps = budgetId === 'medium' ? 1 : 2;
-  return role.largeValue
-    .split(',')
-    .map((entry) => stepModelSlug(entry, steps))
-    .join(', ');
-}
-
-function formatConfigFile(
-  budget: PstackBudgetPreset,
-  harness: PstackHarnessConfig,
-  allRoles: PstackModelRole[],
-): string {
-  const lines: string[] = [];
-  if (harness.includeFrontmatter) {
-    lines.push(
-      '---',
-      'description: pstack per-role model choices (overrides skill defaults)',
-      'alwaysApply: true',
-      '---',
-    );
-  }
-  lines.push(
-    '# pstack model configuration. One line per role. Delete a line to fall back to the skill default.',
-    '# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit the subagent `model` and spawn a general-purpose subagent).',
-    '# defaults: 3',
-    budget.effortHeader,
-  );
-  for (const role of allRoles) {
-    lines.push(`${role.role}: ${resolveRoleValue(role, budget.id)}`);
-  }
-  return lines.join('\n');
-}
-
-const defaultPreset = presets[0];
-const defaultHarness = harnesses[0];
-const initialConfig = formatConfigFile(defaultPreset, defaultHarness, roles);
-
-const harnessTabLabels: Record<PstackHarnessConfig['id'], string> = {
-  cursor: 'Cursor',
-  claude: 'Claude Code',
-  other: 'Other tools',
+const friendlyPresets: Record<PstackBudgetPreset['id'], { short: string; plain: string }> = {
+  large: {
+    short: 'Thorough',
+    plain: 'Uses the strongest reasoning models everywhere. Best for hard redesigns and deep reviews.',
+  },
+  medium: {
+    short: 'Balanced',
+    plain: 'Strong reasoning for planning and code, lighter models for routine edits. Best daily default.',
+  },
+  small: {
+    short: 'Fast & light',
+    plain: 'Keeps runs quick and low-cost while still following every checklist and proof rule.',
+  },
+  inherit: {
+    short: 'Use my default',
+    plain: 'Reuses whatever model you already picked in your AI app, with zero extra switching.',
+  },
 };
 ---
 
-<section class="pstack-budget-wrap" aria-label="Interactive /setup-pstack model budget simulator">
-  <div class="pstack-budget-controls">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Select reasoning budget" data-pstack-budget-tablist>
-      {presets.map((preset, idx) => (
-        <button
-          type="button"
-          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
-          role="tab"
-          id={`pstack-budget-tab-${preset.id}`}
-          aria-controls="pstack-budget-panel"
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          data-pstack-budget-id={preset.id}
-        >
-          {preset.label}
-        </button>
-      ))}
+<div class="bm-budget" data-budget-sim>
+  <div class="bm-budget-top">
+    <div class="bm-budget-control">
+      <p class="bm-budget-label">1. Which AI app do you use?</p>
+      <div class="bm-seg-bar" role="tablist" aria-label="Choose AI coding app" data-harness-tabs>
+        {harnesses.map((h, idx) => (
+          <button
+            type="button"
+            class="bm-seg-btn"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-harness-id={h.id}
+          >
+            {h.label}
+          </button>
+        ))}
+      </div>
     </div>
 
-    <div class="ks-instrument-strip is-paper" role="tablist" aria-label="Select AI tool format" data-pstack-harness-tablist>
-      {harnesses.map((harness, idx) => (
-        <button
-          type="button"
-          class={`ks-instrument-key${idx === 0 ? ' is-active is-selected' : ''}`}
-          role="tab"
-          id={`pstack-harness-tab-${harness.id}`}
-          aria-controls="pstack-budget-panel"
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          data-pstack-harness-id={harness.id}
-        >
-          {harnessTabLabels[harness.id]}
-        </button>
-      ))}
+    <div class="bm-budget-control">
+      <p class="bm-budget-label">2. Speed vs. depth budget</p>
+      <div class="bm-seg-bar" role="tablist" aria-label="Choose speed and depth preset" data-budget-tabs>
+        {presets.map((preset, idx) => (
+          <button
+            type="button"
+            class="bm-seg-btn bm-seg-btn-red"
+            role="tab"
+            aria-selected={idx === 1 ? 'true' : 'false'}
+            data-budget-id={preset.id}
+          >
+            {friendlyPresets[preset.id]?.short || preset.label}
+          </button>
+        ))}
+      </div>
     </div>
   </div>
 
-  <p class="small-copy mono pstack-budget-readout" id="pstack-budget-readout" aria-live="polite">
-    3 panel runners · xhigh base tier · writes {defaultHarness.filePath}
-  </p>
-
-  <div class="pstack-budget-grid" id="pstack-budget-panel" role="tabpanel" aria-labelledby={`pstack-budget-tab-${defaultPreset.id}`}>
-    <div class="paper-panel pstack-roles-card">
-      <div class="pstack-roles-head">
-        <h3 class="pstack-roles-title">Per-role model resolution ({roles.length} roles)</h3>
-        <span class="ks-tag ks-tag-status" id="pstack-budget-badge">
-          <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-          {defaultPreset.label}
-        </span>
+  <div class="bm-budget-body">
+    <div class="bm-budget-summary">
+      <div class="bm-budget-file-row">
+        <span class="bm-parts-box">GENERATED FILE</span>
+        <code class="bm-budget-path" data-sim-path>{harnesses[0].filePath}</code>
       </div>
-      <p class="small-copy pstack-budget-summary" id="pstack-budget-summary">
-        {defaultPreset.summary}
-      </p>
+      <p class="bm-copy" data-sim-plain>{friendlyPresets.medium.plain}</p>
+      <p class="bm-small" data-sim-load>{harnesses[0].loadBehavior}</p>
 
-      <div class="pstack-role-table-wrap">
-        <table class="pstack-role-table">
-          <thead>
-            <tr>
-              <th scope="col">Role</th>
-              <th scope="col">Resolved slug or pool</th>
-            </tr>
-          </thead>
-          <tbody id="pstack-role-tbody">
-            {roles.map((role) => (
-              <tr data-pstack-role-row={role.role}>
-                <td>
-                  <div class="pstack-role-name mono">{role.role}</div>
-                  <div class="small-copy">{role.purpose}</div>
-                </td>
-                <td class="mono small-copy pstack-role-value" data-pstack-role-value={role.role}>
-                  {resolveRoleValue(role, defaultPreset.id)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="paper-well pstack-config-card">
-      <div class="pstack-config-head">
-        <div>
-          <h3 class="pstack-config-title">Generated settings file</h3>
-          <p class="small-copy mono pstack-config-path" id="pstack-config-path">{defaultHarness.filePath}</p>
-        </div>
-        <button
-          type="button"
-          class="ks-button ks-button-primary ks-button-compact"
-          id="pstack-copy-budget-config"
-        >
-          <span data-copy-label>Copy config</span>
-          <ButtonArrow />
+      <div class="bm-btn-row">
+        <button type="button" class="bm-btn bm-btn-dark bm-btn-sm" data-sim-copy>
+          Copy settings file
         </button>
+        <span class="bm-small bm-mono" data-sim-note>Run /setup-pstack once to write this automatically.</span>
       </div>
-
-      <p class="small-copy pstack-harness-note" id="pstack-harness-note">
-        {defaultHarness.loadBehavior}
-      </p>
-
-      <pre class="pstack-config-pre"><code id="pstack-budget-config">{initialConfig}</code></pre>
     </div>
+
+    <pre class="bm-code-plate bm-budget-code" data-sim-output><code></code></pre>
   </div>
-</section>
 
-<script
-  type="application/json"
-  id="pstack-budget-json"
-  set:html={JSON.stringify({ roles, presets, harnesses })}
-></script>
+  <details class="bm-budget-advanced">
+    <summary class="bm-budget-advanced-summary">
+      <span>Inspect all {roles.length} per-role model assignments (optional detail)</span>
+      <span class="bm-mono bm-small">Expand table</span>
+    </summary>
+    <div class="bm-budget-table-wrap">
+      <table class="bm-role-table">
+        <thead>
+          <tr>
+            <th scope="col">Task role</th>
+            <th scope="col">What it handles</th>
+            <th scope="col">Assigned model</th>
+          </tr>
+        </thead>
+        <tbody data-sim-role-rows></tbody>
+      </table>
+    </div>
+  </details>
 
-<style>
-  .pstack-budget-wrap {
-    margin-top: 24px;
-    display: grid;
-    gap: 16px;
-  }
-
-  .pstack-budget-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 20px;
-  }
-
-  .pstack-budget-readout {
-    margin: 0;
-    color: var(--ks-patina-deep);
-    font-weight: 600;
-  }
-
-  .pstack-budget-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 20px;
-    align-items: start;
-  }
-
-  @media (max-width: 1080px) {
-    .pstack-budget-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .pstack-roles-card,
-  .pstack-config-card {
-    min-width: 0;
-  }
-
-  .pstack-roles-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 12px;
-    margin-bottom: 8px;
-  }
-
-  .pstack-roles-title,
-  .pstack-config-title {
-    margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 600;
-  }
-
-  .pstack-budget-summary {
-    margin-bottom: 14px;
-  }
-
-  .pstack-role-table-wrap {
-    overflow-x: auto;
-  }
-
-  .pstack-role-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: 0.875rem;
-    border-top: 1px solid var(--ks-rule);
-  }
-
-  .pstack-role-table th,
-  .pstack-role-table td {
-    padding: 10px 10px 10px 0;
-    border-bottom: 1px solid var(--ks-rule);
-    vertical-align: top;
-  }
-
-  .pstack-role-table th {
-    font-family: var(--ks-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--ks-text-muted);
-  }
-
-  .pstack-role-name {
-    font-weight: 600;
-    font-size: 0.8125rem;
-    color: var(--ks-ink);
-  }
-
-  .pstack-role-value {
-    color: var(--ks-patina-deep);
-    word-break: break-word;
-  }
-
-  .pstack-config-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px 16px;
-    margin-bottom: 10px;
-  }
-
-  .pstack-config-path {
-    margin: 4px 0 0;
-    color: var(--ks-patina-deep);
-  }
-
-  .pstack-harness-note {
-    margin-bottom: 12px;
-  }
-
-  .pstack-config-pre {
-    white-space: pre-wrap;
-    word-break: break-word;
-    font-size: 0.78125rem;
-  }
-</style>
+  <script
+    type="application/json"
+    data-budget-payload
+    set:html={JSON.stringify({ roles, presets, harnesses, friendlyPresets })}
+  />
+</div>
 
 <script>
   import { bindCopyButton, setupTablist } from '../../../platform/controls';
 
-  interface RoleItem {
-    role: string;
-    purpose: string;
-    largeValue: string;
-    isPanel: boolean;
-    isCrossJudge?: boolean;
-  }
+  document.querySelectorAll<HTMLElement>('[data-budget-sim]').forEach((root) => {
+    const payloadEl = root.querySelector<HTMLScriptElement>('[data-budget-payload]');
+    if (!payloadEl?.textContent) return;
 
-  interface PresetItem {
-    id: 'large' | 'medium' | 'small' | 'inherit';
-    label: string;
-    effortHeader: string;
-    summary: string;
-  }
+    const { roles, presets, harnesses, friendlyPresets } = JSON.parse(payloadEl.textContent) as {
+      roles: Array<{ role: string; purpose: string; largeValue: string; isPanel: boolean; isCrossJudge?: boolean }>;
+      presets: Array<{ id: 'large' | 'medium' | 'small' | 'inherit'; label: string; effortHeader: string; summary: string }>;
+      harnesses: Array<{ id: string; label: string; filePath: string; includeFrontmatter: boolean; loadBehavior: string }>;
+      friendlyPresets: Record<string, { short: string; plain: string }>;
+    };
 
-  interface HarnessItem {
-    id: 'cursor' | 'claude' | 'other';
-    label: string;
-    filePath: string;
-    includeFrontmatter: boolean;
-    loadBehavior: string;
-  }
+    let activeHarness = harnesses[0]?.id || 'cursor';
+    let activeBudget: 'large' | 'medium' | 'small' | 'inherit' = 'medium';
 
-  const raw = document.getElementById('pstack-budget-json')?.textContent || '{}';
-  const payload = JSON.parse(raw) as {
-    roles: RoleItem[];
-    presets: PresetItem[];
-    harnesses: HarnessItem[];
-  };
+    const harnessTabs = root.querySelector<HTMLElement>('[data-harness-tabs]');
+    const budgetTabs = root.querySelector<HTMLElement>('[data-budget-tabs]');
+    const pathEl = root.querySelector<HTMLElement>('[data-sim-path]');
+    const plainEl = root.querySelector<HTMLElement>('[data-sim-plain]');
+    const loadEl = root.querySelector<HTMLElement>('[data-sim-load]');
+    const outputCode = root.querySelector<HTMLElement>('[data-sim-output] code');
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-sim-copy]');
+    const roleRowsEl = root.querySelector<HTMLElement>('[data-sim-role-rows]');
 
-  const LADDER = ['xhigh', 'high', 'medium', 'low'] as const;
-
-  function stepSlug(slug: string, stepsDown: number): string {
-    const clean = slug.trim();
-    const hasFast = clean.endsWith('-fast');
-    const core = hasFast ? clean.slice(0, -5) : clean;
-    const match = core.match(/^(.*)-(xhigh|high|medium|low)$/);
-    if (!match) return clean;
-    const prefix = match[1];
-    const level = match[2] as (typeof LADDER)[number];
-    const idx = LADDER.indexOf(level);
-    const nextLevel = LADDER[Math.min(LADDER.length - 1, idx + stepsDown)];
-    const isOpus = prefix.startsWith('claude-opus-');
-    const isNoFast = prefix.startsWith('claude-fable-') || prefix.startsWith('gemini-4-neon');
-    const suffix = isOpus ? '-fast' : isNoFast ? '' : hasFast ? '-fast' : '';
-    return `${prefix}-${nextLevel}${suffix}`;
-  }
-
-  function resolveRole(role: RoleItem, budgetId: PresetItem['id']): string {
-    if (budgetId === 'large') return role.largeValue;
-    if (budgetId === 'inherit') {
-      if (role.isCrossJudge) return role.largeValue;
-      return 'inherit-parent';
+    function resolveModel(role: typeof roles[number], budget: typeof activeBudget): string {
+      if (budget === 'inherit') {
+        if (role.isCrossJudge) return 'inherit-parent (single-vendor fallback)';
+        return 'inherit-parent';
+      }
+      if (budget === 'large') return role.largeValue;
+      if (budget === 'medium') {
+        if (role.isPanel) return role.largeValue.replace('-xhigh', '-high');
+        return role.largeValue.replace('-xhigh-fast', '-high-fast');
+      }
+      if (role.isPanel) return role.largeValue.replace('-xhigh', '-medium').replace('-high', '-medium');
+      return role.largeValue.replace('-xhigh-fast', '-medium-fast').replace('-high-fast', '-medium-fast');
     }
-    const steps = budgetId === 'medium' ? 1 : 2;
-    return role.largeValue
-      .split(',')
-      .map((entry) => stepSlug(entry, steps))
-      .join(', ');
-  }
 
-  const budgetTablist = document.querySelector('[data-pstack-budget-tablist]');
-  const harnessTablist = document.querySelector('[data-pstack-harness-tablist]');
-  const readoutEl = document.getElementById('pstack-budget-readout');
-  const panelEl = document.getElementById('pstack-budget-panel');
-  const badgeEl = document.getElementById('pstack-budget-badge');
-  const summaryEl = document.getElementById('pstack-budget-summary');
-  const pathEl = document.getElementById('pstack-config-path');
-  const noteEl = document.getElementById('pstack-harness-note');
-  const configEl = document.getElementById('pstack-budget-config');
-  const copyBtn = document.getElementById('pstack-copy-budget-config') as HTMLButtonElement | null;
+    let latestText = '';
 
-  let activeBudget: PresetItem['id'] = 'large';
-  let activeHarness: HarnessItem['id'] = 'cursor';
+    function render() {
+      const harness = harnesses.find((h) => h.id === activeHarness) || harnesses[0];
+      const preset = presets.find((p) => p.id === activeBudget) || presets[0];
 
-  function renderBudget() {
-    const preset = payload.presets.find((p) => p.id === activeBudget) || payload.presets[0];
-    const harness = payload.harnesses.find((h) => h.id === activeHarness) || payload.harnesses[0];
-    if (!preset || !harness) return;
+      if (pathEl) pathEl.textContent = harness.filePath;
+      if (plainEl) plainEl.textContent = friendlyPresets[preset.id]?.plain || preset.summary;
+      if (loadEl) loadEl.textContent = harness.loadBehavior;
 
-    const resolvedMap = new Map<string, string>();
-    payload.roles.forEach((role) => {
-      const value = resolveRole(role, preset.id);
-      resolvedMap.set(role.role, value);
-      const cell = document.querySelector<HTMLElement>(`[data-pstack-role-value="${CSS.escape(role.role)}"]`);
-      if (cell) {
-        if (preset.id === 'inherit' && role.isCrossJudge) {
-          cell.textContent = `${value} (real slugs kept: inherit-parent never judges)`;
-        } else {
-          cell.textContent = value;
+      const lines: string[] = [];
+      if (harness.includeFrontmatter) {
+        lines.push('---', 'alwaysApply: true', '---', '');
+      }
+      lines.push('# defaults: 3');
+      lines.push(`# budget: ${preset.id} (${preset.effortHeader})`);
+      lines.push('');
+      for (const r of roles) {
+        lines.push(`- ${r.role}: ${resolveModel(r, activeBudget)}`);
+      }
+      latestText = lines.join('\n');
+      if (outputCode) outputCode.textContent = latestText;
+
+      if (roleRowsEl) {
+        roleRowsEl.innerHTML = '';
+        for (const r of roles) {
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td');
+          td1.className = 'bm-role-name';
+          td1.textContent = r.role;
+          const td2 = document.createElement('td');
+          td2.textContent = r.purpose;
+          const td3 = document.createElement('td');
+          const code = document.createElement('code');
+          code.textContent = resolveModel(r, activeBudget);
+          td3.appendChild(code);
+          tr.append(td1, td2, td3);
+          roleRowsEl.appendChild(tr);
         }
       }
-    });
-
-    const lines: string[] = [];
-    if (harness.includeFrontmatter) {
-      lines.push(
-        '---',
-        'description: pstack per-role model choices (overrides skill defaults)',
-        'alwaysApply: true',
-        '---',
-      );
-    }
-    lines.push(
-      '# pstack model configuration. One line per role. Delete a line to fall back to the skill default.',
-      '# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit the subagent `model` and spawn a general-purpose subagent).',
-      '# defaults: 3',
-      preset.effortHeader,
-    );
-    payload.roles.forEach((role) => {
-      lines.push(`${role.role}: ${resolvedMap.get(role.role) || role.largeValue}`);
-    });
-
-    if (configEl) configEl.textContent = lines.join('\n');
-    if (pathEl) pathEl.textContent = harness.filePath;
-    if (noteEl) noteEl.textContent = harness.loadBehavior;
-    if (summaryEl) summaryEl.textContent = preset.summary;
-    if (badgeEl) {
-      const dot = badgeEl.querySelector('.ks-dot');
-      badgeEl.textContent = '';
-      if (dot) badgeEl.appendChild(dot);
-      badgeEl.append(` ${preset.label}`);
     }
 
-    const arenaValue = resolvedMap.get('arena runners') || '';
-    const fanOut = arenaValue.split(',').filter((x) => x.trim().length > 0).length;
-    const tierNote =
-      preset.id === 'large'
-        ? 'xhigh base tier'
-        : preset.id === 'medium'
-          ? 'high base tier'
-          : preset.id === 'small'
-            ? 'medium base tier'
-            : 'parent model (cross-judge pool omits auto)';
-
-    if (readoutEl) {
-      readoutEl.textContent = `${fanOut} panel runner${fanOut === 1 ? '' : 's'} · ${tierNote} · writes ${harness.filePath}`;
+    if (harnessTabs) {
+      setupTablist(harnessTabs, (tab) => {
+        if (tab.dataset.harnessId) {
+          activeHarness = tab.dataset.harnessId;
+          render();
+        }
+      });
     }
-  }
 
-  setupTablist(budgetTablist, (btn) => {
-    const id = btn.dataset.pstackBudgetId as PresetItem['id'] | undefined;
-    if (!id) return;
-    activeBudget = id;
-    if (panelEl) panelEl.setAttribute('aria-labelledby', btn.id);
-    renderBudget();
+    if (budgetTabs) {
+      setupTablist(budgetTabs, (tab) => {
+        const b = tab.dataset.budgetId as typeof activeBudget | undefined;
+        if (b) {
+          activeBudget = b;
+          render();
+        }
+      });
+    }
+
+    if (copyBtn) {
+      bindCopyButton(copyBtn, () => latestText, 'Copy settings file', 'Copied');
+    }
+
+    render();
   });
-
-  setupTablist(harnessTablist, (btn) => {
-    const id = btn.dataset.pstackHarnessId as HarnessItem['id'] | undefined;
-    if (!id) return;
-    activeHarness = id;
-    renderBudget();
-  });
-
-  if (copyBtn) {
-    bindCopyButton(copyBtn, () => configEl?.textContent || '', 'Copy config');
-  }
 </script>
+
+<style>
+  .bm-budget {
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-lg);
+    overflow: hidden;
+  }
+
+  .bm-budget-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    background: var(--bm-sky-soft);
+    border-bottom: 1.5px solid var(--bm-keyline);
+  }
+
+  .bm-budget-control {
+    display: grid;
+    gap: 6px;
+  }
+
+  .bm-budget-label {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--bm-ink);
+  }
+
+  .bm-budget-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+    gap: 20px;
+    padding: 20px;
+    align-items: start;
+  }
+
+  .bm-budget-summary {
+    display: grid;
+    gap: 12px;
+  }
+
+  .bm-budget-file-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bm-budget-path {
+    font-size: 0.8rem;
+    word-break: break-all;
+  }
+
+  .bm-budget-code {
+    font-size: 0.78rem;
+    max-height: 290px;
+  }
+
+  .bm-budget-advanced {
+    border-top: 1px solid var(--bm-line);
+    background: var(--bm-sheet-tint);
+  }
+
+  .bm-budget-advanced-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 18px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--bm-ink);
+    list-style: none;
+  }
+
+  .bm-budget-advanced-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .bm-budget-table-wrap {
+    padding: 0 18px 16px;
+    overflow-x: auto;
+  }
+
+  .bm-role-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    background: var(--bm-sheet);
+    border: 1px solid var(--bm-line-strong);
+  }
+
+  .bm-role-table th,
+  .bm-role-table td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--bm-line);
+  }
+
+  .bm-role-table th {
+    background: var(--bm-sheet-tint);
+    font-weight: 700;
+    color: var(--bm-ink);
+  }
+
+  .bm-role-name {
+    font-weight: 700;
+    color: var(--bm-ink);
+  }
+
+  @media (max-width: 900px) {
+    .bm-budget-body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

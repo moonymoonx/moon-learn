@@ -9,541 +9,433 @@ export interface Props {
 
 const { layers, counts } = Astro.props;
 
-const shortTabLabels: Record<PstackLayer['id'], string> = {
-  mode: 'Layer 1: Mode',
-  playbooks: 'Layer 2: Playbooks',
-  skills: 'Layer 3: Skills & Panels',
-  principles: 'Layer 4: Principles',
+const shortNames: Record<PstackLayer['id'], { num: string; brick: string; badge: string }> = {
+  mode: { num: '01', brick: 'Router', badge: `${counts.modeLines} lines` },
+  playbooks: { num: '02', brick: 'Recipes', badge: `${counts.playbooks} playbooks` },
+  skills: { num: '03', brick: 'Tools', badge: `${counts.workflowSkills} skills` },
+  principles: { num: '04', brick: 'Checks', badge: `${counts.principles} rules` },
 };
-
-const assemblySteps = [
-  {
-    step: '1',
-    label: '1 Prompt',
-    note: 'Step 1 starts with one user prompt and a pass or fail check. Without the router, the model improvises steps and skips checks.',
-  },
-  {
-    step: '2',
-    label: '2 Router',
-    note: `Step 2 adds poteto-mode as a ${counts.modeLines}-line router plus worker.md for subagents. If you stop here, agents lack task checklists and a proof loop.`,
-  },
-  {
-    step: '3',
-    label: '3 Playbooks',
-    note: `Step 3 matches the prompt to one of ${counts.playbooks} playbooks with ordered steps. Without skills and Step 5, one model checks its own work.`,
-  },
-  {
-    step: '4',
-    label: '4 Skills',
-    note: `Step 4 adds ${counts.workflowSkills} slash skills like /arena and /interrogate for parallel panels. Without Step 5, agents cite unread rules and skip proof.`,
-  },
-  {
-    step: '5',
-    label: '5 Full loop',
-    note: `Step 5 loads only needed rules from ${counts.principles} principles and closes the loop with verified output plus decisions.tsv.`,
-  },
-] as const;
 ---
 
-<section class="pstack-arch-map" aria-label="Interactive four-layer pstack architecture map">
-  <div class="pstack-arch-controls">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Select pstack architecture layer" data-pstack-arch-tablist>
-      {layers.map((layer, index) => (
-        <button
-          type="button"
-          class={`ks-instrument-key${index === 0 ? ' is-active' : ''}`}
-          role="tab"
-          id={`pstack-arch-tab-${layer.id}`}
-          aria-controls={`pstack-arch-panel-${layer.id}`}
-          aria-selected={index === 0 ? 'true' : 'false'}
-          data-pstack-layer-tab={layer.id}
-        >
-          {shortTabLabels[layer.id]}
-        </button>
-      ))}
+<div class="bm-arch" data-arch-map>
+  <div class="bm-arch-top">
+    <div class="bm-arch-top-left">
+      <span class="bm-mono bm-arch-step" data-arch-step-tag>BRICK 01 OF 04</span>
+      <span class="bm-parts-box">1:1 PARTS · 4 LAYERS</span>
+    </div>
+
+    <div class="bm-seg-bar" role="tablist" aria-label="Select a pstack layer" data-arch-tablist>
+      {layers.map((layer, idx) => {
+        const meta = shortNames[layer.id];
+        return (
+          <button
+            type="button"
+            class="bm-seg-btn bm-seg-btn-red"
+            role="tab"
+            id={`arch-tab-${layer.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`arch-panel-${layer.id}`}
+            data-arch-tab={layer.id}
+            data-arch-idx={idx}
+          >
+            <span class="bm-mono bm-tabular">{meta.num}</span>
+            <span>{meta.brick}</span>
+          </button>
+        );
+      })}
     </div>
   </div>
 
-  <div
-    class="paper-well pstack-arch-diagram-box"
-    id="pstack-arch-diagram"
-    data-pstack-active-layer="mode"
-    data-pstack-assembly-step="5"
-  >
-    <div class="pstack-arch-diagram-head">
-      <div
-        class="ks-instrument-strip is-paper"
-        role="tablist"
-        aria-label="Progressive architecture assembly"
-        data-pstack-assembly-tablist
-      >
-        {assemblySteps.map((item) => {
-          const isDefault = item.step === '5';
+  <div class="bm-arch-grid">
+    <div class="bm-arch-diagram">
+      <p class="bm-small bm-arch-diagram-caption">
+        Click any brick to snap it into place. Earlier bricks stay light so you can focus on one layer at a time.
+      </p>
+
+      <div class="bm-stack-visual">
+        {layers.map((layer, idx) => {
+          const meta = shortNames[layer.id];
           return (
-            <button
-              type="button"
-              class={`ks-instrument-key${isDefault ? ' is-active is-selected' : ''}`}
-              role="tab"
-              id={`pstack-arch-step-tab-${item.step}`}
-              aria-controls="pstack-arch-diagram-stage"
-              aria-selected={isDefault ? 'true' : 'false'}
-              data-pstack-assembly-step-tab={item.step}
-              data-pstack-step-note={item.note}
-            >
-              {item.label}
-            </button>
+            <div class="bm-stack-row">
+              <button
+                type="button"
+                class={`bm-stack-brick${idx === 0 ? ' is-active' : ''}`}
+                data-arch-node={layer.id}
+                data-arch-idx={idx}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                <span class="bm-stack-studs" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </span>
+                <span class="bm-stack-face">
+                  <span class="bm-stack-left">
+                    <span class="bm-mono bm-tabular bm-stack-num">{meta.num}</span>
+                    <span class="bm-stack-title">{meta.brick}</span>
+                  </span>
+                  <span class="bm-mono bm-tabular bm-stack-badge">{meta.badge}</span>
+                </span>
+              </button>
+              {idx < layers.length - 1 && (
+                <div class="bm-stack-arrow" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M10 1V15" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" />
+                    <path d="M6 12L10 17L14 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+                  </svg>
+                </div>
+              )}
+            </div>
           );
         })}
       </div>
-
-      <button
-        type="button"
-        class="ks-button ks-button-secondary ks-button-compact"
-        id="pstack-arch-step-btn"
-      >
-        Step through
-      </button>
     </div>
 
-    <div
-      class="pstack-arch-svg-scroll"
-      id="pstack-arch-diagram-stage"
-      role="tabpanel"
-      aria-labelledby="pstack-arch-step-tab-5"
-    >
-      <svg
-        class="pstack-arch-svg"
-        viewBox="0 0 1280 212"
-        role="img"
-        aria-label={`Progressive loop from Input prompt through poteto-mode, ${counts.playbooks} playbooks, ${counts.workflowSkills} skills and panels, and ${counts.principles} principles with a verified proof return edge`}
-      >
-        <g data-pstack-step-node="1">
-          <rect class="pstack-node-box pstack-node-source" x="10" y="18" width="212" height="118" rx="8" />
-          <text class="pstack-node-title" x="26" y="60">Input prompt</text>
-          <text class="pstack-node-sub" x="26" y="90">"/poteto-mode fix"</text>
-        </g>
+    <div class="bm-arch-detail">
+      {layers.map((layer, idx) => {
+        const meta = shortNames[layer.id];
+        return (
+          <div
+            class="bm-arch-panel"
+            id={`arch-panel-${layer.id}`}
+            role="tabpanel"
+            aria-labelledby={`arch-tab-${layer.id}`}
+            data-arch-panel={layer.id}
+            hidden={idx !== 0}
+          >
+            <div class="bm-arch-panel-head">
+              <h3><span class="bm-step-inline bm-step-inline-red">{meta.num}</span>{layer.title}</h3>
+              <span class="bm-pill bm-pill-sky bm-tabular">{meta.badge}</span>
+            </div>
 
-        <path class="pstack-flow-arrow" data-pstack-step-node="2" d="M228 77H250M243 70L250 77L243 84" />
+            <p class="bm-arch-analogy">
+              <strong>Everyday picture:</strong> {layer.analogy}
+            </p>
 
-        <g
-          class="pstack-node-group"
-          data-pstack-svg-layer="mode"
-          data-pstack-step-node="2"
-          role="button"
-          tabindex="0"
-          aria-label="Inspect Layer 1: Mode"
-        >
-          <rect class="pstack-node-box" x="256" y="18" width="232" height="118" rx="8" />
-          <circle class="pstack-node-led" cx="470" cy="34" r="4.5" />
-          <text class="pstack-node-title" x="272" y="54">poteto-mode</text>
-          <text class="pstack-node-sub" x="272" y="82">{counts.modeLines} lines + worker</text>
-          <text class="pstack-node-meta" x="272" y="112">Layer 1: mode</text>
-        </g>
+            <p class="bm-copy">{layer.summary}</p>
 
-        <path class="pstack-flow-arrow" data-pstack-step-node="3" d="M494 77H516M509 70L516 77L509 84" />
+            <div class="bm-arch-lists">
+              <div>
+                <p class="bm-arch-subhead">What lives in this brick</p>
+                <ul class="bm-arch-ul">
+                  {layer.whatLivesHere.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div class="bm-arch-why">
+                <p class="bm-arch-subhead">Why this keeps your AI sharper</p>
+                <p class="bm-small">{layer.whyItMatters}</p>
+              </div>
+            </div>
 
-        <g
-          class="pstack-node-group"
-          data-pstack-svg-layer="playbooks"
-          data-pstack-step-node="3"
-          role="button"
-          tabindex="0"
-          aria-label="Inspect Layer 2: Playbooks"
-        >
-          <rect class="pstack-node-box" x="522" y="18" width="224" height="118" rx="8" />
-          <circle class="pstack-node-led" cx="728" cy="34" r="4.5" />
-          <text class="pstack-node-title" x="538" y="54">{counts.playbooks} playbooks</text>
-          <text class="pstack-node-sub" x="538" y="82">Ordered step lists</text>
-          <text class="pstack-node-meta" x="538" y="112">Layer 2: playbooks</text>
-        </g>
-
-        <path class="pstack-flow-arrow" data-pstack-step-node="4" d="M752 77H774M767 70L774 77L767 84" />
-
-        <g
-          class="pstack-node-group"
-          data-pstack-svg-layer="skills"
-          data-pstack-step-node="4"
-          role="button"
-          tabindex="0"
-          aria-label="Inspect Layer 3: Skills and panels"
-        >
-          <rect class="pstack-node-box" x="780" y="18" width="238" height="118" rx="8" />
-          <circle class="pstack-node-led" cx="1000" cy="34" r="4.5" />
-          <text class="pstack-node-title" x="796" y="54">{counts.workflowSkills} skills &amp; panels</text>
-          <text class="pstack-node-sub" x="796" y="82">/arena, /swarm, /tdd</text>
-          <text class="pstack-node-meta" x="796" y="112">Layer 3: skills</text>
-        </g>
-
-        <path class="pstack-flow-arrow" data-pstack-step-node="5" d="M1024 77H1046M1039 70L1046 77L1039 84" />
-
-        <g
-          class="pstack-node-group"
-          data-pstack-svg-layer="principles"
-          data-pstack-step-node="5"
-          role="button"
-          tabindex="0"
-          aria-label="Inspect Layer 4: Principles"
-        >
-          <rect class="pstack-node-box" x="1052" y="18" width="218" height="118" rx="8" />
-          <circle class="pstack-node-led" cx="1252" cy="34" r="4.5" />
-          <text class="pstack-node-title" x="1068" y="54">{counts.principles} principles</text>
-          <text class="pstack-node-sub" x="1068" y="82">Read before citing</text>
-          <text class="pstack-node-meta" x="1068" y="112">Layer 4: principles</text>
-        </g>
-
-        <g class="pstack-return-loop" data-pstack-build-step="5" data-pstack-step-node="5">
-          <path class="pstack-return-path" d="M1161 136V166Q1161 178 1149 178H384Q372 178 372 166V140" />
-          <path class="pstack-return-path" d="M365 147L372 140L379 147" />
-          <rect class="pstack-return-pill" x="614" y="164" width="304" height="28" rx="14" />
-          <text class="pstack-return-label" x="766" y="183" text-anchor="middle">Verified proof + decisions.tsv</text>
-        </g>
-      </svg>
+            <FilePeek
+              filePath={layer.peekPath}
+              note={layer.peekWhy}
+              code={layer.peekCode}
+            />
+          </div>
+        );
+      })}
     </div>
-
-    <p class="pstack-arch-assembly-note" id="pstack-arch-assembly-note" aria-live="polite">
-      {assemblySteps[4].note}
-    </p>
   </div>
-
-  {layers.map((layer, index) => (
-    <article
-      class="paper-panel pstack-layer-detail"
-      role="tabpanel"
-      id={`pstack-arch-panel-${layer.id}`}
-      aria-labelledby={`pstack-arch-tab-${layer.id}`}
-      data-pstack-layer-panel={layer.id}
-      hidden={index !== 0}
-    >
-      <div class="pstack-layer-header">
-        <h3 class="pstack-layer-title">{layer.title}</h3>
-        <span class="ks-tag ks-tag-status">
-          <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-          {layer.label}
-        </span>
-      </div>
-
-      <p class="pstack-layer-summary">{layer.summary}</p>
-
-      <div class="pstack-layer-columns">
-        <div class="pstack-layer-col">
-          <h4 class="pstack-sub-heading">Everyday analogy</h4>
-          <p class="small-copy">{layer.analogy}</p>
-        </div>
-
-        <div class="pstack-layer-col">
-          <h4 class="pstack-sub-heading">Files in this layer</h4>
-          <ul class="pstack-layer-list">
-            {layer.whatLivesHere.map((entry) => (
-              <li>{entry}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <p class="pstack-layer-why">
-        <strong>Why this separation helps.</strong> {layer.whyItMatters}
-      </p>
-
-      <FilePeek
-        filePath={layer.peekPath}
-        note={layer.peekWhy}
-        code={layer.peekCode}
-      />
-    </article>
-  ))}
-</section>
-
-<style>
-  .pstack-arch-map {
-    margin-top: 24px;
-    display: grid;
-    gap: 18px;
-  }
-
-  .pstack-arch-diagram-box {
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .pstack-arch-diagram-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 16px;
-    padding: 12px 20px;
-    background: var(--ks-paper-raised);
-    border-bottom: 1px solid var(--ks-rule);
-  }
-
-  .pstack-arch-svg-scroll {
-    padding: 16px 20px 12px;
-    overflow-x: auto;
-  }
-
-  .pstack-arch-svg {
-    width: 100%;
-    min-width: 860px;
-    height: auto;
-    display: block;
-  }
-
-  .pstack-arch-assembly-note {
-    margin: 0;
-    max-width: none;
-    padding: 11px 20px;
-    border-top: 1px solid var(--ks-rule);
-    background: var(--ks-paper-raised);
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--ks-ink);
-  }
-
-  .pstack-node-box {
-    fill: var(--ks-paper-raised);
-    stroke: var(--ks-rule);
-    stroke-width: 1.5;
-    transition: stroke var(--ks-quick) var(--ks-ease), fill var(--ks-quick) var(--ks-ease);
-  }
-
-  .pstack-node-source {
-    fill: var(--ks-paper);
-  }
-
-  .pstack-node-led {
-    fill: var(--ks-paper-deep);
-    stroke: var(--ks-rule-strong);
-    stroke-width: 1;
-    transition: fill var(--ks-quick) var(--ks-ease), stroke var(--ks-quick) var(--ks-ease);
-  }
-
-  .pstack-arch-diagram-box[data-pstack-active-layer='mode'] [data-pstack-svg-layer='mode'] .pstack-node-led,
-  .pstack-arch-diagram-box[data-pstack-active-layer='playbooks'] [data-pstack-svg-layer='playbooks'] .pstack-node-led,
-  .pstack-arch-diagram-box[data-pstack-active-layer='skills'] [data-pstack-svg-layer='skills'] .pstack-node-led,
-  .pstack-arch-diagram-box[data-pstack-active-layer='principles'] [data-pstack-svg-layer='principles'] .pstack-node-led {
-    fill: var(--ks-kinpaku);
-    stroke: var(--ks-kinpaku-deep);
-  }
-
-  .pstack-node-title {
-    font-family: var(--ks-font);
-    font-size: 18px;
-    font-weight: 600;
-    fill: var(--ks-ink);
-  }
-
-  .pstack-node-sub {
-    font-family: var(--ks-mono);
-    font-size: 16px;
-    fill: var(--ks-text-muted);
-  }
-
-  .pstack-node-meta {
-    font-family: var(--ks-mono);
-    font-size: 15px;
-    font-weight: 600;
-    fill: var(--ks-patina-deep);
-  }
-
-  .pstack-flow-arrow {
-    fill: none;
-    stroke: var(--ks-text-faint);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .pstack-return-path {
-    fill: none;
-    stroke: var(--ks-patina-deep);
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .pstack-return-pill {
-    fill: var(--ks-paper);
-    stroke: var(--ks-rule-strong);
-    stroke-width: 1;
-  }
-
-  .pstack-return-label {
-    font-family: var(--ks-mono);
-    font-size: 15px;
-    font-weight: 600;
-    fill: var(--ks-patina-deep);
-  }
-
-  .pstack-arch-diagram-box [data-pstack-step-node] {
-    transition: opacity var(--ks-quick) var(--ks-ease);
-  }
-
-  .pstack-arch-diagram-box[data-pstack-assembly-step='1'] [data-pstack-step-node='2'],
-  .pstack-arch-diagram-box[data-pstack-assembly-step='1'] [data-pstack-step-node='3'],
-  .pstack-arch-diagram-box[data-pstack-assembly-step='1'] [data-pstack-step-node='4'],
-  .pstack-arch-diagram-box[data-pstack-assembly-step='1'] [data-pstack-step-node='5'],
-  .pstack-arch-diagram-box[data-pstack-assembly-step='2'] [data-pstack-step-node='3'],
-  .pstack-arch-diagram-box[data-pstack-assembly-step='2'] [data-pstack-step-node='4'],
-  .pstack-arch-diagram-box[data-pstack-assembly-step='2'] [data-pstack-step-node='5'],
-  .pstack-arch-diagram-box[data-pstack-assembly-step='3'] [data-pstack-step-node='4'],
-  .pstack-arch-diagram-box[data-pstack-assembly-step='3'] [data-pstack-step-node='5'],
-  .pstack-arch-diagram-box[data-pstack-assembly-step='4'] [data-pstack-step-node='5'] {
-    opacity: 0.24;
-  }
-
-  .pstack-arch-diagram-box[data-pstack-active-layer='mode'] [data-pstack-svg-layer='mode'] .pstack-node-box,
-  .pstack-arch-diagram-box[data-pstack-active-layer='playbooks'] [data-pstack-svg-layer='playbooks'] .pstack-node-box,
-  .pstack-arch-diagram-box[data-pstack-active-layer='skills'] [data-pstack-svg-layer='skills'] .pstack-node-box,
-  .pstack-arch-diagram-box[data-pstack-active-layer='principles'] [data-pstack-svg-layer='principles'] .pstack-node-box {
-    stroke: var(--ks-kinpaku-deep);
-    stroke-width: 2.2;
-    fill: var(--ks-paper-raised);
-  }
-
-  .pstack-layer-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
-  .pstack-layer-title {
-    margin: 0;
-    font-size: 1.375rem;
-    font-weight: 600;
-  }
-
-  .pstack-layer-summary {
-    margin-bottom: 18px;
-  }
-
-  .pstack-layer-columns {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 24px;
-    padding-top: 16px;
-    border-top: 1px solid var(--ks-rule);
-    margin-bottom: 18px;
-  }
-
-  @media (max-width: 760px) {
-    .pstack-layer-columns {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .pstack-sub-heading {
-    margin: 0 0 8px;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--ks-ink);
-  }
-
-  .pstack-layer-list {
-    margin: 0;
-    padding-left: 18px;
-    font-size: 0.875rem;
-    color: var(--ks-ink);
-    display: grid;
-    gap: 6px;
-  }
-
-  .pstack-layer-why {
-    margin-bottom: 4px;
-    font-size: 0.9375rem;
-  }
-
-  .pstack-node-group {
-    cursor: pointer;
-  }
-
-  .pstack-node-group:hover .pstack-node-box,
-  .pstack-node-group:focus-visible .pstack-node-box {
-    stroke: var(--ks-kinpaku-deep);
-  }
-
-  .pstack-node-group:focus-visible {
-    outline: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pstack-node-box,
-    .pstack-node-led,
-    .pstack-arch-diagram-box [data-pstack-step-node] {
-      transition: none;
-    }
-  }
-</style>
+</div>
 
 <script>
   import { setupTablist } from '../../../platform/controls';
 
-  const tablist = document.querySelector('[data-pstack-arch-tablist]');
-  const assemblyTablist = document.querySelector('[data-pstack-assembly-tablist]');
-  const stepBtn = document.getElementById('pstack-arch-step-btn');
-  const stageEl = document.getElementById('pstack-arch-diagram-stage');
-  const noteEl = document.getElementById('pstack-arch-assembly-note');
-  const layerPanels = document.querySelectorAll<HTMLElement>('[data-pstack-layer-panel]');
-  const diagram = document.getElementById('pstack-arch-diagram');
+  document.querySelectorAll<HTMLElement>('[data-arch-map]').forEach((root) => {
+    const tablist = root.querySelector<HTMLElement>('[data-arch-tablist]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-arch-tab]'));
+    const nodes = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-arch-node]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-arch-panel]'));
+    const stepTag = root.querySelector<HTMLElement>('[data-arch-step-tag]');
 
-  const LAYER_MIN_STEP: Record<string, number> = {
-    mode: 2,
-    playbooks: 3,
-    skills: 4,
-    principles: 5,
-  };
+    function selectLayer(id: string) {
+      const activeIdx = tabs.findIndex((t) => t.dataset.archTab === id);
+      const safeIdx = activeIdx >= 0 ? activeIdx : 0;
+      const targetId = tabs[safeIdx]?.dataset.archTab || id;
 
-  setupTablist(assemblyTablist, (btn) => {
-    const step = btn.dataset.pstackAssemblyStepTab;
-    if (!step) return;
-    if (diagram) diagram.dataset.pstackAssemblyStep = step;
-    if (stageEl) stageEl.setAttribute('aria-labelledby', btn.id);
-    if (noteEl && btn.dataset.pstackStepNote) {
-      noteEl.textContent = btn.dataset.pstackStepNote;
-    }
-  });
-
-  setupTablist(tablist, (btn) => {
-    const target = btn.dataset.pstackLayerTab;
-    if (!target) return;
-    if (diagram) diagram.dataset.pstackActiveLayer = target;
-    layerPanels.forEach((panel) => {
-      panel.hidden = panel.dataset.pstackLayerPanel !== target;
-    });
-
-    const minStep = LAYER_MIN_STEP[target];
-    const currentStep = Number(diagram?.dataset.pstackAssemblyStep || '5');
-    if (minStep && currentStep < minStep) {
-      const stepTab = assemblyTablist?.querySelector<HTMLButtonElement>(
-        `[data-pstack-assembly-step-tab="${minStep}"]`,
-      );
-      stepTab?.click();
-    }
-  });
-
-  stepBtn?.addEventListener('click', () => {
-    const currentStep = Number(diagram?.dataset.pstackAssemblyStep || '5');
-    const nextStep = currentStep >= 5 ? 1 : currentStep + 1;
-    const stepTab = assemblyTablist?.querySelector<HTMLButtonElement>(
-      `[data-pstack-assembly-step-tab="${nextStep}"]`,
-    );
-    stepTab?.click();
-  });
-
-  document.querySelectorAll<SVGGElement>('[data-pstack-svg-layer]').forEach((node) => {
-    const trigger = () => {
-      const layer = node.dataset.pstackSvgLayer;
-      const tab = tablist?.querySelector<HTMLButtonElement>(`[data-pstack-layer-tab="${layer}"]`);
-      tab?.click();
-    };
-    node.addEventListener('click', trigger);
-    node.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        trigger();
+      if (stepTag) {
+        stepTag.textContent = `BRICK 0${safeIdx + 1} OF 0${tabs.length}`;
       }
+
+      tabs.forEach((tab, idx) => {
+        tab.setAttribute('aria-selected', String(idx === safeIdx));
+      });
+
+      nodes.forEach((node, idx) => {
+        const isActive = idx === safeIdx;
+        node.classList.toggle('is-active', isActive);
+        node.classList.toggle('is-past', idx < safeIdx);
+        node.setAttribute('aria-pressed', String(isActive));
+      });
+
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.archPanel !== targetId;
+      });
+    }
+
+    if (tablist) {
+      setupTablist(tablist, (tab) => {
+        if (tab.dataset.archTab) selectLayer(tab.dataset.archTab);
+      });
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener('click', () => {
+        if (node.dataset.archNode) selectLayer(node.dataset.archNode);
+      });
     });
+
+    selectLayer(tabs[0]?.dataset.archTab || 'mode');
   });
 </script>
+
+<style>
+  .bm-arch {
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-lg);
+    overflow: hidden;
+  }
+
+  .bm-arch-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    background: var(--bm-sky-soft);
+    border-bottom: 1.5px solid var(--bm-keyline);
+  }
+
+  .bm-arch-top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bm-arch-step {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--bm-ink);
+  }
+
+  .bm-arch-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.34fr) minmax(0, 0.66fr);
+  }
+
+  .bm-arch-diagram {
+    padding: 20px;
+    background: var(--bm-sheet-tint);
+    border-right: 1px solid var(--bm-line);
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .bm-arch-diagram-caption {
+    margin: 0;
+  }
+
+  .bm-stack-visual {
+    display: grid;
+    gap: 2px;
+  }
+
+  .bm-stack-row {
+    display: grid;
+    justify-items: stretch;
+  }
+
+  .bm-stack-brick {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    transition: transform var(--bm-fast) var(--bm-ease);
+  }
+
+  .bm-stack-brick:hover {
+    transform: translateY(-1px);
+  }
+
+  .bm-stack-studs {
+    display: flex;
+    gap: 14px;
+    padding-left: 16px;
+    height: 7px;
+  }
+
+  .bm-stack-studs span {
+    width: 26px;
+    height: 7px;
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-bottom: 0;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+  }
+
+  .bm-stack-face {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-xs);
+    color: var(--bm-ink);
+  }
+
+  .bm-stack-left {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .bm-stack-num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--bm-muted);
+  }
+
+  .bm-stack-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+  }
+
+  .bm-stack-badge {
+    font-size: 0.74rem;
+    color: var(--bm-muted);
+  }
+
+  .bm-stack-brick.is-past .bm-stack-studs span,
+  .bm-stack-brick.is-past .bm-stack-face {
+    background: var(--bm-sheet);
+    border-color: var(--bm-ghost);
+    color: var(--bm-ghost-ink);
+  }
+
+  .bm-stack-brick.is-past .bm-stack-num,
+  .bm-stack-brick.is-past .bm-stack-badge {
+    color: var(--bm-ghost-ink);
+  }
+
+  .bm-stack-brick.is-active .bm-stack-studs span,
+  .bm-stack-brick.is-active .bm-stack-face {
+    background: var(--bm-red);
+    border-color: var(--bm-keyline);
+    color: var(--bm-sheet);
+  }
+
+  .bm-stack-brick.is-active .bm-stack-num,
+  .bm-stack-brick.is-active .bm-stack-badge {
+    color: oklch(96% 0.015 30);
+  }
+
+  .bm-stack-arrow {
+    display: flex;
+    justify-content: center;
+    color: var(--bm-muted);
+    padding: 2px 0;
+  }
+
+  .bm-arch-detail {
+    padding: 22px 24px;
+    min-width: 0;
+  }
+
+  .bm-arch-panel {
+    display: grid;
+    gap: 14px;
+  }
+
+  .bm-arch-panel[hidden] {
+    display: none;
+  }
+
+  .bm-arch-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .bm-arch-panel-head h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .bm-arch-analogy {
+    margin: 0;
+    padding: 10px 14px;
+    background: var(--bm-yellow-soft);
+    border: 1px solid oklch(16.5% 0.014 240 / 0.22);
+    border-radius: var(--bm-radius-xs);
+    font-size: 0.92rem;
+    color: var(--bm-ink);
+  }
+
+  .bm-arch-lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--bm-line);
+  }
+
+  .bm-arch-subhead {
+    margin: 0 0 6px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--bm-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .bm-arch-ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    color: var(--bm-body);
+  }
+
+  .bm-arch-why {
+    padding-left: 16px;
+    border-left: 1px solid var(--bm-line);
+  }
+
+  @media (max-width: 900px) {
+    .bm-arch-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .bm-arch-diagram {
+      border-right: 0;
+      border-bottom: 1px solid var(--bm-line);
+    }
+
+    .bm-arch-lists {
+      grid-template-columns: 1fr;
+    }
+
+    .bm-arch-why {
+      padding-left: 0;
+      padding-top: 12px;
+      border-left: 0;
+      border-top: 1px solid var(--bm-line);
+    }
+  }
+</style>
