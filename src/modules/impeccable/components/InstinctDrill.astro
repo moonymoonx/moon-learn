@@ -1,0 +1,324 @@
+---
+import type { InstinctDrill } from '../data/repo';
+
+export interface Props {
+  drills: InstinctDrill[];
+}
+
+const { drills } = Astro.props;
+---
+
+<section class="tt-slate-slide drill-slide" aria-label="Test your command instinct">
+  <div class="drill-topbar">
+    <div class="tt-tab-strip tt-rake" role="tablist" aria-label="Select practice scenario" data-drill-tablist>
+      {drills.map((drill, idx) => (
+        <button
+          type="button"
+          class={`tt-tab${idx === 0 ? ' is-active' : ''}`}
+          role="tab"
+          id={`drill-tab-${drill.id}`}
+          aria-controls={`drill-panel-${drill.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-drill-index={idx}
+        >
+          <span class="tt-unrake">Scenario 0{idx + 1}</span>
+        </button>
+      ))}
+    </div>
+
+    <p class="tt-mono tt-tabular drill-score" id="drill-score" aria-live="polite">
+      MATCHED: 0 / {drills.length}
+    </p>
+  </div>
+
+  {drills.map((drill, idx) => (
+    <article
+      class="drill-panel"
+      role="tabpanel"
+      id={`drill-panel-${drill.id}`}
+      aria-labelledby={`drill-tab-${drill.id}`}
+      data-drill-panel={idx}
+      data-answer={drill.answer}
+      data-example={drill.examplePrompt}
+      hidden={idx !== 0}
+    >
+      <div class="drill-brief">
+        <span class="tt-cell-tag">SYMPTOM BRIEF 0{idx + 1}</span>
+        <p class="drill-scenario">{drill.scenario}</p>
+      </div>
+
+      <div class="drill-options" role="group" aria-label={`Command choices for scenario ${idx + 1}`}>
+        {drill.options.map((opt) => (
+          <button
+            type="button"
+            class="drill-option tt-rake"
+            data-option-id={opt.id}
+            data-option-note={opt.note}
+          >
+            <span class="tt-unrake drill-option-inner">
+              <code class="option-cmd">{opt.command}</code>
+              <span class="option-state tt-mono" data-option-state>SELECT</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div class="drill-feedback" data-drill-feedback hidden aria-live="polite">
+        <p class="feedback-line" data-feedback-text></p>
+        <div class="feedback-actions">
+          <div class="feedback-example" data-feedback-example hidden>
+            <span class="tt-mono feedback-prompt-label">PROMPT:</span>
+            <code>{drill.examplePrompt}</code>
+            <button
+              type="button"
+              class="tt-btn tt-btn-gold tt-btn-compact tt-rake"
+              data-drill-copy={drill.examplePrompt}
+            >
+              <span class="tt-unrake" data-copy-label>Copy prompt</span>
+            </button>
+          </div>
+          {idx < drills.length - 1 && (
+            <button
+              type="button"
+              class="tt-btn tt-btn-ivory tt-btn-compact tt-rake"
+              data-next-scenario={idx + 1}
+            >
+              <span class="tt-unrake">Next scenario</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  ))}
+</section>
+
+<style>
+  .drill-slide {
+    padding: 18px 20px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .drill-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--tt-slate-rule);
+  }
+
+  @media (max-width: 640px) {
+    .drill-topbar .tt-tab-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .drill-topbar .tt-tab {
+      padding: 6px 6px;
+      text-align: center;
+    }
+  }
+
+  .drill-score {
+    margin: 0;
+    padding: 4px 10px;
+    background: var(--tt-bottle-fill);
+    color: var(--tt-ivory);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .drill-panel {
+    display: grid;
+    gap: 16px;
+  }
+
+  .drill-panel[hidden] {
+    display: none;
+  }
+
+  .drill-brief {
+    padding: 16px 18px;
+    background: var(--tt-ivory);
+    color: var(--tt-ivory-ink);
+    border: 1px solid var(--tt-carbon);
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+
+  .drill-scenario {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--tt-carbon);
+  }
+
+  .drill-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .drill-option {
+    appearance: none;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--tt-slate-edge);
+    background: var(--tt-carbon);
+    color: var(--tt-slate-ink);
+    cursor: pointer;
+    transition:
+      border-color var(--tt-fast) var(--tt-ease),
+      background-color var(--tt-fast) var(--tt-ease);
+  }
+
+  .drill-option:hover {
+    border-color: var(--tt-gold-on-dark);
+    background: var(--tt-slate-raised);
+  }
+
+  .drill-option.is-correct {
+    border-color: var(--tt-bottle-on-dark);
+    background: var(--tt-bottle-fill);
+    color: var(--tt-ivory);
+  }
+
+  .drill-option.is-wrong {
+    border-color: var(--tt-vermilion-on-dark);
+    background: var(--tt-vermilion-fill);
+    color: var(--tt-ivory);
+  }
+
+  .drill-option-inner {
+    gap: 10px;
+  }
+
+  .option-cmd {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    color: inherit !important;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .option-state {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+  }
+
+  .drill-feedback {
+    display: grid;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--tt-carbon);
+    border: 1px solid var(--tt-slate-rule);
+  }
+
+  .drill-feedback[hidden],
+  .feedback-example[hidden] {
+    display: none;
+  }
+
+  .feedback-line {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--tt-slate-ink);
+  }
+
+  .feedback-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .feedback-example {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .feedback-prompt-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--tt-gold-on-dark);
+  }
+</style>
+
+<script>
+  import { bindCopyButton, setupTablist } from '../../../platform/controls';
+
+  const tablist = document.querySelector('[data-drill-tablist]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-drill-panel]');
+  const scoreEl = document.getElementById('drill-score');
+  const solved = new Set<string>();
+
+  const showScenario = (index: number) => {
+    const targetBtn = tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index];
+    targetBtn?.click();
+    targetBtn?.focus();
+  };
+
+  setupTablist(tablist, (btn) => {
+    const idx = btn.dataset.drillIndex;
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.drillPanel !== idx;
+    });
+  });
+
+  panels.forEach((panel) => {
+    const answer = panel.dataset.answer || '';
+    const panelId = panel.dataset.drillPanel || '';
+    const optionBtns = panel.querySelectorAll<HTMLButtonElement>('[data-option-id]');
+    const feedbackBox = panel.querySelector<HTMLElement>('[data-drill-feedback]');
+    const feedbackText = panel.querySelector<HTMLElement>('[data-feedback-text]');
+    const feedbackExample = panel.querySelector<HTMLElement>('[data-feedback-example]');
+    const nextBtn = panel.querySelector<HTMLButtonElement>('[data-next-scenario]');
+
+    optionBtns.forEach((optBtn) => {
+      optBtn.addEventListener('click', () => {
+        const picked = optBtn.dataset.optionId || '';
+        const isCorrect = picked === answer;
+
+        optionBtns.forEach((b) => {
+          b.classList.remove('is-correct', 'is-wrong');
+          const tag = b.querySelector<HTMLElement>('[data-option-state]');
+          if (tag) tag.textContent = 'SELECT';
+        });
+
+        optBtn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+        const activeTag = optBtn.querySelector<HTMLElement>('[data-option-state]');
+        if (activeTag) {
+          activeTag.textContent = isCorrect ? 'CONFIRMED' : 'MISMATCH';
+        }
+
+        if (feedbackText) feedbackText.textContent = optBtn.dataset.optionNote || '';
+        if (feedbackExample) feedbackExample.hidden = !isCorrect;
+        if (feedbackBox) feedbackBox.hidden = false;
+
+        if (isCorrect) {
+          solved.add(panelId);
+          if (scoreEl) scoreEl.textContent = `MATCHED: ${solved.size} / ${panels.length}`;
+        }
+      });
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      const nextIdx = Number(nextBtn.dataset.nextScenario);
+      if (!Number.isNaN(nextIdx)) showScenario(nextIdx);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-drill-copy]').forEach((btn) => {
+    bindCopyButton(btn, () => btn.dataset.drillCopy || '', 'Copy prompt');
+  });
+</script>

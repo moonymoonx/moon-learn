@@ -1,8 +1,8 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import FilePeek from '../../components/FilePeek.astro';
-import PstackPromptComposer from '../../components/pstack/PstackPromptComposer.astro';
-import { loadPstackSnapshot } from '../../data/pstack';
+import BaseLayout from '../../modules/pstack/layout.astro';
+import FilePeek from '../../modules/pstack/components/FilePeek.astro';
+import PstackPromptComposer from '../../modules/pstack/components/PstackPromptComposer.astro';
+import { loadPstackSnapshot } from '../../modules/pstack/data/pstack';
 
 const pstack = await loadPstackSnapshot();
 
@@ -33,7 +33,6 @@ const sections = [
 ---
 
 <BaseLayout
-  guide="pstack"
   title="Make pstack yours: habits, composer, and recovery | pstack Field Guide"
   description="Six operational habits from poteto's pstack workflow, a live prompt composer with routing preview, and eight fixes when an agent run drifts."
   currentPath="pstack/make-it-yours"
@@ -381,7 +380,7 @@ const sections = [
 </style>
 
 <script>
-  import { bindCopyButton } from '../../lib/controls';
+  import { bindCopyButton } from '../../platform/controls';
 
   const filterBar = document.querySelector('[data-pstack-recovery-filter]');
   const filterButtons = Array.from(

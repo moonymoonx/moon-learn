@@ -1,10 +1,10 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PstackTriageDesk from '../../components/pstack/PstackTriageDesk.astro';
-import PstackInstinctDrill from '../../components/pstack/PstackInstinctDrill.astro';
-import PstackSkillFinder from '../../components/pstack/PstackSkillFinder.astro';
-import PlaybookPrincipleExplorer from '../../components/pstack/PlaybookPrincipleExplorer.astro';
-import { loadPstackSnapshot } from '../../data/pstack';
+import BaseLayout from '../../modules/pstack/layout.astro';
+import PstackTriageDesk from '../../modules/pstack/components/PstackTriageDesk.astro';
+import PstackInstinctDrill from '../../modules/pstack/components/PstackInstinctDrill.astro';
+import PstackSkillFinder from '../../modules/pstack/components/PstackSkillFinder.astro';
+import PlaybookPrincipleExplorer from '../../modules/pstack/components/PlaybookPrincipleExplorer.astro';
+import { loadPstackSnapshot } from '../../modules/pstack/data/pstack';
 
 const pstack = await loadPstackSnapshot();
 
@@ -72,7 +72,6 @@ const toolSyntax = [
 ---
 
 <BaseLayout
-  guide="pstack"
   title="Playbook: How to Use pstack | pstack Field Guide"
   description={`Four-step pstack setup cadence, close-call instinct quiz, ${pstack.counts.workflowSkills}-skill finder, and dual explorer for ${pstack.counts.principles} principles and ${pstack.counts.playbooks} playbooks.`}
   currentPath="pstack/playbook"
@@ -321,7 +320,7 @@ const toolSyntax = [
 </style>
 
 <script>
-  import { bindCopyButton, setupTablist } from '../../lib/controls';
+  import { bindCopyButton, setupTablist } from '../../platform/controls';
 
   const toolTablist = document.querySelector('[data-pstack-tool-tablist]');
   const toolPanels = document.querySelectorAll<HTMLElement>('[data-pstack-tool-panel]');

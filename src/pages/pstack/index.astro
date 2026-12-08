@@ -1,9 +1,9 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import ButtonArrow from '../../components/ButtonArrow.astro';
-import PstackPromptBench from '../../components/pstack/PstackPromptBench.astro';
-import { loadPstackSnapshot } from '../../data/pstack';
-import { withBase } from '../../lib/paths';
+import BaseLayout from '../../modules/pstack/layout.astro';
+import ButtonArrow from '../../modules/pstack/components/ButtonArrow.astro';
+import PstackPromptBench from '../../modules/pstack/components/PstackPromptBench.astro';
+import { loadPstackSnapshot } from '../../modules/pstack/data/pstack';
+import { withBase } from '../../platform/paths';
 
 const pstack = await loadPstackSnapshot();
 
@@ -15,7 +15,6 @@ const sections = [
 ---
 
 <BaseLayout
-  guide="pstack"
   title="pstack Field Guide: What, Why, and How It Works"
   description="An interactive guide to poteto's pstack workflow system: poteto-mode playbooks, multi-model panels, 36 workflow skills, and 24 engineering principles."
   currentPath="pstack"

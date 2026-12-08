@@ -1,10 +1,10 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PstackArchMap from '../../components/pstack/PstackArchMap.astro';
-import ModelBudgetSimulator from '../../components/pstack/ModelBudgetSimulator.astro';
-import PotetoModeXRay from '../../components/pstack/PotetoModeXRay.astro';
-import FilePeek from '../../components/FilePeek.astro';
-import { loadPstackSnapshot } from '../../data/pstack';
+import BaseLayout from '../../modules/pstack/layout.astro';
+import PstackArchMap from '../../modules/pstack/components/PstackArchMap.astro';
+import ModelBudgetSimulator from '../../modules/pstack/components/ModelBudgetSimulator.astro';
+import PotetoModeXRay from '../../modules/pstack/components/PotetoModeXRay.astro';
+import FilePeek from '../../modules/pstack/components/FilePeek.astro';
+import { loadPstackSnapshot } from '../../modules/pstack/data/pstack';
 
 const pstack = await loadPstackSnapshot();
 
@@ -22,7 +22,6 @@ const sections = [
 ---
 
 <BaseLayout
-  guide="pstack"
   title="Anatomy: How pstack Is Built | pstack Field Guide"
   description={`Inside pstack's four-layer architecture: ${pstack.counts.modeLines}-line poteto-mode router, ${pstack.counts.playbooks} playbooks, ${pstack.counts.workflowSkills} workflow skills, and ${pstack.counts.principles} principles.`}
   currentPath="pstack/anatomy"

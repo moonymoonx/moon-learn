@@ -1,42 +1,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { buildFontFaceCss } from "../src/platform/fonts.ts";
+import { LEARNING_MODULES, MODULES_BY_ID } from "../src/platform/registry.ts";
 
 const learnRoot = path.resolve(import.meta.dir, "..");
 const distDir = path.join(learnRoot, "dist");
-
-const GUIDES = {
-  impeccable: {
-    id: "impeccable",
-    shellType: "timetable",
-    outFile: path.join(learnRoot, "impeccable-field-guide.html"),
-    storageKey: "impeccable-learn-visited",
-    chapters: [
-      { slug: "overview", relHtml: "index.html", route: "/" },
-      { slug: "anatomy", relHtml: path.join("anatomy", "index.html"), route: "/anatomy" },
-      { slug: "playbook", relHtml: path.join("playbook", "index.html"), route: "/playbook" },
-      { slug: "craft-a-skill", relHtml: path.join("craft-a-skill", "index.html"), route: "/craft-a-skill" },
-    ],
-  },
-  pstack: {
-    id: "pstack",
-    shellType: "docs",
-    outFile: path.join(learnRoot, "pstack-field-guide.html"),
-    storageKey: "pstack-learn-visited",
-    chapters: [
-      { slug: "overview", relHtml: path.join("pstack", "index.html"), route: "/pstack" },
-      { slug: "anatomy", relHtml: path.join("pstack", "anatomy", "index.html"), route: "/pstack/anatomy" },
-      { slug: "playbook", relHtml: path.join("pstack", "playbook", "index.html"), route: "/pstack/playbook" },
-      { slug: "make-it-yours", relHtml: path.join("pstack", "make-it-yours", "index.html"), route: "/pstack/make-it-yours" },
-    ],
-  },
-};
-
-const FONTS = [
-  { family: "Alumni Sans", file: "alumnisans.ttf", weight: "100 900" },
-  { family: "Albert Sans", file: "albertsans.ttf", weight: "100 900" },
-  { family: "JetBrains Mono", file: "jetbrainsmono.ttf", weight: "100 800" },
-];
 
 function assertExists(targetPath, label) {
   if (!fs.existsSync(targetPath)) {
@@ -50,22 +19,22 @@ function escapeScriptClose(jsSource) {
 
 function createLinkRewriter(chapters) {
   const exactMap = new Map();
-  const hashMap = [];
+  const hashPatterns = [];
   for (const ch of chapters) {
-    const cleanRoute = ch.route === "/" ? "/" : ch.route.replace(/\/+$/, "");
+    const cleanRoute = ch.href ? `/${ch.href.replace(/^\/+|\/+$/g, "")}` : "/";
     exactMap.set(cleanRoute, ch.slug);
     exactMap.set(`${cleanRoute}/`, ch.slug);
     if (cleanRoute !== "/") {
-      hashMap.push(cleanRoute.slice(1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      hashPatterns.push(cleanRoute.slice(1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     }
   }
-  const routeAlternation = hashMap.join("|");
+  const routeAlternation = hashPatterns.join("|");
   const hashPrefixRe = routeAlternation
     ? new RegExp(`\\bhref="\\/(?:(?:${routeAlternation}|overview)\\/?)?#([^"]+)"`, "g")
     : /\bhref="\/(?:overview\/?)?#([^"]+)"/g;
 
   return function rewriteInternalLinks(html) {
-    let updated = html.replace(/<a\b[^>]*\bdata-guide-switch\b[^>]*>[\s\S]*?<\/a>/g, "");
+    let updated = html.replace(/<a\b[^>]*\bdata-guide-hub\b[^>]*>[\s\S]*?<\/a>/g, "");
     updated = updated.replace(hashPrefixRe, (_, hash) => `href="#${hash}"`);
     updated = updated.replace(/\bhref="([^"]+)"/g, (full, href) => {
       const slug = exactMap.get(href);
@@ -75,18 +44,8 @@ function createLinkRewriter(chapters) {
   };
 }
 
-function extractMainHtml(html, fileLabel, shellType) {
-  const openTag =
-    shellType === "timetable"
-      ? '<main id="main" class="tt-main">'
-      : '<main id="main" class="docs-main">';
-  const start = html.indexOf(openTag);
-  const end = html.lastIndexOf("</main>");
-  if (start === -1 || end === -1 || end <= start) {
-    throw new Error(`Could not extract <main> from ${fileLabel}`);
-  }
-  const inner = html.slice(start + openTag.length, end).trim();
-  return inner.replace(/<script\b([^>]*)>[\s\S]*?<\/script>/g, (full, attrs) =>
+function stripNonJsonScripts(html) {
+  return html.replace(/<script\b([^>]*)>[\s\S]*?<\/script>/g, (full, attrs) =>
     attrs.includes("application/json") ? full : "",
   );
 }
@@ -96,24 +55,16 @@ function extractMatch(html, regex, label, fileLabel) {
   if (!match) {
     throw new Error(`Could not extract ${label} from ${fileLabel}`);
   }
-  return match[1].trim();
+  return match;
 }
 
-function buildFontCss() {
-  return FONTS.map(({ family, file, weight }) => {
+function buildModuleFontCss(fonts) {
+  return buildFontFaceCss(fonts, (file) => {
     const fontPath = path.join(distDir, "fonts", file);
     assertExists(fontPath, `font ${file}`);
     const base64 = fs.readFileSync(fontPath).toString("base64");
-    return [
-      "@font-face {",
-      `  font-family: "${family}";`,
-      "  font-style: normal;",
-      `  font-weight: ${weight};`,
-      "  font-display: swap;",
-      `  src: url("data:font/ttf;base64,${base64}") format("truetype");`,
-      "}",
-    ].join("\n");
-  }).join("\n");
+    return `data:font/ttf;base64,${base64}`;
+  });
 }
 
 function bundleExternalModules(modulePaths) {
@@ -143,22 +94,15 @@ function bundleExternalModules(modulePaths) {
   }
 }
 
-function buildRouterScript(chapterTitles, storageKey, shellType) {
-  var isTimetable = shellType === "timetable";
-  var rootMargin = isTimetable ? "-110px 0px -65% 0px" : "-90px 0px -65% 0px";
-  var navSelector = isTimetable ? ".primary-nav .nav-link, [data-tt-nav-link]" : ".primary-nav .nav-link";
-  var mobileTocSelector = isTimetable ? "details.mobile-toc[open], details.tt-mobile-toc[open]" : "details.mobile-toc[open]";
-  var navMatchLine = isTimetable
-    ? `var targetSlug = link.dataset.ttNavLink || (link.getAttribute("href") || "").replace(/^#/, "");\n      var isCurrent = targetSlug === slug;`
-    : `var isCurrent = link.getAttribute("href") === "#" + slug;`;
-
+function buildRouterScript(chapterTitles, defaultSlug, storageKey, tocRootMargin) {
   return `(function () {
   var TITLES = ${JSON.stringify(chapterTitles)};
+  var DEFAULT_SLUG = ${JSON.stringify(defaultSlug)};
   var CHAPTER_SET = new Set(Object.keys(TITLES));
   var VISITED_KEY = ${JSON.stringify(storageKey)};
   var progressBar = document.getElementById("read-progress-bar");
   var tocObserver = null;
-  var activeChapter = "overview";
+  var activeChapter = DEFAULT_SLUG;
 
   function updateProgress() {
     if (!progressBar) return;
@@ -215,14 +159,14 @@ function buildRouterScript(chapterTitles, storageKey, shellType) {
             setActiveToc(visible.target.id);
           }
         },
-        { rootMargin: ${JSON.stringify(rootMargin)}, threshold: 0 }
+        { rootMargin: ${JSON.stringify(tocRootMargin)}, threshold: 0 }
       );
       sections.forEach(function (sec) { tocObserver.observe(sec); });
     }
   }
 
   function activateChapter(slug, opts) {
-    if (!CHAPTER_SET.has(slug)) slug = "overview";
+    if (!CHAPTER_SET.has(slug)) slug = DEFAULT_SLUG;
     var options = opts || {};
     var scrollToTop = options.scrollToTop !== false;
     var updateHash = options.updateHash !== false;
@@ -241,8 +185,8 @@ function buildRouterScript(chapterTitles, storageKey, shellType) {
       el.hidden = el.dataset.railToc !== slug;
     });
 
-    document.querySelectorAll(${JSON.stringify(navSelector)}).forEach(function (link) {
-      ${navMatchLine}
+    document.querySelectorAll("[data-guide-nav]").forEach(function (link) {
+      var isCurrent = link.dataset.guideNav === slug;
       link.classList.toggle("is-active", isCurrent);
       if (isCurrent) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -255,7 +199,7 @@ function buildRouterScript(chapterTitles, storageKey, shellType) {
       else link.removeAttribute("aria-current");
     });
 
-    document.querySelectorAll(${JSON.stringify(mobileTocSelector)}).forEach(function (el) {
+    document.querySelectorAll("details[data-guide-mobile-toc][open]").forEach(function (el) {
       el.removeAttribute("open");
     });
 
@@ -277,14 +221,14 @@ function buildRouterScript(chapterTitles, storageKey, shellType) {
     }
     updateProgress();
     window.requestAnimationFrame(function () {
-      window.dispatchEvent(new Event("impeccable:chapter-change"));
+      window.dispatchEvent(new Event("guide:chapter-change"));
     });
   }
 
   function navigateToHash(rawHash, pushHistory) {
     var target = (rawHash || "").replace(/^#/, "");
-    if (!target || target === "overview") {
-      activateChapter("overview", { scrollToTop: true, updateHash: pushHistory });
+    if (!target || target === DEFAULT_SLUG) {
+      activateChapter(DEFAULT_SLUG, { scrollToTop: true, updateHash: pushHistory });
       return true;
     }
     if (CHAPTER_SET.has(target)) {
@@ -298,7 +242,7 @@ function buildRouterScript(chapterTitles, storageKey, shellType) {
     if (ownerView && ownerView.dataset.chapterView && ownerView.dataset.chapterView !== activeChapter) {
       activateChapter(ownerView.dataset.chapterView, { scrollToTop: false, updateHash: false });
     }
-    document.querySelectorAll(${JSON.stringify(mobileTocSelector)}).forEach(function (el) {
+    document.querySelectorAll("details[data-guide-mobile-toc][open]").forEach(function (el) {
       el.removeAttribute("open");
     });
     targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -341,139 +285,79 @@ function buildRouterScript(chapterTitles, storageKey, shellType) {
 
   var initialHash = window.location.hash;
   if (!initialHash || !navigateToHash(initialHash, false)) {
-    activateChapter("overview", { scrollToTop: false, updateHash: false });
+    activateChapter(DEFAULT_SLUG, { scrollToTop: false, updateHash: false });
   }
 })();`;
 }
 
-function buildDocsBody(guide, overviewHtml, chapterData, rewriteInternalLinks) {
-  const headerStart = overviewHtml.indexOf('<a class="skip-link"');
-  const headerEnd = overviewHtml.indexOf("</header>");
-  if (headerStart === -1 || headerEnd === -1) {
-    throw new Error("Could not extract docs header from overview");
-  }
-  const headerHtml = rewriteInternalLinks(
-    overviewHtml.slice(headerStart, headerEnd + "</header>".length),
+function buildStandaloneBody(overviewHtml, chapterData, rewriteInternalLinks) {
+  const bodyMatch = extractMatch(
+    overviewHtml,
+    /(<body\b[^>]*>)([\s\S]*?)<\/body>/,
+    "body",
+    "overview",
   );
+  const bodyOpenTag = bodyMatch[1];
+  let bodyInner = rewriteInternalLinks(stripNonJsonScripts(bodyMatch[2]));
 
-  const chaptersRailMatch = overviewHtml.match(
-    /<aside class="docs-rail" aria-label="Guide navigation">\s*<div class="rail-group">\s*<p class="rail-heading">Chapters<\/p>\s*<ul class="rail-list">([\s\S]*?)<\/ul>/,
-  );
-  if (!chaptersRailMatch) {
-    throw new Error("Could not extract rail chapters list from overview");
+  const railMetaRe = /<([a-z0-9]+)\b([^>]*\bdata-guide-rail-meta\b[^>]*)>[\s\S]*?<\/\1>/i;
+  if (railMetaRe.test(bodyInner)) {
+    const stackedRailMeta = chapterData
+      .filter((ch) => ch.railMetaHtml)
+      .map(
+        ({ slug, railMetaTag, railMetaAttrs, railMetaHtml }, idx) =>
+          `<${railMetaTag}${railMetaAttrs} data-rail-meta="${slug}"${idx === 0 ? "" : " hidden"}>${railMetaHtml}</${railMetaTag}>`,
+      )
+      .join("\n");
+    bodyInner = bodyInner.replace(railMetaRe, () => stackedRailMeta);
   }
-  const chaptersRailHtml = rewriteInternalLinks(chaptersRailMatch[1].trim());
 
-  const footerStart = overviewHtml.indexOf('<footer class="site-footer">');
-  const footerEnd = overviewHtml.indexOf("</footer>");
-  if (footerStart === -1 || footerEnd === -1) {
-    throw new Error("Could not extract docs footer from overview");
+  const tocRe = /<ul\b([^>]*\bdata-guide-toc\b[^>]*)>[\s\S]*?<\/ul>/i;
+  if (!tocRe.test(bodyInner)) {
+    throw new Error("Overview shell is missing required data-guide-toc hook");
   }
-  const footerHtml = rewriteInternalLinks(
-    overviewHtml.slice(footerStart, footerEnd + "</footer>".length),
-  );
-
-  const railMetasHtml = chapterData
+  const stackedTocs = chapterData
     .map(
-      ({ slug, railMeta }, idx) =>
-        `<p class="rail-meta" data-rail-meta="${slug}"${idx === 0 ? "" : " hidden"}>${railMeta}</p>`,
+      ({ slug, tocAttrs, tocHtml }, idx) =>
+        `<ul${tocAttrs} data-rail-toc="${slug}"${idx === 0 ? "" : " hidden"}>\n${tocHtml}\n</ul>`,
     )
     .join("\n");
+  bodyInner = bodyInner.replace(tocRe, () => stackedTocs);
 
-  const railTocsHtml = chapterData
-    .map(
-      ({ slug, tocHtml }, idx) =>
-        `<ul class="rail-list" data-toc-list data-rail-toc="${slug}"${idx === 0 ? "" : " hidden"}>\n${tocHtml}\n</ul>`,
-    )
-    .join("\n");
-
-  const mainChaptersHtml = chapterData
-    .map(
-      ({ slug, mainHtml }, idx) =>
-        `<div class="standalone-chapter" data-chapter-view="${slug}"${idx === 0 ? "" : " hidden"}>\n${mainHtml}\n</div>`,
-    )
-    .join("\n");
-
-  return `<body data-current-chapter="overview" data-guide-id="${guide.id}" data-storage-key="${guide.storageKey}">
-${headerHtml}
-<div class="site-shell docs-shell">
-<aside class="docs-rail" aria-label="Guide navigation">
-<div class="rail-group">
-<p class="rail-heading">Chapters</p>
-<ul class="rail-list">
-${chaptersRailHtml}
-</ul>
-${railMetasHtml}
-</div>
-<div class="rail-group">
-<p class="rail-heading">On this page</p>
-${railTocsHtml}
-</div>
-</aside>
-<main id="main" class="docs-main">
-${mainChaptersHtml}
-</main>
-</div>
-${footerHtml}`;
-}
-
-function buildTimetableBody(guide, overviewHtml, chapterData, rewriteInternalLinks) {
-  const chromeStart = overviewHtml.indexOf('<div class="tt-bed-grid"');
-  const mainOpen = overviewHtml.indexOf('<main id="main" class="tt-main">');
-  if (chromeStart === -1 || mainOpen === -1) {
-    throw new Error("Could not extract timetable top chrome from overview");
+  const mainRe = /(<main\b[^>]*\bdata-guide-main\b[^>]*>)([\s\S]*?)<\/main>/i;
+  const mainMatch = bodyInner.match(mainRe);
+  if (!mainMatch) {
+    throw new Error("Overview shell is missing required data-guide-main hook");
   }
-  let topChromeHtml = rewriteInternalLinks(
-    overviewHtml.slice(chromeStart, mainOpen).trim(),
-  );
-
-  const railTocsHtml = chapterData
-    .map(
-      ({ slug, tocHtml }, idx) =>
-        `<ul class="tt-toc-list" data-toc-list data-rail-toc="${slug}"${idx === 0 ? "" : " hidden"}>\n${tocHtml}\n</ul>`,
-    )
-    .join("\n");
-
-  topChromeHtml = topChromeHtml.replace(
-    /<ul class="tt-toc-list" data-toc-list\b[^>]*>[\s\S]*?<\/ul>/,
-    railTocsHtml,
-  );
-
-  const footerStart = overviewHtml.indexOf('<footer class="tt-footer">');
-  const footerEnd = overviewHtml.indexOf("</footer>");
-  if (footerStart === -1 || footerEnd === -1) {
-    throw new Error("Could not extract timetable footer from overview");
-  }
-  const footerHtml = rewriteInternalLinks(
-    overviewHtml.slice(footerStart, footerEnd + "</footer>".length),
-  );
-
-  const mainChaptersHtml = chapterData
+  const mainOpenTag = mainMatch[1];
+  const stackedChapters = chapterData
     .map(
       ({ slug, mainHtml }, idx) =>
         `<div class="standalone-chapter" data-chapter-view="${slug}"${idx === 0 ? "" : " hidden"}>\n${mainHtml}\n</div>`,
     )
     .join("\n");
+  bodyInner = bodyInner.replace(
+    mainRe,
+    () => `${mainOpenTag}\n${stackedChapters}\n</main>`,
+  );
 
-  return `<body class="tt-body" data-current-chapter="overview" data-guide-id="${guide.id}" data-storage-key="${guide.storageKey}">
-${topChromeHtml}
-<main id="main" class="tt-main">
-${mainChaptersHtml}
-</main>
-${footerHtml}`;
+  return `${bodyOpenTag}\n${bodyInner.trim()}`;
 }
 
-function exportGuide(guide, fontCss) {
-  const rewriteInternalLinks = createLinkRewriter(guide.chapters);
+function exportModule(mod) {
+  const rewriteInternalLinks = createLinkRewriter(mod.chapters);
   const cssHrefs = new Set();
   const extraHeadStyles = new Set();
   const jsModulePaths = new Set();
   const inlineScripts = new Set();
   const chapterData = [];
 
-  for (const chapter of guide.chapters) {
-    const htmlPath = path.join(distDir, chapter.relHtml);
-    assertExists(htmlPath, `built page ${chapter.relHtml}`);
+  for (const chapter of mod.chapters) {
+    const relHtml = chapter.href
+      ? path.join(chapter.href.replace(/^\/+|\/+$/g, ""), "index.html")
+      : "index.html";
+    const htmlPath = path.join(distDir, relHtml);
+    assertExists(htmlPath, `built page ${relHtml}`);
     const html = fs.readFileSync(htmlPath, "utf8");
 
     for (const match of html.matchAll(
@@ -507,54 +391,52 @@ function exportGuide(guide, fontCss) {
       if (attrs.includes("application/json")) continue;
       if (attrs.includes("data-layout-router")) continue;
       if (!body) continue;
-      if (
-        body.includes("read-progress-bar") &&
-        body.includes("data-toc-link")
-      ) {
-        continue;
-      }
       inlineScripts.add(body);
     }
 
-    const tocRegex =
-      guide.shellType === "timetable"
-        ? /<ul class="tt-toc-list" data-toc-list\b[^>]*>([\s\S]*?)<\/ul>/
-        : /<ul class="rail-list" data-toc-list>([\s\S]*?)<\/ul>/;
+    const title = extractMatch(html, /<title>([\s\S]*?)<\/title>/, "title", relHtml)[1].trim();
+    const tocMatch = extractMatch(
+      html,
+      /<ul\b([^>]*\bdata-guide-toc\b[^>]*)>([\s\S]*?)<\/ul>/i,
+      "data-guide-toc",
+      relHtml,
+    );
+    const mainMatch = extractMatch(
+      html,
+      /<main\b[^>]*\bdata-guide-main\b[^>]*>([\s\S]*?)<\/main>/i,
+      "data-guide-main",
+      relHtml,
+    );
+    const railMetaMatch = html.match(
+      /<([a-z0-9]+)\b([^>]*\bdata-guide-rail-meta\b[^>]*)>([\s\S]*?)<\/\1>/i,
+    );
 
     chapterData.push({
       slug: chapter.slug,
-      title: extractMatch(html, /<title>([\s\S]*?)<\/title>/, "title", chapter.relHtml),
-      railMeta:
-        guide.shellType === "docs"
-          ? extractMatch(
-              html,
-              /<p class="rail-meta">([\s\S]*?)<\/p>/,
-              "rail-meta",
-              chapter.relHtml,
-            )
-          : "",
-      tocHtml: rewriteInternalLinks(
-        extractMatch(html, tocRegex, "toc-list", chapter.relHtml),
-      ),
-      mainHtml: rewriteInternalLinks(
-        extractMainHtml(html, chapter.relHtml, guide.shellType),
-      ),
+      title,
+      tocAttrs: tocMatch[1],
+      tocHtml: rewriteInternalLinks(tocMatch[2].trim()),
+      mainHtml: rewriteInternalLinks(stripNonJsonScripts(mainMatch[1]).trim()),
+      railMetaTag: railMetaMatch ? railMetaMatch[1] : "",
+      railMetaAttrs: railMetaMatch ? railMetaMatch[2] : "",
+      railMetaHtml: railMetaMatch ? railMetaMatch[3].trim() : "",
     });
   }
 
-  const overviewRel = guide.chapters[0].relHtml;
+  const firstChapter = mod.chapters[0];
+  const overviewRel = firstChapter.href
+    ? path.join(firstChapter.href.replace(/^\/+|\/+$/g, ""), "index.html")
+    : "index.html";
   const overviewHtml = fs.readFileSync(path.join(distDir, overviewRel), "utf8");
   const description = extractMatch(
     overviewHtml,
     /<meta name="description" content="([^"]*)"/,
     "meta description",
     overviewRel,
-  );
+  )[1].trim();
 
-  const bodyHtml =
-    guide.shellType === "timetable"
-      ? buildTimetableBody(guide, overviewHtml, chapterData, rewriteInternalLinks)
-      : buildDocsBody(guide, overviewHtml, chapterData, rewriteInternalLinks);
+  const bodyHtml = buildStandaloneBody(overviewHtml, chapterData, rewriteInternalLinks);
+  const fontCss = buildModuleFontCss(mod.fonts);
 
   const bundledCss = Array.from(cssHrefs)
     .map((href) => {
@@ -573,12 +455,17 @@ function exportGuide(guide, fontCss) {
   const chapterTitles = Object.fromEntries(
     chapterData.map(({ slug, title }) => [slug, title]),
   );
-  const routerJs = buildRouterScript(chapterTitles, guide.storageKey, guide.shellType);
+  const routerJs = buildRouterScript(
+    chapterTitles,
+    firstChapter.slug,
+    mod.storageKey,
+    mod.tocRootMargin,
+  );
   const combinedJs = escapeScriptClose(
     [bundledModulesJs, wrappedInlineJs, routerJs].filter(Boolean).join("\n"),
   );
 
-  const safeTitle = chapterTitles.overview
+  const safeTitle = chapterTitles[firstChapter.slug]
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
@@ -609,28 +496,30 @@ ${combinedJs}
 </html>
 `;
 
-  fs.writeFileSync(guide.outFile, finalHtml, "utf8");
+  const outFile = path.join(learnRoot, mod.standaloneFile);
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, finalHtml, "utf8");
   const kb = (Buffer.byteLength(finalHtml, "utf8") / 1024).toFixed(1);
-  console.log(`Wrote ${guide.outFile} (${kb} KB)`);
+  console.log(`Wrote ${mod.standaloneFile} (${kb} KB)`);
 }
 
 function main() {
   assertExists(distDir, "Astro dist directory (run astro build first)");
-  const arg = process.argv[2] || "impeccable";
+  const arg = process.argv[2] || "all";
   const targets =
     arg === "all"
-      ? Object.values(GUIDES)
-      : GUIDES[arg]
-        ? [GUIDES[arg]]
+      ? LEARNING_MODULES
+      : MODULES_BY_ID[arg]
+        ? [MODULES_BY_ID[arg]]
         : null;
 
   if (!targets) {
-    throw new Error(`Unknown export target "${arg}". Use impeccable, pstack, or all.`);
+    const valid = LEARNING_MODULES.map((m) => m.id).join(", ");
+    throw new Error(`Unknown export target "${arg}". Use ${valid}, or all.`);
   }
 
-  const fontCss = buildFontCss();
-  for (const guide of targets) {
-    exportGuide(guide, fontCss);
+  for (const mod of targets) {
+    exportModule(mod);
   }
 }
 

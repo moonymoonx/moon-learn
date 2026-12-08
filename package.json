@@ -7,12 +7,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
-    "export:standalone": "bun run build && bun scripts/export-standalone.mjs impeccable",
-    "export:pstack": "bun run build && bun scripts/export-standalone.mjs pstack",
+    "check:modules": "bun scripts/check-modules.mjs",
+    "export": "bun run build && bun scripts/export-standalone.mjs",
     "export:all": "bun run build && bun scripts/export-standalone.mjs all",
-    "snapshot:refresh": "bun scripts/refresh-snapshot.mjs",
-    "snapshot:pstack": "bun scripts/refresh-pstack-snapshot.mjs"
+    "snapshot": "bun scripts/refresh-snapshot.mjs",
+    "verify": "bun run export:all && bun run check:modules"
   },
   "dependencies": {
     "astro": "^5.7.13"

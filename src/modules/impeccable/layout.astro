@@ -1,0 +1,297 @@
+---
+import './styles/tokens.css';
+import './styles/theme.css';
+import { withBase } from '../../platform/paths';
+import { buildFontFaceCss } from '../../platform/fonts';
+import { impeccableModule } from './manifest';
+import { loadRepoSnapshot } from './data/repo';
+
+export interface ChapterLink {
+  href: string;
+  label: string;
+}
+
+export interface PageSection {
+  id: string;
+  label: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  currentPath: string;
+  chapterLabel?: string;
+  readingTime?: string;
+  sections?: PageSection[];
+  prev?: ChapterLink;
+  next?: ChapterLink;
+}
+
+const {
+  title,
+  description,
+  currentPath,
+  chapterLabel = 'Field guide',
+  readingTime = '4 min read',
+  sections = [],
+  prev,
+  next,
+} = Astro.props;
+
+const config = impeccableModule;
+const repo = await loadRepoSnapshot();
+const cleanCurrent = currentPath.replace(/^\/+|\/+$/g, '');
+
+function isActive(itemHref: string): boolean {
+  return cleanCurrent === itemHref;
+}
+
+const currentNavItem = config.chapters.find((item) => item.href === cleanCurrent);
+const currentSlug = currentNavItem?.slug || 'overview';
+
+const stationMeta: Record<string, { code: string; tone: string; short: string }> = {
+  overview: { code: '01', tone: 'carbon', short: 'OVERVIEW' },
+  anatomy: { code: '02', tone: 'slate', short: 'ANATOMY' },
+  playbook: { code: '03', tone: 'vermilion', short: 'PLAYBOOK' },
+  'craft-a-skill': { code: '04', tone: 'bottle', short: 'CRAFT' },
+};
+
+const fontCss = buildFontFaceCss(config.fonts, (file) => withBase(`fonts/${file}`));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {config.fonts
+      .filter((font) => font.preload)
+      .map((font) => (
+        <link rel="preload" as="font" type="font/ttf" href={withBase(`fonts/${font.file}`)} crossorigin />
+      ))}
+    <style is:inline set:html={fontCss}></style>
+  </head>
+  <body
+    class="tt-body"
+    data-current-chapter={currentSlug}
+    data-guide-id={config.id}
+    data-storage-key={config.storageKey}
+    data-toc-margin={config.tocRootMargin}
+  >
+    <div class="tt-bed-grid" aria-hidden="true">
+      <svg class="tt-bed-grid-svg" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="tt-hair-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M48 0V48M0 48H48" fill="none" stroke="oklch(17.5% 0.015 215 / 0.09)" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#tt-hair-grid)" />
+      </svg>
+    </div>
+    <a class="tt-skip-link" href="#main">Skip to main content</a>
+
+    <div class="tt-top-chrome" data-guide-chrome>
+      <header class="tt-header">
+        <div class="tt-shell tt-header-inner">
+          <a class="tt-brand-stamp" href={withBase(config.homeHref)}>
+            IMPECCABLE FIELD GUIDE
+          </a>
+
+          <nav class="tt-primary-nav" aria-label="Primary">
+            <div class="tt-nav-strip tt-rake">
+              {config.chapters.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <a
+                    class={`tt-nav-plate${active ? ' is-active' : ''}`}
+                    href={withBase(item.href)}
+                    aria-current={active ? 'page' : undefined}
+                    data-guide-nav={item.slug}
+                  >
+                    <span class="tt-unrake">{item.label}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </nav>
+
+          <div class="tt-header-util">
+            <span class="tt-version-pill tt-tabular">v{repo.counts.engineVersion}</span>
+            <a class="tt-switch-link" href={withBase('')} data-guide-hub>
+              <span>All guides</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+                <path d="M4 12L12 4M6 4h6v6" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <nav class="tt-tick-rail" aria-label="Chapter progress and page sections">
+        <div class="tt-shell tt-tick-inner">
+          <div class="tt-stations">
+            {config.chapters.map((item) => {
+              const active = isActive(item.href);
+              const meta = stationMeta[item.slug] || { code: '00', tone: 'slate', short: item.label };
+              return (
+                <div class="tt-station-group">
+                  <a
+                    class={`tt-station${active ? ' is-active' : ''}`}
+                    href={withBase(item.href)}
+                    aria-current={active ? 'page' : undefined}
+                    data-chapter-link={item.slug}
+                    data-station-tone={meta.tone}
+                  >
+                    <span class="tt-station-code">{meta.code}</span>
+                    <span>{meta.short}</span>
+                    <span class="tt-station-check" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+                        <path d="M3 8.5L6.5 12L13 4.5" />
+                      </svg>
+                    </span>
+                  </a>
+                  <span class="tt-station-wire" aria-hidden="true"></span>
+                </div>
+              );
+            })}
+          </div>
+
+          {sections.length > 0 && (
+            <div class="tt-toc-wrap">
+              <span class="tt-toc-label">Sections</span>
+              <ul class="tt-toc-list" data-guide-toc>
+                {sections.map((sec, idx) => (
+                  <li>
+                    <a
+                      class={`tt-toc-link${idx === 0 ? ' is-active' : ''}`}
+                      href={`#${sec.id}`}
+                      data-toc-link={sec.id}
+                    >
+                      {sec.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+        <div class="tt-progress-track" aria-hidden="true">
+          <div class="tt-progress-bar" id="read-progress-bar"></div>
+        </div>
+      </nav>
+    </div>
+
+    <main id="main" class="tt-main" data-guide-main>
+      {sections.length > 0 && (
+        <div class="tt-shell">
+          <details class="tt-mobile-toc" data-guide-mobile-toc>
+            <summary class="tt-mobile-toc-summary">
+              <span>On this page</span>
+              <span class="tt-mono">{chapterLabel} · {readingTime}</span>
+            </summary>
+            <nav class="tt-mobile-toc-links" aria-label="Page sections">
+              {sections.map((sec) => (
+                <a href={`#${sec.id}`}>{sec.label}</a>
+              ))}
+            </nav>
+          </details>
+        </div>
+      )}
+
+      <slot />
+
+      {(prev || next) && (
+        <div class="tt-shell">
+          <nav class="tt-pager" aria-label="Chapter navigation">
+            {prev ? (
+              <a class="tt-pager-link" href={withBase(prev.href)}>
+                <span class="tt-pager-dir">Previous chapter</span>
+                <span class="tt-pager-title">{prev.label}</span>
+              </a>
+            ) : (
+              <div />
+            )}
+
+            {next && (
+              <a class="tt-pager-link tt-pager-link-next" href={withBase(next.href)}>
+                <span class="tt-pager-dir">Next chapter</span>
+                <span class="tt-pager-title">{next.label}</span>
+              </a>
+            )}
+          </nav>
+        </div>
+      )}
+    </main>
+
+    <footer class="tt-footer" data-guide-footer>
+      <div class="tt-shell tt-footer-inner">
+        <p>{config.footerSource}</p>
+        <p class="tt-footer-meta">OFL bundled fonts · Zero runtime dependencies</p>
+      </div>
+    </footer>
+
+    <script data-layout-router>
+      const progressBar = document.getElementById('read-progress-bar');
+      const updateProgress = () => {
+        if (!progressBar) return;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress, { passive: true });
+      updateProgress();
+
+      const chapterKey = document.body.dataset.currentChapter;
+      const STORAGE_KEY = document.body.dataset.storageKey || 'impeccable-learn-visited';
+      try {
+        const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
+        const visited = new Set(Array.isArray(stored) ? stored : []);
+        if (chapterKey) {
+          visited.add(chapterKey);
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...visited]));
+        }
+        document.querySelectorAll('[data-chapter-link]').forEach((el) => {
+          const slug = el.dataset.chapterLink || '';
+          if (visited.has(slug)) {
+            el.classList.add('is-visited');
+          }
+        });
+      } catch {
+        // Ignore storage errors in private contexts
+      }
+
+      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+      const observedTargets = tocLinks
+        .map((link) => {
+          const id = link.dataset.tocLink;
+          return id ? document.getElementById(id) : null;
+        })
+        .filter((el) => Boolean(el));
+
+      if (observedTargets.length > 0 && 'IntersectionObserver' in window) {
+        const setActiveToc = (activeId) => {
+          tocLinks.forEach((link) => {
+            link.classList.toggle('is-active', link.dataset.tocLink === activeId);
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.find((entry) => entry.isIntersecting);
+            if (visible && visible.target && visible.target.id) {
+              setActiveToc(visible.target.id);
+            }
+          },
+          { rootMargin: document.body.dataset.tocMargin || '-110px 0px -65% 0px', threshold: 0 },
+        );
+        observedTargets.forEach((target) => observer.observe(target));
+      }
+    </script>
+  </body>
+</html>

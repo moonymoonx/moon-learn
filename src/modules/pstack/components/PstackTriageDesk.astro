@@ -1,0 +1,606 @@
+---
+interface TriageRoute {
+  entry: string;
+  playbook: string;
+  specialist: string;
+  principle: string;
+  command: string;
+  mechanism: string;
+  contrast: string;
+}
+
+const shapes = [
+  { id: 'bug', label: 'Bug or regression' },
+  { id: 'feature', label: 'New feature' },
+  { id: 'design', label: 'Design choices' },
+  { id: 'review', label: 'Review a diff' },
+  { id: 'mistake', label: 'Repeated mistake' },
+  { id: 'overnight', label: 'Overnight loop' },
+] as const;
+
+const stakes = [
+  { id: 'focused', label: 'Focused change' },
+  { id: 'blast', label: 'High blast radius' },
+  { id: 'parallel', label: 'Multi-part parallel' },
+] as const;
+
+const routes: Record<string, TriageRoute> = {
+  'bug:focused': {
+    entry: '/poteto-mode',
+    playbook: 'bug-fix.md',
+    specialist: '/tdd',
+    principle: 'fix-root-causes',
+    command: '/poteto-mode fix the failing token refresh test. repro first, then show a green run.',
+    mechanism:
+      'Opens bug-fix.md and fix-root-causes before editing. The agent reproduces the failure first and traces the root cause instead of patching a symptom.',
+    contrast:
+      'Skip /arena for a single localized bug. Competing agents burn tokens when one failing reproduction test narrows the defect fast.',
+  },
+  'bug:blast': {
+    entry: '/blast-radius',
+    playbook: 'bug-fix.md',
+    specialist: '/interrogate',
+    principle: 'boundary-discipline',
+    command: '/blast-radius map every caller of the auth session helper before we patch the bug.',
+    mechanism:
+      'Maps direct callers, shared contracts, and rollback risk before touching shared code. Then bug-fix.md fixes the defect inside explicit boundaries.',
+    contrast:
+      'Skip jumping straight into /poteto-mode on a shared hot path. Fixing one caller without a caller map breaks downstream modules silently.',
+  },
+  'bug:parallel': {
+    entry: '/swarm',
+    playbook: 'bug-fix.md',
+    specialist: '/poteto-mode',
+    principle: 'separate-shared-state',
+    command: '/swarm isolate and fix the three failing service packages in parallel worktrees.',
+    mechanism:
+      'Splits independent bug scopes across separate workers with disjoint file ownership. Each worker proves its own reproduction test before merge.',
+    contrast:
+      'Skip /arena when bugs sit in separate modules. Arena races duplicate solutions to one problem while swarm divides independent work.',
+  },
+  'feature:focused': {
+    entry: '/poteto-mode',
+    playbook: 'tdd.md',
+    specialist: '/tdd',
+    principle: 'prove-it-works',
+    command: '/poteto-mode add CSV export to the billing table. write failing tests first and prove the output.',
+    mechanism:
+      'Loads tdd.md and prove-it-works to anchor scope in executable assertions. The agent writes a failing test first, builds the minimal slice, and reports real output.',
+    contrast:
+      'Skip /architect on a contained feature with clear interfaces. A full design pass adds delay when a failing test already defines the contract.',
+  },
+  'feature:blast': {
+    entry: '/architect',
+    playbook: 'feature.md',
+    specialist: '/blast-radius',
+    principle: 'foundational-thinking',
+    command: '/architect design tenant-scoped permissions across API and storage, then map blast radius.',
+    mechanism:
+      'Pairs feature.md with foundational-thinking to lock invariants and migration edges before code lands. Runs /blast-radius on shared tables and routes first.',
+    contrast:
+      'Skip straight /tdd on a cross-cutting feature. Unit tests verify local code, yet they miss schema lock-in and cross-service coupling.',
+  },
+  'feature:parallel': {
+    entry: '/swarm',
+    playbook: 'feature.md',
+    specialist: '/poteto-mode',
+    principle: 'separate-shared-state',
+    command: '/swarm build the CLI flag, API endpoint, and docs in separate workers with explicit file boundaries.',
+    mechanism:
+      'Assigns each vertical slice a strict file list so workers do not collide on shared state. Runs an integration check once every worker passes its tests.',
+    contrast:
+      'Skip one long /poteto-mode chat for three decoupled deliverables. A single context fills fast and mixes unrelated diffs.',
+  },
+  'design:focused': {
+    entry: '/statechart',
+    playbook: 'research.md',
+    specialist: '/architect',
+    principle: 'attack-the-premise',
+    command: '/statechart model the checkout retry states and flag unreachable or racy transitions.',
+    mechanism:
+      'Maps every state, event, and guard before implementation starts. Surfaces impossible combinations and weak assumptions early under research.md.',
+    contrast:
+      'Skip /arena for a state-transition design problem. Competing code prototypes still leak races when the underlying state machine stays fuzzy.',
+  },
+  'design:blast': {
+    entry: '/arena',
+    playbook: 'research.md',
+    specialist: '/architect',
+    principle: 'foundational-thinking',
+    command: '/arena pit two storage schemas against our query workload and score rollback safety.',
+    mechanism:
+      'Spawns independent models to design competing proposals in isolation. Compares tradeoffs against hard invariants before you commit.',
+    contrast:
+      'Skip /swarm when you need competing designs for one hard decision. Swarm splits subtasks across workers while arena tests rival answers to the same problem.',
+  },
+  'design:parallel': {
+    entry: '/arena',
+    playbook: 'refactor.md',
+    specialist: '/blast-radius',
+    principle: 'boundary-discipline',
+    command: '/arena compare two modular boundary splits for the monorepo and inspect caller impact.',
+    mechanism:
+      'Generates independent boundary proposals in parallel and checks each against refactor.md and /blast-radius. Keeps modules decoupled before any files move.',
+    contrast:
+      'Skip editing immediately under /poteto-mode during an architecture split. Premature edits bake in the first boundary guess.',
+  },
+  'review:focused': {
+    entry: '/interrogate',
+    playbook: 'pr-review.md',
+    specialist: '/poteto-mode',
+    principle: 'prove-it-works',
+    command: '/interrogate review this branch diff and prove every finding with a real command.',
+    mechanism:
+      'Spins up fresh adversarial reviewers under pr-review.md. A finding only survives if the reviewer proves it with executed test or tool output.',
+    contrast:
+      'Skip asking the same chat that wrote the patch to review itself. Same-chat reviews inherit author blind spots and rubber-stamp weak assumptions.',
+  },
+  'review:blast': {
+    entry: '/interrogate',
+    playbook: 'audit.md',
+    specialist: '/blast-radius',
+    principle: 'boundary-discipline',
+    command: '/interrogate audit this migration PR with /blast-radius on all shared callers.',
+    mechanism:
+      'Combines audit.md with caller tracing so reviewers check contract breaks, rollback paths, and hidden consumers beyond the changed lines.',
+    contrast:
+      'Skip a diff-only pr-review.md pass on shared core code. Reading only changed hunks misses callers that break outside the patch.',
+  },
+  'review:parallel': {
+    entry: '/interrogate',
+    playbook: 'pr-review.md',
+    specialist: '/swarm',
+    principle: 'guard-context-window',
+    command: '/interrogate split this multi-package PR by domain and prove every regression independently.',
+    mechanism:
+      'Shards a large pull request across focused reviewers so no single context window overflows. Merges only command-verified findings into one report.',
+    contrast:
+      'Skip pasting a giant multi-package diff into one review prompt. Context overload makes reviewers skim late files and miss real regressions.',
+  },
+  'mistake:focused': {
+    entry: '/correct',
+    playbook: 'bug-fix.md',
+    specialist: '/no-prose',
+    principle: 'encode-in-structure',
+    command: '/correct capture why the agent misread our date parser and add a concrete guard.',
+    mechanism:
+      'Diagnoses the exact failure mode from the session and turns the lesson into a tight check instead of another vague reminder.',
+    contrast:
+      'Skip repeating the same instruction in chat. Chat reminders vanish on the next session while structural guards survive every run.',
+  },
+  'mistake:blast': {
+    entry: '/no-prose',
+    playbook: 'audit.md',
+    specialist: '/blast-radius',
+    principle: 'encode-in-structure',
+    command: '/no-prose replace our repeated import-boundary notes in AGENTS.md with a lint rule.',
+    mechanism:
+      'Audits prose rules that agents keep ignoring and moves them into lint rules, type checks, or CI scripts that fail deterministically.',
+    contrast:
+      'Skip appending another bold paragraph to AGENTS.md. Longer prompt files dilute attention and still let the mistake slip past CI.',
+  },
+  'mistake:parallel': {
+    entry: '/no-prose',
+    playbook: 'refactor.md',
+    specialist: '/swarm',
+    principle: 'encode-in-structure',
+    command: '/no-prose enforce the boundary rule in CI, then /swarm fix existing violations by package.',
+    mechanism:
+      'Encodes the invariant in a machine check first, then fans out isolated workers under refactor.md to clear legacy violations package by package.',
+    contrast:
+      'Skip manual cleanup before the check exists. Without a machine gate first, parallel edits reintroduce the old pattern immediately.',
+  },
+  'overnight:focused': {
+    entry: '/poteto-mode',
+    playbook: 'overnight.md',
+    specialist: '/show-me-your-work',
+    principle: 'prove-it-works',
+    command: '/poteto-mode follow overnight.md to burn down flaky tests and log every run with /show-me-your-work.',
+    mechanism:
+      'Runs bounded iterations against an explicit pass check and records executed logs, commits, and blockers for morning review.',
+    contrast:
+      'Skip an open-ended overnight prompt without /show-me-your-work. Without an audit trail, you wake up to unverified diffs you cannot trust.',
+  },
+  'overnight:blast': {
+    entry: '/blast-radius',
+    playbook: 'overnight.md',
+    specialist: '/interrogate',
+    principle: 'guard-context-window',
+    command: '/blast-radius fence the overnight migration scope, then run overnight.md with /interrogate at the end.',
+    mechanism:
+      'Pins hard file fences and rollback checks before unattended edits start. Ends with a fresh /interrogate pass so morning review starts from proven evidence.',
+    contrast:
+      'Skip letting an unattended loop roam across shared modules unchecked. High blast radius work needs hard boundaries before the clock starts.',
+  },
+  'overnight:parallel': {
+    entry: '/swarm',
+    playbook: 'overnight.md',
+    specialist: '/show-me-your-work',
+    principle: 'separate-shared-state',
+    command: '/swarm run overnight.md across four isolated package migrations and capture /show-me-your-work logs.',
+    mechanism:
+      'Gives each unattended worker its own branch, stop condition, and verification log. Keeps failures contained to one branch so the rest of the batch finishes.',
+    contrast:
+      'Skip running four overnight tasks sequentially in one shared workspace. One stuck branch or dirty working tree blocks every later task.',
+  },
+};
+
+const initialRoute = routes['bug:focused'];
+const serializedRoutes = JSON.stringify(routes).replace(/</g, '\\u003c');
+---
+
+<div class="pstack-triage-wrap" data-pstack-triage-desk>
+  <div class="pstack-triage-controls">
+    <div class="pstack-triage-control-group">
+      <p class="pstack-triage-control-label" id="pstack-triage-shape-label">Task shape</p>
+      <div
+        class="ks-instrument-strip"
+        role="tablist"
+        aria-label="Select task shape"
+        data-pstack-triage-shape-tablist
+      >
+        {shapes.map((shape, idx) => (
+          <button
+            type="button"
+            class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+            role="tab"
+            id={`pstack-triage-shape-tab-${shape.id}`}
+            aria-controls="pstack-triage-panel"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-pstack-triage-shape={shape.id}
+          >
+            {shape.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="pstack-triage-control-group">
+      <p class="pstack-triage-control-label" id="pstack-triage-stakes-label">Stakes</p>
+      <div
+        class="ks-instrument-strip is-paper"
+        role="tablist"
+        aria-label="Select task stakes"
+        data-pstack-triage-stakes-tablist
+      >
+        {stakes.map((stake, idx) => (
+          <button
+            type="button"
+            class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+            role="tab"
+            id={`pstack-triage-stakes-tab-${stake.id}`}
+            aria-controls="pstack-triage-panel"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-pstack-triage-stakes={stake.id}
+          >
+            {stake.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="paper-well pstack-triage-well">
+    <div class="pstack-triage-svg-scroll">
+      <svg
+        class="pstack-triage-svg"
+        viewBox="0 0 1040 116"
+        role="img"
+        aria-label="Live pstack routing signal path from entry command to playbook, specialist skill, and principle"
+      >
+        <g class="pstack-triage-arrows" aria-hidden="true">
+          <line x1="244" y1="58" x2="265" y2="58" />
+          <polygon points="263,53 271,58 263,63" />
+          <line x1="508" y1="58" x2="529" y2="58" />
+          <polygon points="527,53 535,58 527,63" />
+          <line x1="772" y1="58" x2="793" y2="58" />
+          <polygon points="791,53 799,58 791,63" />
+        </g>
+
+        <g class="pstack-triage-node is-entry">
+          <rect x="10" y="16" width="230" height="84" rx="8" />
+          <circle class="pstack-triage-led-halo" cx="220" cy="37" r="7" />
+          <circle class="pstack-triage-led" cx="220" cy="37" r="4" />
+          <text class="pstack-triage-node-label" x="24" y="42" font-size="14">Entry command</text>
+          <text class="pstack-triage-node-value is-entry-value" id="pstack-triage-svg-entry" x="24" y="77" font-size="16">{initialRoute.entry}</text>
+        </g>
+
+        <g class="pstack-triage-node">
+          <rect x="274" y="16" width="230" height="84" rx="8" />
+          <circle class="pstack-triage-led-halo" cx="484" cy="37" r="7" />
+          <circle class="pstack-triage-led" cx="484" cy="37" r="4" />
+          <text class="pstack-triage-node-label" x="288" y="42" font-size="14">Playbook</text>
+          <text class="pstack-triage-node-value" id="pstack-triage-svg-playbook" x="288" y="77" font-size="16">{initialRoute.playbook}</text>
+        </g>
+
+        <g class="pstack-triage-node">
+          <rect x="538" y="16" width="230" height="84" rx="8" />
+          <circle class="pstack-triage-led-halo" cx="748" cy="37" r="7" />
+          <circle class="pstack-triage-led" cx="748" cy="37" r="4" />
+          <text class="pstack-triage-node-label" x="552" y="42" font-size="14">Specialist</text>
+          <text class="pstack-triage-node-value" id="pstack-triage-svg-specialist" x="552" y="77" font-size="16">{initialRoute.specialist}</text>
+        </g>
+
+        <g class="pstack-triage-node">
+          <rect x="802" y="16" width="230" height="84" rx="8" />
+          <circle class="pstack-triage-led-halo" cx="1012" cy="37" r="7" />
+          <circle class="pstack-triage-led" cx="1012" cy="37" r="4" />
+          <text class="pstack-triage-node-label" x="816" y="42" font-size="14">Principle</text>
+          <text class="pstack-triage-node-value" id="pstack-triage-svg-principle" x="816" y="77" font-size="16">{initialRoute.principle}</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="paper-panel pstack-triage-panel" id="pstack-triage-panel" aria-live="polite">
+    <div class="pstack-triage-cmd-head">
+      <p class="pstack-triage-label">Starter command</p>
+      <button
+        type="button"
+        class="ks-button ks-button-secondary ks-button-compact"
+        id="pstack-triage-copy"
+      >
+        <span data-copy-label>Copy command</span>
+      </button>
+    </div>
+
+    <pre class="pstack-triage-pre"><code id="pstack-triage-command">{initialRoute.command}</code></pre>
+
+    <p class="pstack-triage-mechanism" id="pstack-triage-mechanism">{initialRoute.mechanism}</p>
+
+    <div class="pstack-triage-contrast-row">
+      <p class="pstack-triage-contrast-label">Why not the close cousin</p>
+      <p class="pstack-triage-contrast" id="pstack-triage-contrast">{initialRoute.contrast}</p>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="pstack-triage-data" is:inline set:html={serializedRoutes} />
+
+<style>
+  .pstack-triage-wrap {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pstack-triage-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .pstack-triage-control-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .pstack-triage-control-group .ks-instrument-strip {
+    max-width: 100%;
+  }
+
+  .pstack-triage-control-label {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-text-muted);
+  }
+
+  .pstack-triage-well {
+    padding: 14px 16px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .pstack-triage-svg-scroll {
+    min-width: 0;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .pstack-triage-svg {
+    display: block;
+    width: 100%;
+    min-width: 720px;
+    height: auto;
+  }
+
+  .pstack-triage-arrows line {
+    stroke: var(--ks-rule-strong);
+    stroke-width: 2;
+  }
+
+  .pstack-triage-arrows polygon {
+    fill: var(--ks-text-muted);
+  }
+
+  .pstack-triage-node rect {
+    fill: var(--ks-paper-raised);
+    stroke: var(--ks-rule-strong);
+    stroke-width: 1;
+  }
+
+  .pstack-triage-node.is-entry rect {
+    stroke: var(--ks-patina-deep);
+    stroke-width: 1.5;
+  }
+
+  .pstack-triage-led-halo {
+    fill: var(--ks-kinpaku);
+    fill-opacity: 0.22;
+  }
+
+  .pstack-triage-led {
+    fill: var(--ks-kinpaku);
+    stroke: var(--ks-kinpaku-deep);
+    stroke-width: 1;
+  }
+
+  .pstack-triage-node-label {
+    font-family: var(--ks-mono);
+    font-size: 14px;
+    font-weight: 500;
+    fill: var(--ks-text-muted);
+  }
+
+  .pstack-triage-node-value {
+    font-family: var(--ks-font);
+    font-size: 16px;
+    font-weight: 700;
+    fill: var(--ks-ink);
+  }
+
+  .pstack-triage-node-value.is-entry-value {
+    fill: var(--ks-patina-deep);
+  }
+
+  .pstack-triage-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pstack-triage-cmd-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    min-width: 0;
+  }
+
+  .pstack-triage-label {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-text-muted);
+  }
+
+  .pstack-triage-pre {
+    margin: 0;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ks-paper-deep);
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .pstack-triage-pre code {
+    font-family: var(--ks-mono);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ks-patina-deep);
+    background: transparent;
+    padding: 0;
+    border: 0;
+  }
+
+  .pstack-triage-mechanism {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ks-ink);
+  }
+
+  .pstack-triage-contrast-row {
+    padding-top: 14px;
+    border-top: 1px solid var(--ks-rule);
+    display: grid;
+    gap: 6px;
+  }
+
+  .pstack-triage-contrast-label {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-patina-deep);
+  }
+
+  .pstack-triage-contrast {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ks-text);
+  }
+</style>
+
+<script>
+  import { bindCopyButton, setupTablist } from '../../../platform/controls';
+
+  interface TriageRoute {
+    entry: string;
+    playbook: string;
+    specialist: string;
+    principle: string;
+    command: string;
+    mechanism: string;
+    contrast: string;
+  }
+
+  const dataEl = document.getElementById('pstack-triage-data');
+  const shapeTablist = document.querySelector('[data-pstack-triage-shape-tablist]');
+  const stakesTablist = document.querySelector('[data-pstack-triage-stakes-tablist]');
+  const entryEl = document.getElementById('pstack-triage-svg-entry');
+  const playbookEl = document.getElementById('pstack-triage-svg-playbook');
+  const specialistEl = document.getElementById('pstack-triage-svg-specialist');
+  const principleEl = document.getElementById('pstack-triage-svg-principle');
+  const commandEl = document.getElementById('pstack-triage-command');
+  const mechanismEl = document.getElementById('pstack-triage-mechanism');
+  const contrastEl = document.getElementById('pstack-triage-contrast');
+  const copyBtn = document.getElementById('pstack-triage-copy') as HTMLButtonElement | null;
+
+  let routes: Record<string, TriageRoute> = {};
+  if (dataEl?.textContent) {
+    try {
+      routes = JSON.parse(dataEl.textContent) as Record<string, TriageRoute>;
+    } catch {
+      routes = {};
+    }
+  }
+
+  let activeShape = 'bug';
+  let activeStakes = 'focused';
+
+  const renderRoute = () => {
+    const route = routes[`${activeShape}:${activeStakes}`];
+    if (!route) return;
+    if (entryEl) entryEl.textContent = route.entry;
+    if (playbookEl) playbookEl.textContent = route.playbook;
+    if (specialistEl) specialistEl.textContent = route.specialist;
+    if (principleEl) principleEl.textContent = route.principle;
+    if (commandEl) commandEl.textContent = route.command;
+    if (mechanismEl) mechanismEl.textContent = route.mechanism;
+    if (contrastEl) contrastEl.textContent = route.contrast;
+  };
+
+  setupTablist(shapeTablist, (btn) => {
+    const shape = btn.dataset.pstackTriageShape;
+    if (!shape) return;
+    activeShape = shape;
+    renderRoute();
+  });
+
+  setupTablist(stakesTablist, (btn) => {
+    const stake = btn.dataset.pstackTriageStakes;
+    if (!stake) return;
+    activeStakes = stake;
+    renderRoute();
+  });
+
+  if (copyBtn) {
+    bindCopyButton(copyBtn, () => commandEl?.textContent || '', 'Copy command');
+  }
+</script>
