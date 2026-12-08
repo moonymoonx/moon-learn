@@ -169,6 +169,12 @@ const dropTargets = [
             <span class="bm-readiness-title">4-BRICK QUALITY CHECK</span>
             <span class="bm-pill bm-pill-green bm-tabular" data-sb-score>4 / 4 ready</span>
           </div>
+          <div class="bm-snap-meter" aria-hidden="true">
+            <span class="bm-snap-seg bm-snap-seg-red is-ok" data-sb-seg="name"></span>
+            <span class="bm-snap-seg bm-snap-seg-sky is-ok" data-sb-seg="desc"></span>
+            <span class="bm-snap-seg bm-snap-seg-yellow is-ok" data-sb-seg="steps"></span>
+            <span class="bm-snap-seg bm-snap-seg-green is-ok" data-sb-seg="done"></span>
+          </div>
           <div class="bm-readiness-pills">
             <span class="bm-check-pill is-ok" data-sb-check="name">Valid name</span>
             <span class="bm-check-pill is-ok" data-sb-check="desc">Clear trigger</span>
@@ -187,6 +193,13 @@ const dropTargets = [
           <button type="button" class="bm-btn bm-btn-dark" data-sb-copy>
             Copy SKILL.md
           </button>
+        </div>
+
+        <div class="bm-saved-banner" data-sb-saved hidden role="status">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+            <path d="M3 8.5L6.5 12L13 4.5" />
+          </svg>
+          <span data-sb-saved-text>Saved SKILL.md! Drop it into your skills folder below.</span>
         </div>
 
         <pre class="bm-code-plate bm-skill-preview"><code data-sb-preview></code></pre>
@@ -374,9 +387,14 @@ const dropTargets = [
 
     function setCheckState(key: string, ok: boolean) {
       const el = root.querySelector<HTMLElement>(`[data-sb-check="${key}"]`);
-      if (!el) return;
-      el.classList.toggle('is-ok', ok);
-      el.classList.toggle('is-missing', !ok);
+      if (el) {
+        el.classList.toggle('is-ok', ok);
+        el.classList.toggle('is-missing', !ok);
+      }
+      const seg = root.querySelector<HTMLElement>(`[data-sb-seg="${key}"]`);
+      if (seg) {
+        seg.classList.toggle('is-ok', ok);
+      }
     }
 
     function renderSkill() {
@@ -480,6 +498,9 @@ const dropTargets = [
       bindCopyButton(copySkillBtn, () => latestSkillMd, 'Copy SKILL.md', 'Copied SKILL.md');
     }
 
+    const savedBanner = root.querySelector<HTMLElement>('[data-sb-saved]');
+    const savedTextEl = root.querySelector<HTMLElement>('[data-sb-saved-text]');
+
     downloadBtn?.addEventListener('click', () => {
       const blob = new Blob([latestSkillMd], { type: 'text/markdown;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -490,6 +511,15 @@ const dropTargets = [
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (savedBanner) {
+        if (savedTextEl && dropPathEl) {
+          savedTextEl.textContent = `Downloaded SKILL.md! Drop it at ${dropPathEl.textContent}.`;
+        }
+        savedBanner.hidden = false;
+        savedBanner.classList.remove('bm-anim-panel');
+        void savedBanner.offsetWidth;
+        savedBanner.classList.add('bm-anim-panel');
+      }
     });
 
     // --- Mode 2: /poteto-mode Prompt Practice ---
@@ -818,5 +848,60 @@ const dropTargets = [
       border-right: 0;
       border-bottom: 1px solid var(--bm-line);
     }
+  }
+  .bm-snap-meter {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .bm-snap-seg {
+    height: 7px;
+    border-radius: 2px;
+    background: var(--bm-sheet);
+    border: 1px solid var(--bm-line-strong);
+    transition: background-color var(--bm-snap) var(--bm-ease), border-color var(--bm-snap) var(--bm-ease);
+  }
+
+  .bm-snap-seg-red.is-ok {
+    background: var(--bm-red);
+    border-color: var(--bm-keyline);
+  }
+
+  .bm-snap-seg-sky.is-ok {
+    background: var(--bm-sky-deep);
+    border-color: var(--bm-keyline);
+  }
+
+  .bm-snap-seg-yellow.is-ok {
+    background: var(--bm-yellow);
+    border-color: var(--bm-keyline);
+  }
+
+  .bm-snap-seg-green.is-ok {
+    background: var(--bm-green);
+    border-color: var(--bm-keyline);
+  }
+
+  .bm-saved-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bm-green-wash);
+    color: var(--bm-green);
+    border: 1.5px solid var(--bm-green);
+    border-radius: var(--bm-radius-sm);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .bm-saved-banner[hidden] {
+    display: none;
+  }
+
+  .bm-saved-banner svg {
+    flex-shrink: 0;
   }
 </style>

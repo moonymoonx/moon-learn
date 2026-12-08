@@ -169,6 +169,7 @@ const plainOverrides: Partial<Record<PstackLayer['id'], { title: string; analogy
     const stepTag = root.querySelector<HTMLElement>('[data-arch-step-tag]');
 
     let tabCtrl: ReturnType<typeof setupTablist> = null;
+    let archInitialized = false;
 
     function selectLayer(id: string) {
       const activeIdx = tabs.findIndex((t) => t.dataset.archTab === id);
@@ -192,8 +193,15 @@ const plainOverrides: Partial<Record<PstackLayer['id'], { title: string; analogy
       });
 
       panels.forEach((panel) => {
-        panel.hidden = panel.dataset.archPanel !== targetId;
+        const isTarget = panel.dataset.archPanel === targetId;
+        panel.hidden = !isTarget;
+        if (archInitialized && isTarget) {
+          panel.classList.remove('bm-anim-panel');
+          void panel.offsetWidth;
+          panel.classList.add('bm-anim-panel');
+        }
       });
+      archInitialized = true;
     }
 
     if (tablist) {
@@ -283,11 +291,20 @@ const plainOverrides: Partial<Record<PstackLayer['id'], { title: string; analogy
     cursor: pointer;
     width: 100%;
     text-align: left;
-    transition: transform var(--bm-fast) var(--bm-ease);
   }
 
-  .bm-stack-brick:hover {
+  .bm-stack-studs,
+  .bm-stack-face {
+    transition: background-color var(--bm-fast) var(--bm-ease), color var(--bm-fast) var(--bm-ease), border-color var(--bm-fast) var(--bm-ease), transform var(--bm-fast) var(--bm-ease);
+  }
+
+  .bm-stack-brick:hover .bm-stack-face,
+  .bm-stack-brick:hover .bm-stack-studs {
     transform: translateY(-1px);
+  }
+
+  .bm-stack-brick:not(.is-active):hover .bm-stack-face {
+    background: var(--bm-sheet-tint);
   }
 
   .bm-stack-studs {
@@ -360,9 +377,30 @@ const plainOverrides: Partial<Record<PstackLayer['id'], { title: string; analogy
     color: var(--bm-sheet);
   }
 
+  .bm-stack-brick.is-active[data-arch-node="playbooks"] .bm-stack-studs span,
+  .bm-stack-brick.is-active[data-arch-node="playbooks"] .bm-stack-face {
+    background: var(--bm-sky-ink);
+  }
+
+  .bm-stack-brick.is-active[data-arch-node="skills"] .bm-stack-studs span,
+  .bm-stack-brick.is-active[data-arch-node="skills"] .bm-stack-face {
+    background: var(--bm-yellow);
+    color: var(--bm-ink);
+  }
+
+  .bm-stack-brick.is-active[data-arch-node="principles"] .bm-stack-studs span,
+  .bm-stack-brick.is-active[data-arch-node="principles"] .bm-stack-face {
+    background: var(--bm-green);
+  }
+
   .bm-stack-brick.is-active .bm-stack-num,
   .bm-stack-brick.is-active .bm-stack-badge {
     color: oklch(96% 0.015 30);
+  }
+
+  .bm-stack-brick.is-active[data-arch-node="skills"] .bm-stack-num,
+  .bm-stack-brick.is-active[data-arch-node="skills"] .bm-stack-badge {
+    color: var(--bm-body);
   }
 
   .bm-stack-arrow {

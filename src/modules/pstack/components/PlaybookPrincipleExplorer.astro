@@ -73,6 +73,13 @@ const { playbooks, principles } = Astro.props;
   <p class="bm-dual-empty" data-dual-empty hidden>
     No safety rules or checklists match that filter. Clear the search box or switch tabs.
   </p>
+
+  <div class="bm-dual-foot" data-dual-foot>
+    <span class="bm-small bm-tabular" data-dual-count>Showing 6 of {principles.length}</span>
+    <button type="button" class="bm-btn bm-btn-secondary bm-btn-sm" data-dual-more>
+      Show all {principles.length}
+    </button>
+  </div>
 </div>
 
 <script>
@@ -83,33 +90,67 @@ const { playbooks, principles } = Astro.props;
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-dual-panel]'));
     const search = root.querySelector<HTMLInputElement>('[data-dual-search]');
     const emptyEl = root.querySelector<HTMLElement>('[data-dual-empty]');
+    const footEl = root.querySelector<HTMLElement>('[data-dual-foot]');
+    const countEl = root.querySelector<HTMLElement>('[data-dual-count]');
+    const moreBtn = root.querySelector<HTMLButtonElement>('[data-dual-more]');
+    const INITIAL_LIMIT = 6;
+
     let activeTab = 'principles';
+    let expanded = false;
 
     function render() {
       const q = (search?.value || '').trim().toLowerCase();
-      let visible = 0;
+      let matchedTotal = 0;
+      let shown = 0;
+
       panels.forEach((panel) => {
         const isCurrent = panel.dataset.dualPanel === activeTab;
         panel.hidden = !isCurrent;
         if (isCurrent) {
-          panel.querySelectorAll<HTMLElement>('[data-dual-item]').forEach((item) => {
-            const hide = Boolean(q && !(item.dataset.text || '').includes(q));
-            item.hidden = hide;
-            if (!hide) visible += 1;
+          const items = Array.from(panel.querySelectorAll<HTMLElement>('[data-dual-item]'));
+          items.forEach((item) => {
+            const matches = !q || (item.dataset.text || '').includes(q);
+            if (!matches) {
+              item.hidden = true;
+              return;
+            }
+            matchedTotal += 1;
+            const withinLimit = Boolean(q) || expanded || matchedTotal <= INITIAL_LIMIT;
+            item.hidden = !withinLimit;
+            if (withinLimit) shown += 1;
           });
         }
       });
-      if (emptyEl) emptyEl.hidden = visible > 0;
+
+      if (emptyEl) emptyEl.hidden = matchedTotal > 0;
+      if (footEl) footEl.hidden = matchedTotal === 0 || (Boolean(q) && matchedTotal <= INITIAL_LIMIT);
+      if (countEl) {
+        const noun = activeTab === 'principles' ? 'safety rules' : 'checklists';
+        countEl.textContent = `Showing ${shown} of ${matchedTotal} ${noun}`;
+      }
+      if (moreBtn) {
+        const canToggle = !q && matchedTotal > INITIAL_LIMIT;
+        moreBtn.hidden = !canToggle;
+        if (canToggle) {
+          moreBtn.textContent = expanded ? `Show top ${INITIAL_LIMIT}` : `Show all ${matchedTotal}`;
+        }
+      }
     }
 
     if (tablist) {
       setupTablist(tablist, (tab) => {
         if (tab.dataset.dualTab) {
           activeTab = tab.dataset.dualTab;
+          expanded = false;
           render();
         }
       });
     }
+
+    moreBtn?.addEventListener('click', () => {
+      expanded = !expanded;
+      render();
+    });
 
     search?.addEventListener('input', render);
     render();
@@ -157,8 +198,6 @@ const { playbooks, principles } = Astro.props;
   .bm-dual-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-height: 520px;
-    overflow: auto;
   }
 
   .bm-dual-row {
@@ -212,7 +251,19 @@ const { playbooks, principles } = Astro.props;
     background: var(--bm-sheet);
   }
 
-  .bm-dual-empty[hidden] {
+  .bm-dual-empty[hidden],
+  .bm-dual-foot[hidden] {
     display: none;
+  }
+
+  .bm-dual-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    background: var(--bm-sheet-tint);
+    border-top: 1px solid var(--bm-line);
   }
 </style>
