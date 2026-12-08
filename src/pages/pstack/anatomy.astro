@@ -9,7 +9,7 @@ import { loadPstackSnapshot } from '../../modules/pstack/data/pstack';
 const pstack = await loadPstackSnapshot();
 
 const harnessSectionPeek = pstack.modeLines
-  .slice(101, 114)
+  .slice(101, 112)
   .map((line) => line.text)
   .join('\n');
 

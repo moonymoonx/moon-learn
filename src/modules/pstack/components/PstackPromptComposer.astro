@@ -316,6 +316,7 @@ const dropTargets = [
         defaultGoal: string;
         defaultCheck: string;
         routedPlaybook: string;
+        routedSkills?: string[];
         note: string;
       }>;
     };
@@ -351,12 +352,24 @@ const dropTargets = [
     let activeDropPrefix = dropBtns[0]?.dataset.dropPrefix || '.cursor/skills/';
     let latestSkillMd = '';
 
+    const YAML_RESERVED_RE = /^(true|false|yes|no|on|off|null|~|[-+]?(?:\d+(?:\.\d*)?|\.\d+))$/i;
+
     function sanitizeSlug(raw: string): string {
       return raw
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9-]+/g, '-')
         .replace(/^-+|-+$/g, '');
+    }
+
+    function formatYamlDoubleQuoted(raw: string): string {
+      const normalized = raw.replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
+      const escaped = normalized.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      return `"${escaped}"`;
+    }
+
+    function formatYamlName(slug: string): string {
+      return YAML_RESERVED_RE.test(slug) ? `"${slug}"` : slug;
     }
 
     function setCheckState(key: string, ok: boolean) {
@@ -371,7 +384,7 @@ const dropTargets = [
       const desc = (descInput?.value || '').trim();
       const rawSteps = (stepsInput?.value || '')
         .split('\n')
-        .map((line) => line.replace(/^\s*(?:\d+\.|[-*])\s*/, '').trim())
+        .map((line) => line.replace(/^\s*(?:\d+[.)]|[-*])\s*/, '').trim())
         .filter(Boolean);
       const activeGuards = guardBoxes
         .filter((cb) => cb.checked)
@@ -404,8 +417,8 @@ const dropTargets = [
 
       const lines = [
         '---',
-        `name: ${displaySlug}`,
-        `description: "${(desc || 'Describe when the AI should load this skill.').replace(/"/g, '\\"')}"`,
+        `name: ${formatYamlName(displaySlug)}`,
+        `description: ${formatYamlDoubleQuoted(desc || 'Describe when the AI should load this skill.')}`,
         '---',
         '',
         `# ${title}`,
@@ -489,15 +502,26 @@ const dropTargets = [
     const pmPreviewEl = root.querySelector<HTMLElement>('[data-pm-preview]');
     const pmCopyBtn = root.querySelector<HTMLButtonElement>('[data-pm-copy]');
 
+    let activePreset = presets[0];
     let latestPrompt = '';
+
+    function getPromptPrefix(): string {
+      const routed = activePreset?.routedSkills || [];
+      if (routed.includes('/poteto-mode') || routed.length === 0) {
+        return '/poteto-mode';
+      }
+      const slashCommands = routed.filter((s) => s.startsWith('/'));
+      return slashCommands.length > 0 ? slashCommands.join(' ') : '/poteto-mode';
+    }
 
     function renderPrompt() {
       const goal = (goalInput?.value || '').trim();
       const check = (checkInput?.value || '').trim();
       const flags = flagBoxes.filter((b) => b.checked).map((b) => b.dataset.pmFlag || '').filter(Boolean);
+      const prefix = getPromptPrefix();
 
       const parts = [
-        `/poteto-mode ${goal || 'Describe what you want changed.'}`,
+        `${prefix} ${goal || 'Describe what you want changed.'}`,
         '',
         `Done check: ${check || 'Verify the final result directly before replying.'}`,
         ...(flags.length > 0 ? ['', 'Constraints:', ...flags.map((f) => `- ${f}`)] : []),
@@ -510,6 +534,7 @@ const dropTargets = [
       btn.addEventListener('click', () => {
         const preset = presets.find((p) => p.id === btn.dataset.promptPreset);
         if (!preset) return;
+        activePreset = preset;
         promptBtns.forEach((b) => {
           const active = b === btn;
           b.classList.toggle('is-active', active);
@@ -519,6 +544,9 @@ const dropTargets = [
         if (checkInput) checkInput.value = preset.defaultCheck;
         if (pbEl) pbEl.textContent = preset.routedPlaybook;
         if (noteEl) noteEl.textContent = preset.note;
+        flagBoxes.forEach((box, idx) => {
+          if (idx === 0) box.checked = preset.id === 'bugfix';
+        });
         renderPrompt();
       });
     });

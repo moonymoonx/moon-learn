@@ -121,6 +121,15 @@ const groups: Array<{ id: 'starter' | 'all' | SkillGroupId; label: string }> = [
 
     let activeFilter = 'starter';
 
+    function setFilterUi(filterId: string) {
+      activeFilter = filterId;
+      filterBtns.forEach((b) => {
+        const active = b.dataset.skillFilter === filterId;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+    }
+
     function apply() {
       const q = (searchInput?.value || '').trim().toLowerCase();
       let visible = 0;
@@ -128,12 +137,9 @@ const groups: Array<{ id: 'starter' | 'all' | SkillGroupId; label: string }> = [
       for (const row of rows) {
         const matchesQuery = !q || (row.dataset.search || '').includes(q);
         let matchesFilter = true;
-        if (!q) {
-          if (activeFilter === 'starter') matchesFilter = row.dataset.starter === 'true';
-          else if (activeFilter !== 'all') matchesFilter = row.dataset.group === activeFilter;
-        } else if (activeFilter !== 'starter' && activeFilter !== 'all') {
-          matchesFilter = row.dataset.group === activeFilter;
-        }
+        if (activeFilter === 'starter') matchesFilter = row.dataset.starter === 'true';
+        else if (activeFilter !== 'all') matchesFilter = row.dataset.group === activeFilter;
+
         const show = matchesQuery && matchesFilter;
         row.hidden = !show;
         if (show) visible += 1;
@@ -151,17 +157,17 @@ const groups: Array<{ id: 'starter' | 'all' | SkillGroupId; label: string }> = [
 
     filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeFilter = btn.dataset.skillFilter || 'starter';
-        filterBtns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', String(active));
-        });
+        setFilterUi(btn.dataset.skillFilter || 'starter');
         apply();
       });
     });
 
-    searchInput?.addEventListener('input', apply);
+    searchInput?.addEventListener('input', () => {
+      if ((searchInput.value || '').trim().length > 0 && activeFilter === 'starter') {
+        setFilterUi('all');
+      }
+      apply();
+    });
 
     root.querySelectorAll<HTMLButtonElement>('[data-copy-skill]').forEach((btn) => {
       const text = btn.dataset.copySkill || '';

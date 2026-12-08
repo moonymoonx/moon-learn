@@ -200,7 +200,7 @@ Reality: Submit button is off-screen on mobile.`,
   </div>
 
   <div class="bm-bench-body">
-    <div class="bm-brick-col" role="tablist" aria-label="Assembly steps" data-bench-step-tabs>
+    <div class="bm-brick-col" role="tablist" aria-orientation="vertical" aria-label="Assembly steps" data-bench-step-tabs>
       {steps.map((step, idx) => (
         <button
           type="button"
@@ -400,16 +400,14 @@ Reality: Submit button is off-screen on mobile.`,
         codeEl.textContent = showRaw ? data.rawLog : data.skillSnippet;
       }
 
-      modeBtns.forEach((btn) => {
-        const isSelected = btn.dataset.benchMode === mode;
-        btn.setAttribute('aria-selected', String(isSelected));
-      });
+      const activeModeBtn = modeBtns.find((btn) => btn.dataset.benchMode === mode);
+      if (activeModeBtn) modeTabCtrl?.setActive(activeModeBtn);
+
+      const activeBrickBtn = brickBtns[stepIndex];
+      if (activeBrickBtn) stepTabCtrl?.setActive(activeBrickBtn);
 
       brickBtns.forEach((btn, idx) => {
-        const isActive = idx === stepIndex;
         const isPast = idx < stepIndex;
-        btn.setAttribute('aria-selected', String(isActive));
-        btn.classList.toggle('is-active', isActive);
         btn.classList.toggle('is-past', isPast);
         btn.classList.toggle('is-loose', mode === 'loose');
       });
@@ -418,21 +416,21 @@ Reality: Submit button is off-screen on mobile.`,
       if (nextBtn) nextBtn.disabled = stepIndex === steps.length - 1;
     }
 
-    if (modeTabs) {
-      setupTablist(modeTabs, (tab) => {
-        stopPlayback();
-        mode = tab.dataset.benchMode === 'loose' ? 'loose' : 'guided';
-        render();
-      });
-    }
+    const modeTabCtrl = modeTabs
+      ? setupTablist(modeTabs, (tab) => {
+          stopPlayback();
+          mode = tab.dataset.benchMode === 'loose' ? 'loose' : 'guided';
+          render();
+        })
+      : null;
 
-    if (stepTabs) {
-      setupTablist(stepTabs, (tab) => {
-        stopPlayback();
-        stepIndex = Number(tab.dataset.benchStep || '0');
-        render();
-      });
-    }
+    const stepTabCtrl = stepTabs
+      ? setupTablist(stepTabs, (tab) => {
+          stopPlayback();
+          stepIndex = Number(tab.dataset.benchStep || '0');
+          render();
+        })
+      : null;
 
     rawToggleBtn?.addEventListener('click', () => {
       showRaw = !showRaw;
@@ -470,6 +468,11 @@ Reality: Submit button is off-screen on mobile.`,
           stopPlayback();
         }
       }, 2200);
+    });
+
+    window.addEventListener('guide:chapter-change', stopPlayback);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopPlayback();
     });
 
     document.querySelectorAll<HTMLElement>('[data-try-step-trigger]').forEach((trigger) => {
