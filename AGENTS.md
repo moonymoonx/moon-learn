@@ -40,3 +40,17 @@ Impeccable (run `/impeccable init` once per project to write PRODUCT.md and DESI
 - `/impeccable polish`, `typeset`, `colorize`, `animate`, `bolder`, `quieter`, `distill`, `harden`, `clarify`, `adapt`, `optimize`: targeted improvements.
 - Skip it for backend-only work.
 <!-- skill-packs:end -->
+
+## GitHub shipping workflow
+
+At the end of every task, decide the right GitHub path using `/poteto-mode` judgment, execute safe reversible steps directly, and state your recommendation clearly:
+
+| Change type | Default action | Verification required first |
+|---|---|---|
+| Verified bug fix, doc update, polish pass, or small single-module edit | Merge and push straight to `main`. | `bun run verify` (plus `bun run verify:pstack` for `pstack` or shared platform edits) green. |
+| Full visual redesign, new learning module, shared platform refactor, or high-impact layout shift | Push a feature branch and open a GitHub Pull Request targeting `main` with a clear summary and verification results. | `bun run verify`, module checks, and relevant visual/E2E gates green. |
+| Exploratory prototype, spike, or `/arena` comparison | Keep on a local branch only until the user picks a direction. | Local build or prototype check confirming it runs. |
+| Out-of-scope bug, future module idea, or multi-session redesign brief | Open a GitHub Issue instead of expanding the current diff. | Clear repro steps or goal statement. |
+
+Never force-push shared branches or delete remote history without explicit user approval.
+
