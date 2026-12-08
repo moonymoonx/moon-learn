@@ -18,93 +18,125 @@ const filters: { id: 'all' | CommandCategory; label: string; count: number }[] =
 ---
 
 <section class="finder-wrap" aria-label="Interactive command finder">
-  <div class="finder-controls">
-    <div class="ks-instrument-strip" role="group" aria-label="Filter commands by stage">
+  <div class="tt-slate-slide finder-toolbar">
+    <div class="tt-tab-strip tt-rake" role="group" aria-label="Filter commands by stage">
       {filters.map((filter, idx) => (
         <button
           type="button"
-          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          class={`tt-tab${idx === 0 ? ' is-active' : ''}`}
           aria-pressed={idx === 0 ? 'true' : 'false'}
           data-cmd-cat={filter.id}
         >
-          {filter.label} ({filter.count})
+          <span class="tt-unrake">{filter.label} ({filter.count})</span>
         </button>
       ))}
     </div>
 
     <div class="finder-search-box">
-      <label class="small-copy mono finder-label" for="command-search">
-        Search by symptom or command
+      <label class="tt-mono finder-label" for="command-search">
+        Search symptom or command
       </label>
       <input
         id="command-search"
-        class="ks-input"
+        class="tt-input"
         type="search"
         placeholder="Try: bland, fonts, mobile, copy, slow, init"
       />
     </div>
   </div>
 
-  <p class="small-copy mono finder-count" id="command-count" aria-live="polite">
+  <p class="tt-mono finder-count" id="command-count" aria-live="polite">
     Showing {commands.length} of {commands.length} commands from skill/scripts/command-metadata.json
   </p>
 
-  <div class="finding-ledger" id="command-list">
-    {commands.map((cmd) => {
-      const searchText = [cmd.id, cmd.description, cmd.categoryLabel, ...cmd.symptoms].join(' ').toLowerCase();
-      return (
-        <article
-          class="finding-row"
-          data-cmd-row
-          data-category={cmd.category}
-          data-search={searchText}
-        >
-          <div class="finding-top">
-            <div class="finding-id-group">
-              <h3 class="finding-name">{cmd.id}</h3>
-              <span class="ks-tag ks-tag-quality">{cmd.categoryLabel}</span>
-              {cmd.deprecated && <span class="ks-tag ks-tag-tell">Deprecated alias</span>}
+  <div class="tt-ivory-pane finder-board">
+    <div class="ledger-table" id="command-list">
+      <div class="ledger-header tt-mono" aria-hidden="true">
+        <span>VERB &amp; STAGE</span>
+        <span>PURPOSE &amp; PLAYBOOK</span>
+        <span>EXAMPLE PROMPT</span>
+        <span>ACTION</span>
+      </div>
+
+      {commands.map((cmd) => {
+        const searchText = [cmd.id, cmd.description, cmd.categoryLabel, ...cmd.symptoms].join(' ').toLowerCase();
+        return (
+          <article
+            class="ledger-row"
+            data-cmd-row
+            data-category={cmd.category}
+            data-search={searchText}
+          >
+            <div class="ledger-col-verb">
+              <div class="ledger-id-wrap">
+                <h3 class="ledger-name">{cmd.id}</h3>
+                <span class="tt-cell-tag">{cmd.categoryLabel}</span>
+                {cmd.deprecated && <span class="tt-cell-fail">Deprecated</span>}
+              </div>
             </div>
-            <span class="mono finding-ref">{cmd.referencePath}</span>
-          </div>
 
-          <p class="finding-desc">{cmd.description}</p>
+            <div class="ledger-col-desc">
+              <p class="ledger-desc">{cmd.description}</p>
+              <span class="tt-mono ledger-ref">{cmd.referencePath}</span>
+            </div>
 
-          <div class="finding-bottom">
-            <div class="finding-example">
-              <span class="small-copy mono muted">Example:</span>
+            <div class="ledger-col-prompt">
               <code>{cmd.examplePrompt}</code>
             </div>
-            <button
-              type="button"
-              class="ks-button ks-button-secondary ks-button-compact"
-              data-copy-text={cmd.examplePrompt}
-            >
-              <span data-copy-label>Copy prompt</span>
-            </button>
-          </div>
-        </article>
-      );
-    })}
-  </div>
 
-  <p class="paper-well finder-empty" id="command-empty" hidden>
-    No command matches that phrase. Try a broader symptom like <code>fonts</code>, <code>spacing</code>, <code>copy</code>, or <code>mobile</code>.
-  </p>
+            <div class="ledger-col-action">
+              <button
+                type="button"
+                class="tt-btn tt-btn-outline tt-btn-compact tt-rake"
+                data-copy-text={cmd.examplePrompt}
+              >
+                <span class="tt-unrake" data-copy-label>Copy prompt</span>
+              </button>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <p class="finder-empty" id="command-empty" hidden>
+      No command matches that phrase. Try a broader symptom like <code>fonts</code>, <code>spacing</code>, <code>copy</code>, or <code>mobile</code>.
+    </p>
+  </div>
 </section>
 
 <style>
   .finder-wrap {
-    margin-top: 24px;
+    display: grid;
+    gap: 14px;
   }
 
-  .finder-controls {
+  .finder-toolbar {
+    padding: 16px 18px;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 14px 24px;
-    margin-bottom: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .finder-toolbar .tt-tab-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .finder-toolbar .tt-tab {
+      border-bottom: 1px solid var(--tt-slate-rule);
+    }
+
+    .finder-toolbar .tt-tab:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .finder-toolbar .tt-tab:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
   }
 
   .finder-search-box {
@@ -115,110 +147,124 @@ const filters: { id: 'all' | CommandCategory; label: string; count: number }[] =
   }
 
   .finder-label {
-    color: var(--ks-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--tt-gold-on-dark);
   }
 
   .finder-count {
-    margin-bottom: 12px;
-    color: var(--ks-patina-deep);
-  }
-
-  .finding-ledger {
-    border: 1px solid var(--ks-rule-strong);
-    background: var(--ks-paper-raised);
-    border-radius: var(--ks-radius-panel);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: hidden;
-  }
-
-  @media (max-width: 1120px) {
-    .finding-ledger {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .finding-row {
-    min-width: 0;
-    padding: 20px 22px;
-    border-bottom: 1px solid var(--ks-rule);
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    align-content: start;
-    transition: background-color var(--ks-quick) var(--ks-ease);
-  }
-
-  @media (min-width: 1121px) {
-    .finding-row {
-      border-right: 1px solid var(--ks-rule);
-    }
-
-    .finding-row:nth-child(2n) {
-      border-right: 0;
-    }
-  }
-
-  .finding-row:hover {
-    background: var(--ks-paper-deep);
-  }
-
-  .finding-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px 16px;
-    margin-bottom: 8px;
-  }
-
-  .finding-id-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .finding-name {
     margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    color: var(--ks-ink);
-  }
-
-  .finding-ref {
     font-size: 0.8125rem;
-    color: var(--ks-patina-deep);
+    font-weight: 700;
+    color: var(--tt-carbon);
   }
 
-  .finding-desc {
-    margin-bottom: 12px;
-    font-size: 0.9375rem;
-    color: var(--ks-text);
+  .finder-board {
+    padding: 16px 18px;
   }
 
-  .finding-bottom {
+  .ledger-table {
+    border: 1px solid var(--tt-carbon);
+    background: var(--tt-ivory);
+  }
+
+  .ledger-header {
+    display: grid;
+    grid-template-columns: 185px minmax(0, 1.25fr) minmax(0, 1fr) 132px;
+    gap: 14px;
+    padding: 10px 14px;
+    background: var(--tt-slate);
+    color: var(--tt-gold-on-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 185px minmax(0, 1.25fr) minmax(0, 1fr) 132px;
+    gap: 10px 14px;
+    padding: 11px 14px;
+    border-top: 1px solid var(--tt-rule);
+    align-items: center;
+    transition: background-color var(--tt-fast) var(--tt-ease);
+  }
+
+  .ledger-row:nth-child(even) {
+    background: var(--tt-ivory-deep);
+  }
+
+  .ledger-row:hover {
+    background: oklch(86% 0.038 86);
+  }
+
+  @media (max-width: 1060px) {
+    .ledger-header {
+      display: none;
+    }
+
+    .ledger-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      padding: 14px;
+    }
+  }
+
+  .ledger-id-wrap {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px 16px;
+    gap: 6px 8px;
   }
 
-  .finding-example {
+  .ledger-name {
+    margin: 0;
+    font-family: var(--tt-mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--tt-carbon);
+  }
+
+  .ledger-col-desc {
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+  }
+
+  .ledger-desc {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--tt-ivory-ink);
+  }
+
+  .ledger-ref {
+    font-size: 0.75rem;
+    color: var(--tt-bottle);
+    font-weight: 600;
+  }
+
+  .ledger-col-prompt {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ledger-col-action {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 1060px) {
+    .ledger-col-action {
+      justify-content: flex-start;
+    }
   }
 
   .finder-empty {
-    margin-top: 12px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .finding-row {
-      transition: none;
-    }
+    margin: 14px 0 0;
+    padding: 14px;
+    border: 1px solid var(--tt-carbon);
+    background: var(--tt-ivory-deep);
   }
 </style>
 
