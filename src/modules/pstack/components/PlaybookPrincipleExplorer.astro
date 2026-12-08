@@ -1,10 +1,5 @@
 ---
-import type {
-  PlaybookGroupId,
-  PrincipleGroupId,
-  PstackPlaybookEntry,
-  PstackPrincipleEntry,
-} from '../data/pstack';
+import type { PstackPlaybookEntry, PstackPrincipleEntry } from '../data/pstack';
 
 export interface Props {
   playbooks: PstackPlaybookEntry[];
@@ -12,426 +7,192 @@ export interface Props {
 }
 
 const { playbooks, principles } = Astro.props;
-const INITIAL_LIMIT = 16;
-
-const principleFilters: { id: 'all' | PrincipleGroupId; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'core', label: 'Core' },
-  { id: 'architecture', label: 'Architecture' },
-  { id: 'verification', label: 'Verification' },
-  { id: 'delegation', label: 'Delegation' },
-  { id: 'meta', label: 'Meta' },
-];
-
-const playbookFilters: { id: 'all' | PlaybookGroupId; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'deliver', label: 'Deliver' },
-  { id: 'investigate', label: 'Investigate' },
-  { id: 'ship', label: 'Ship & PR' },
-  { id: 'autonomous', label: 'Autonomous' },
-];
 ---
 
-<section class="pstack-exp-wrap" aria-label="Interactive principles and playbooks explorer">
-  <div class="pstack-exp-top">
-    <div
-      class="ks-instrument-strip"
-      role="tablist"
-      aria-label="Choose principles or playbooks"
-      data-pstack-explorer-mode-tablist
-    >
-      <button
-        type="button"
-        class="ks-instrument-key is-active"
-        role="tab"
-        id="pstack-explorer-tab-principles"
-        aria-controls="pstack-explorer-stage"
-        aria-selected="true"
-        data-pstack-explorer-mode="principles"
-      >
-        Principles ({principles.length})
+<div class="bm-dual" data-dual-explorer>
+  <div class="bm-dual-top">
+    <div class="bm-seg-bar" role="tablist" aria-label="Browse rules or checklists" data-dual-tabs>
+      <button type="button" class="bm-seg-btn bm-seg-btn-red" role="tab" aria-selected="true" data-dual-tab="principles">
+        {principles.length} Safety Rules
       </button>
-      <button
-        type="button"
-        class="ks-instrument-key"
-        role="tab"
-        id="pstack-explorer-tab-playbooks"
-        aria-controls="pstack-explorer-stage"
-        aria-selected="false"
-        data-pstack-explorer-mode="playbooks"
-      >
-        Playbooks ({playbooks.length})
+      <button type="button" class="bm-seg-btn" role="tab" aria-selected="false" data-dual-tab="playbooks">
+        {playbooks.length} Step Checklists
       </button>
     </div>
 
-    <div class="pstack-exp-search-box">
-      <label class="small-copy mono pstack-exp-label" for="pstack-explorer-search">
-        Search trigger, title, or rule
-      </label>
+    <div class="bm-dual-search">
+      <label class="bm-sr-only" for="bm-dual-q">Filter rules and checklists</label>
       <input
-        id="pstack-explorer-search"
-        class="ks-input"
+        id="bm-dual-q"
         type="search"
-        placeholder="Try: repro, context, pr, refactor, race"
+        class="bm-input bm-dual-input"
+        placeholder="Filter rules or checklists..."
+        data-dual-search
       />
     </div>
   </div>
 
-  <div class="pstack-exp-subfilters">
-    <div
-      class="ks-instrument-strip is-paper"
-      role="group"
-      aria-label="Filter principles by category"
-      data-pstack-principle-groups
-    >
-      {principleFilters.map((filter, idx) => (
-        <button
-          type="button"
-          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
-          aria-pressed={idx === 0 ? 'true' : 'false'}
-          data-pstack-exp-group={filter.id}
-          data-pstack-exp-for="principles"
+  <div class="bm-dual-panel" data-dual-panel="principles">
+    <div class="bm-dual-list">
+      {principles.map((p) => (
+        <div
+          class="bm-dual-row"
+          data-dual-item
+          data-text={`${p.title} ${p.groupLabel} ${p.trigger} ${p.ruleSummary}`.toLowerCase()}
         >
-          {filter.label}
-        </button>
-      ))}
-    </div>
-
-    <div
-      class="ks-instrument-strip is-paper"
-      role="group"
-      aria-label="Filter playbooks by category"
-      data-pstack-playbook-groups
-      hidden
-    >
-      {playbookFilters.map((filter, idx) => (
-        <button
-          type="button"
-          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
-          aria-pressed={idx === 0 ? 'true' : 'false'}
-          data-pstack-exp-group={filter.id}
-          data-pstack-exp-for="playbooks"
-        >
-          {filter.label}
-        </button>
+          <div class="bm-dual-head">
+            <h3>{p.title}</h3>
+            <span class="bm-pill bm-pill-sky">{p.groupLabel}</span>
+          </div>
+          <p class="bm-small"><strong>When it triggers:</strong> {p.trigger}</p>
+          <p class="bm-small bm-dual-summary">{p.ruleSummary}</p>
+        </div>
       ))}
     </div>
   </div>
 
-  <p class="small-copy mono pstack-exp-count" id="pstack-explorer-count" aria-live="polite">
-    Showing {INITIAL_LIMIT} of {principles.length} principles
-  </p>
-
-  <div
-    class="pstack-exp-stage"
-    id="pstack-explorer-stage"
-    role="tabpanel"
-    aria-labelledby="pstack-explorer-tab-principles"
-  >
-    <div class="pstack-exp-ledger" id="pstack-explorer-list">
-      {principles.map((p, index) => {
-        const searchText = `${p.id} ${p.title} ${p.groupLabel} ${p.trigger} ${p.ruleSummary} ${p.file}`.toLowerCase();
-        return (
-          <article
-            class="pstack-exp-row"
-            data-pstack-explorer-row
-            data-pstack-kind="principles"
-            data-pstack-group={p.group}
-            data-pstack-search={searchText}
-            data-pstack-exp-col={index % 2 === 0 ? 'left' : 'right'}
-            hidden={index >= INITIAL_LIMIT}
-          >
-            <div class="pstack-exp-head">
-              <div class="pstack-exp-title-group">
-                <h3 class="pstack-exp-name">{p.title}</h3>
-                <span class="ks-tag ks-tag-status">
-                  <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-                  {p.groupLabel}
-                </span>
-              </div>
-              <code class="pstack-exp-file">{p.file}</code>
-            </div>
-            <p class="small-copy pstack-exp-trigger">
-              <strong>Trigger.</strong> {p.trigger}
-            </p>
-            <p class="small-copy pstack-exp-desc">{p.ruleSummary}</p>
-          </article>
-        );
-      })}
-
-      {playbooks.map((pb, index) => {
-        const searchText = `${pb.id} ${pb.title} ${pb.groupLabel} ${pb.triggerPhrase} ${pb.summary} ${pb.file}`.toLowerCase();
-        return (
-          <article
-            class="pstack-exp-row"
-            data-pstack-explorer-row
-            data-pstack-kind="playbooks"
-            data-pstack-group={pb.group}
-            data-pstack-search={searchText}
-            data-pstack-exp-col={index % 2 === 0 ? 'left' : 'right'}
-            hidden
-          >
-            <div class="pstack-exp-head">
-              <div class="pstack-exp-title-group">
-                <h3 class="pstack-exp-name">{pb.title}</h3>
-                <span class="ks-tag ks-tag-quality">{pb.groupLabel}</span>
-                <span class="mono small-copy muted">{pb.lines} lines</span>
-              </div>
-              <code class="pstack-exp-file">{pb.file}</code>
-            </div>
-            <p class="small-copy pstack-exp-trigger">
-              <strong>Prompt phrase</strong> <code>{pb.triggerPhrase}</code>
-            </p>
-            <p class="small-copy pstack-exp-desc">{pb.summary}</p>
-          </article>
-        );
-      })}
+  <div class="bm-dual-panel" data-dual-panel="playbooks" hidden>
+    <div class="bm-dual-list">
+      {playbooks.map((pb) => (
+        <div
+          class="bm-dual-row"
+          data-dual-item
+          data-text={`${pb.title} ${pb.groupLabel} ${pb.triggerPhrase} ${pb.summary}`.toLowerCase()}
+        >
+          <div class="bm-dual-head">
+            <h3>{pb.title}</h3>
+            <span class="bm-pill bm-pill-yellow">{pb.groupLabel}</span>
+          </div>
+          <p class="bm-small"><strong>Use when:</strong> {pb.triggerPhrase}</p>
+          <p class="bm-small bm-dual-summary">{pb.summary}</p>
+        </div>
+      ))}
     </div>
-
-    <div class="pstack-exp-more-wrap" id="pstack-explorer-more-wrap">
-      <button
-        type="button"
-        class="ks-button ks-button-secondary ks-button-compact"
-        id="pstack-explorer-show-all"
-      >
-        Show all {principles.length} principles
-      </button>
-    </div>
-
-    <p class="paper-well pstack-exp-empty" id="pstack-explorer-empty" hidden>
-      No matching principle or playbook found. Clear the search box or switch back to All.
-    </p>
   </div>
-</section>
-
-<style>
-  .pstack-exp-wrap {
-    margin-top: 24px;
-  }
-
-  .pstack-exp-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 14px 24px;
-    margin-bottom: 12px;
-  }
-
-  .pstack-exp-search-box {
-    flex: 1 1 240px;
-    max-width: 340px;
-    display: grid;
-    gap: 6px;
-  }
-
-  .pstack-exp-label {
-    color: var(--ks-ink);
-  }
-
-  .pstack-exp-subfilters {
-    margin-bottom: 12px;
-  }
-
-  .pstack-exp-count {
-    margin-bottom: 12px;
-    color: var(--ks-patina-deep);
-  }
-
-  .pstack-exp-ledger {
-    border: 1px solid var(--ks-rule-strong);
-    border-radius: var(--ks-radius-panel);
-    background: var(--ks-paper-raised);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: hidden;
-  }
-
-  @media (max-width: 1120px) {
-    .pstack-exp-ledger {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .pstack-exp-row {
-    min-width: 0;
-    padding: 18px 20px;
-    border-bottom: 1px solid var(--ks-rule);
-    display: grid;
-    gap: 8px;
-    align-content: start;
-    transition: background-color var(--ks-quick) var(--ks-ease);
-  }
-
-  @media (min-width: 1121px) {
-    .pstack-exp-row[data-pstack-exp-col='left'] {
-      border-right: 1px solid var(--ks-rule);
-    }
-  }
-
-  .pstack-exp-row:hover {
-    background: var(--ks-paper-deep);
-  }
-
-  .pstack-exp-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px 12px;
-  }
-
-  .pstack-exp-title-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .pstack-exp-name {
-    margin: 0;
-    font-weight: 600;
-    font-size: 0.9375rem;
-    color: var(--ks-ink);
-  }
-
-  .pstack-exp-file {
-    color: var(--ks-patina-deep);
-    background: var(--ks-paper-deep);
-    border: 1px solid var(--ks-rule);
-    font-size: 0.78125rem;
-  }
-
-  .pstack-exp-trigger {
-    margin: 0;
-    color: var(--ks-ink);
-  }
-
-  .pstack-exp-desc {
-    margin: 0;
-    color: var(--ks-text);
-  }
-
-  .pstack-exp-more-wrap {
-    margin-top: 14px;
-  }
-
-  .pstack-exp-empty {
-    margin-top: 12px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pstack-exp-row {
-      transition: none;
-    }
-  }
-</style>
+</div>
 
 <script>
   import { setupTablist } from '../../../platform/controls';
 
-  const INITIAL_LIMIT = 16;
-  const modeTablist = document.querySelector('[data-pstack-explorer-mode-tablist]');
-  const stageEl = document.getElementById('pstack-explorer-stage');
-  const principleGroupWrap = document.querySelector<HTMLElement>('[data-pstack-principle-groups]');
-  const playbookGroupWrap = document.querySelector<HTMLElement>('[data-pstack-playbook-groups]');
-  const groupButtons = document.querySelectorAll<HTMLButtonElement>('[data-pstack-exp-group]');
-  const searchInput = document.getElementById('pstack-explorer-search') as HTMLInputElement | null;
-  const rows = document.querySelectorAll<HTMLElement>('[data-pstack-explorer-row]');
-  const countEl = document.getElementById('pstack-explorer-count');
-  const emptyEl = document.getElementById('pstack-explorer-empty');
-  const showAllBtn = document.getElementById('pstack-explorer-show-all') as HTMLButtonElement | null;
-  const showAllWrap = document.getElementById('pstack-explorer-more-wrap');
+  document.querySelectorAll<HTMLElement>('[data-dual-explorer]').forEach((root) => {
+    const tablist = root.querySelector<HTMLElement>('[data-dual-tabs]');
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-dual-panel]'));
+    const search = root.querySelector<HTMLInputElement>('[data-dual-search]');
+    let activeTab = 'principles';
 
-  let activeMode: 'principles' | 'playbooks' = 'principles';
-  const activeGroupByMode: Record<'principles' | 'playbooks', string> = {
-    principles: 'all',
-    playbooks: 'all',
-  };
-  const expandedByMode: Record<'principles' | 'playbooks', boolean> = {
-    principles: false,
-    playbooks: false,
-  };
-
-  function applyExplorerFilter() {
-    const query = (searchInput?.value || '').trim().toLowerCase();
-    const activeGroup = activeGroupByMode[activeMode];
-    const expanded = expandedByMode[activeMode];
-    const isFiltering = activeGroup !== 'all' || query.length > 0 || expanded;
-
-    let totalInMode = 0;
-    let totalMatching = 0;
-    let visible = 0;
-
-    rows.forEach((row) => {
-      if (row.dataset.pstackKind !== activeMode) {
-        row.hidden = true;
-        return;
-      }
-      totalInMode += 1;
-      const groupMatch = activeGroup === 'all' || row.dataset.pstackGroup === activeGroup;
-      const textMatch = !query || (row.dataset.pstackSearch || '').includes(query);
-      if (!groupMatch || !textMatch) {
-        row.hidden = true;
-        return;
-      }
-      totalMatching += 1;
-      const show = isFiltering || visible < INITIAL_LIMIT;
-      row.hidden = !show;
-      if (show) {
-        row.dataset.pstackExpCol = visible % 2 === 0 ? 'left' : 'right';
-        visible += 1;
-      }
-    });
-
-    const noun = activeMode === 'principles' ? 'principles' : 'playbooks';
-    if (countEl) {
-      countEl.textContent =
-        activeGroup === 'all' && query.length === 0
-          ? `Showing ${visible} of ${totalInMode} ${noun}`
-          : `Showing ${visible} of ${totalMatching} matching ${noun} (${totalInMode} total)`;
-    }
-    if (showAllBtn) {
-      showAllBtn.textContent = `Show all ${totalInMode} ${noun}`;
-    }
-    if (showAllWrap) {
-      showAllWrap.hidden = isFiltering || totalMatching <= INITIAL_LIMIT;
-    }
-    if (emptyEl) {
-      emptyEl.hidden = totalMatching > 0;
-    }
-  }
-
-  setupTablist(modeTablist, (btn) => {
-    const mode = btn.dataset.pstackExplorerMode as 'principles' | 'playbooks' | undefined;
-    if (!mode) return;
-    activeMode = mode;
-    if (stageEl) stageEl.setAttribute('aria-labelledby', btn.id);
-    if (principleGroupWrap) principleGroupWrap.hidden = mode !== 'principles';
-    if (playbookGroupWrap) playbookGroupWrap.hidden = mode !== 'playbooks';
-    applyExplorerFilter();
-  });
-
-  groupButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetMode = btn.dataset.pstackExpFor as 'principles' | 'playbooks' | undefined;
-      if (!targetMode) return;
-      activeGroupByMode[targetMode] = btn.dataset.pstackExpGroup || 'all';
-      groupButtons.forEach((b) => {
-        if (b.dataset.pstackExpFor === targetMode) {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    function render() {
+      const q = (search?.value || '').trim().toLowerCase();
+      panels.forEach((panel) => {
+        const isCurrent = panel.dataset.dualPanel === activeTab;
+        panel.hidden = !isCurrent;
+        if (isCurrent) {
+          panel.querySelectorAll<HTMLElement>('[data-dual-item]').forEach((item) => {
+            item.hidden = Boolean(q && !(item.dataset.text || '').includes(q));
+          });
         }
       });
-      applyExplorerFilter();
-    });
-  });
+    }
 
-  searchInput?.addEventListener('input', applyExplorerFilter);
+    if (tablist) {
+      setupTablist(tablist, (tab) => {
+        if (tab.dataset.dualTab) {
+          activeTab = tab.dataset.dualTab;
+          render();
+        }
+      });
+    }
 
-  showAllBtn?.addEventListener('click', () => {
-    expandedByMode[activeMode] = true;
-    applyExplorerFilter();
+    search?.addEventListener('input', render);
+    render();
   });
 </script>
+
+<style>
+  .bm-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .bm-dual {
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-lg);
+    overflow: hidden;
+  }
+
+  .bm-dual-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    background: var(--bm-sky-soft);
+    border-bottom: 1.5px solid var(--bm-keyline);
+  }
+
+  .bm-dual-input {
+    min-width: 240px;
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.875rem;
+  }
+
+  .bm-dual-panel[hidden] {
+    display: none;
+  }
+
+  .bm-dual-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 520px;
+    overflow: auto;
+  }
+
+  .bm-dual-row {
+    padding: 16px 18px;
+    border-right: 1px solid var(--bm-line);
+    border-bottom: 1px solid var(--bm-line);
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  .bm-dual-row:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .bm-dual-row[hidden] {
+    display: none;
+  }
+
+  .bm-dual-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bm-dual-head h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .bm-dual-summary {
+    color: var(--bm-body);
+  }
+
+  @media (max-width: 780px) {
+    .bm-dual-list {
+      grid-template-columns: 1fr;
+    }
+
+    .bm-dual-row {
+      border-right: 0;
+    }
+  }
+</style>

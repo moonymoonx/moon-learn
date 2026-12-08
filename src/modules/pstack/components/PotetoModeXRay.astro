@@ -7,411 +7,417 @@ export interface Props {
 }
 
 const { lines, zones } = Astro.props;
-const initialStart = zones[0]?.startLine ?? 1;
-const initialEnd = zones[0]?.endLine ?? 1;
-const annotatedLines = lines.map((line) => ({
-  ...line,
-  initialActive: line.lineNumber >= initialStart && line.lineNumber <= initialEnd,
-}));
+const maxLine = lines.length;
 
-const zoneShortLabels: Record<string, string> = {
-  frontmatter: 'Frontmatter',
-  'non-negotiables': 'Rules',
-  principles: 'Principles',
-  autonomy: 'Autonomy',
-  subagents: 'Subagents',
-  harness: 'Harness',
-};
+function clampedEnd(zone: PstackXRayZone): number {
+  return Math.min(zone.endLine, maxLine);
+}
 
-const quickJumps = [
-  {
-    id: 'explicit-only',
-    label: 'L4 · disable-model-invocation: true',
-    lineNumber: 4,
-    zoneId: 'frontmatter',
-  },
-  {
-    id: 'worker-kickoff',
-    label: 'L20 · worker.md',
-    lineNumber: 20,
-    zoneId: 'non-negotiables',
-  },
-  {
-    id: 'attack-premise',
-    label: 'L40 · Attack the Premise',
-    lineNumber: 40,
-    zoneId: 'principles',
-  },
-  {
-    id: 'prove-it-works',
-    label: 'L59 · Prove It Works',
-    lineNumber: 59,
-    zoneId: 'principles',
-  },
-  {
-    id: 'harness-map',
-    label: 'L102 · ## Harness',
-    lineNumber: 102,
-    zoneId: 'harness',
-  },
-] as const;
+function plainZoneLabel(zone: PstackXRayZone): string {
+  if (zone.label.toLowerCase().includes('frontmatter')) {
+    return 'Skill header card (Frontmatter)';
+  }
+  return zone.label.replace(/,\s*lines\s+\d+\s+to\s+\d+$/i, '');
+}
+
+function plainZoneSummary(zone: PstackXRayZone): string {
+  if (zone.label.toLowerCase().includes('frontmatter')) {
+    return 'Every skill file starts with a tiny header block between two --- dashes (called "frontmatter"). It gives the skill a name, tells the AI when to open it, and sets disable-model-invocation: true so it only runs when you type /poteto-mode.';
+  }
+  return zone.summary;
+}
+
+function sliceExcerpt(startLine: number, endLine: number): PstackModeLine[] {
+  return lines.filter((line) => line.lineNumber >= startLine && line.lineNumber <= Math.min(endLine, maxLine));
+}
 ---
 
-<section class="pstack-xray-wrap" aria-label="Interactive poteto-mode/SKILL.md source inspector">
-  <div class="pstack-xray-strip-wrap">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Inspect poteto-mode/SKILL.md zones" data-pstack-xray-tablist>
-      {zones.map((zone, idx) => (
-        <button
-          type="button"
-          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
-          role="tab"
-          id={`pstack-xray-tab-${zone.id}`}
-          aria-controls={`pstack-xray-panel-${zone.id}`}
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          data-pstack-xray-tab={zone.id}
-          data-pstack-start-line={zone.startLine}
-          data-pstack-end-line={zone.endLine}
-        >
-          {zoneShortLabels[zone.id] || zone.label}
-        </button>
-      ))}
-    </div>
-  </div>
-
-  <div class="pstack-xray-jumps" id="pstack-xray-jumps" role="group" aria-label="Show me where inside poteto-mode/SKILL.md">
-    <span class="pstack-xray-jumps-label">Show me where</span>
-    <div class="pstack-xray-jump-list">
-      {quickJumps.map((jump) => (
-        <button
-          type="button"
-          class="ks-button ks-button-secondary ks-button-compact pstack-xray-jump-btn"
-          id={`pstack-xray-jump-${jump.id}`}
-          data-pstack-jump-line={jump.lineNumber}
-          data-pstack-jump-zone={jump.zoneId}
-          aria-pressed="false"
-        >
-          {jump.label}
-        </button>
-      ))}
-    </div>
-  </div>
-
-  <div class="pstack-xray-grid">
-    <div class="paper-well pstack-xray-code-pane" aria-label="Source lines from poteto-mode/SKILL.md">
-      <div class="pstack-xray-code-head">
-        <span class="mono pstack-xray-filename">poteto-mode/SKILL.md</span>
-        <span class="mono small-copy">{lines.length} lines total</span>
-      </div>
-      <div class="pstack-xray-lines" id="pstack-xray-lines">
-        {annotatedLines.map((line) => (
-          <div
-            class={`pstack-xray-line${line.initialActive ? ' is-highlighted' : ''}`}
-            data-pstack-line-number={line.lineNumber}
+<div class="bm-xray" data-mode-xray>
+  <div class="bm-xray-top">
+    <div class="bm-xray-zones" role="tablist" aria-label="Sections inside poteto-mode/SKILL.md" data-xray-tablist>
+      {zones.map((zone, idx) => {
+        const end = clampedEnd(zone);
+        return (
+          <button
+            type="button"
+            class={`bm-xray-chip${idx === 0 ? ' is-active' : ''}`}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-xray-zone={zone.id}
+            data-start={zone.startLine}
+            data-end={end}
           >
-            <span class="pstack-xray-mark" aria-hidden="true"></span>
-            <span class="pstack-xray-num mono tabular">{line.lineNumber}</span>
-            <span class="pstack-xray-text mono">{line.text || ' '}</span>
+            <span class="bm-mono bm-tabular bm-chip-lines">L{zone.startLine}–{end}</span>
+            <span>{plainZoneLabel(zone)}</span>
+          </button>
+        );
+      })}
+    </div>
+
+    <button type="button" class="bm-btn bm-btn-secondary bm-btn-sm" data-xray-full-toggle aria-pressed="false">
+      Show all {lines.length} lines
+    </button>
+  </div>
+
+  <div class="bm-xray-grid">
+    <div class="bm-xray-guide">
+      {zones.map((zone, idx) => {
+        const end = clampedEnd(zone);
+        return (
+          <div class="bm-xray-note" data-xray-note={zone.id} hidden={idx !== 0}>
+            <div class="bm-xray-note-head">
+              <h3>{plainZoneLabel(zone)}</h3>
+              <span class="bm-pill bm-pill-yellow bm-tabular">Lines {zone.startLine}–{end}</span>
+            </div>
+
+            <p class="bm-copy">{plainZoneSummary(zone)}</p>
+
+          <div class="bm-xray-callouts">
+            <div class="bm-xray-box">
+              <p class="bm-xray-box-label">Why this section exists</p>
+              <p class="bm-small">{zone.whyPotetoDoesIt}</p>
+            </div>
+              <div class="bm-xray-box bm-xray-box-lesson">
+                <p class="bm-xray-box-label">Copy this pattern in your own skill</p>
+                <p class="bm-small">{zone.lessonForYourSkills}</p>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
+    <div class="bm-xray-code-pane">
+      <div class="bm-xray-code-head">
+        <span class="bm-mono">poteto-mode/SKILL.md</span>
+        <span class="bm-mono bm-tabular bm-xray-mode-label" data-xray-mode-label>Focused section view</span>
+      </div>
+
+      <div class="bm-xray-lines" data-xray-focused>
+        {zones.map((zone, idx) => (
+          <div class="bm-xray-excerpt" data-xray-excerpt={zone.id} hidden={idx !== 0}>
+            {sliceExcerpt(zone.startLine, zone.endLine).map((line) => (
+              <div class="bm-code-line is-highlighted">
+                <span class="bm-line-num bm-mono bm-tabular">{line.lineNumber}</span>
+                <span class="bm-line-text bm-mono">{line.text || ' '}</span>
+              </div>
+            ))}
           </div>
         ))}
       </div>
-    </div>
 
-    <div class="pstack-xray-notes-pane">
-      {zones.map((zone, idx) => (
-        <article
-          class="paper-panel pstack-xray-note"
-          role="tabpanel"
-          id={`pstack-xray-panel-${zone.id}`}
-          aria-labelledby={`pstack-xray-tab-${zone.id}`}
-          data-pstack-xray-panel={zone.id}
-          hidden={idx !== 0}
-        >
-          <h3 class="pstack-xray-note-title">{zone.label}</h3>
-          <p>{zone.summary}</p>
-
-          <div class="pstack-xray-callout">
-            <h4 class="pstack-xray-subhead">Why poteto writes it this way</h4>
-            <p class="small-copy">{zone.whyPotetoDoesIt}</p>
-          </div>
-
-          <div class="pstack-xray-callout">
-            <h4 class="pstack-xray-subhead">What to copy for your own mode skill</h4>
-            <p class="small-copy">{zone.lessonForYourSkills}</p>
-          </div>
-        </article>
-      ))}
+      <div class="bm-xray-lines bm-xray-lines-full" data-xray-full hidden>
+        {lines.map((line) => (
+          <button
+            type="button"
+            class="bm-code-line bm-code-line-btn"
+            data-line-number={line.lineNumber}
+          >
+            <span class="bm-line-num bm-mono bm-tabular">{line.lineNumber}</span>
+            <span class="bm-line-text bm-mono">{line.text || ' '}</span>
+          </button>
+        ))}
+      </div>
     </div>
   </div>
-</section>
-
-<style>
-  .pstack-xray-wrap {
-    margin-top: 24px;
-    display: grid;
-    gap: 16px;
-  }
-
-  .pstack-xray-jumps {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 14px;
-  }
-
-  .pstack-xray-jumps-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-text-muted);
-    white-space: nowrap;
-  }
-
-  .pstack-xray-jump-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .pstack-xray-jump-btn {
-    font-family: var(--ks-mono);
-  }
-
-  .pstack-xray-jump-btn[aria-pressed='true'] {
-    border-color: var(--ks-patina-deep);
-    color: var(--ks-patina-deep);
-    background: var(--ks-paper);
-  }
-
-  .pstack-xray-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    gap: 20px;
-    align-items: start;
-  }
-
-  @media (max-width: 900px) {
-    .pstack-xray-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .pstack-xray-code-pane {
-    min-width: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .pstack-xray-notes-pane {
-    min-width: 0;
-  }
-
-  @media (min-width: 901px) {
-    .pstack-xray-notes-pane {
-      position: sticky;
-      top: 86px;
-    }
-  }
-
-  .pstack-xray-code-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--ks-rule);
-    background: var(--ks-paper-raised);
-  }
-
-  .pstack-xray-filename {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-patina-deep);
-  }
-
-  .pstack-xray-lines {
-    position: relative;
-    max-height: 480px;
-    overflow: auto;
-    padding: 12px 0;
-    font-size: 0.8125rem;
-    line-height: 1.62;
-  }
-
-  .pstack-xray-line {
-    display: grid;
-    grid-template-columns: 10px 36px minmax(0, 1fr);
-    align-items: start;
-    gap: 8px;
-    padding: 4px 16px;
-    background: transparent;
-    color: var(--ks-text-muted);
-    cursor: pointer;
-    transition: color var(--ks-quick) var(--ks-ease), background-color var(--ks-quick) var(--ks-ease);
-  }
-
-  .pstack-xray-line:hover {
-    color: var(--ks-ink);
-  }
-
-  .pstack-xray-mark {
-    width: 6px;
-    height: 6px;
-    margin-top: 7px;
-    border-radius: 50%;
-    background: transparent;
-  }
-
-  .pstack-xray-line.is-highlighted {
-    color: var(--ks-ink);
-    font-weight: 600;
-  }
-
-  .pstack-xray-line.is-highlighted .pstack-xray-mark {
-    background: var(--ks-kinpaku);
-    box-shadow: var(--ks-led);
-  }
-
-  .pstack-xray-line.is-pinned {
-    background: var(--ks-patina-wash);
-    color: var(--ks-ink);
-    font-weight: 600;
-  }
-
-  .pstack-xray-line.is-pinned .pstack-xray-mark {
-    background: var(--ks-kinpaku);
-    box-shadow: 0 0 0 2px var(--ks-patina-deep), var(--ks-led);
-  }
-
-  .pstack-xray-num {
-    text-align: right;
-    color: var(--ks-text-faint);
-    user-select: none;
-  }
-
-  .pstack-xray-line.is-highlighted .pstack-xray-num,
-  .pstack-xray-line.is-pinned .pstack-xray-num {
-    color: var(--ks-patina-deep);
-    font-weight: 700;
-  }
-
-  .pstack-xray-text {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .pstack-xray-note-title {
-    margin-top: 0;
-    margin-bottom: 10px;
-    font-size: 1.25rem;
-  }
-
-  .pstack-xray-callout {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid var(--ks-rule);
-  }
-
-  .pstack-xray-subhead {
-    margin: 0 0 6px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-ink);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pstack-xray-line {
-      transition: none;
-    }
-  }
-</style>
+</div>
 
 <script>
   import { setupTablist } from '../../../platform/controls';
 
-  const xrayTablist = document.querySelector('[data-pstack-xray-tablist]');
-  const xrayPanels = document.querySelectorAll<HTMLElement>('[data-pstack-xray-panel]');
-  const xrayLines = document.querySelectorAll<HTMLElement>('[data-pstack-line-number]');
-  const linesContainer = document.getElementById('pstack-xray-lines');
-  const xrayButtons = Array.from(xrayTablist?.querySelectorAll<HTMLButtonElement>('[data-pstack-xray-tab]') || []);
-  const jumpButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pstack-jump-line]'));
+  document.querySelectorAll<HTMLElement>('[data-mode-xray]').forEach((root) => {
+    const tablist = root.querySelector<HTMLElement>('[data-xray-tablist]');
+    const zoneBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-xray-zone]'));
+    const notes = Array.from(root.querySelectorAll<HTMLElement>('[data-xray-note]'));
+    const excerpts = Array.from(root.querySelectorAll<HTMLElement>('[data-xray-excerpt]'));
+    const focusedPane = root.querySelector<HTMLElement>('[data-xray-focused]');
+    const fullPane = root.querySelector<HTMLElement>('[data-xray-full]');
+    const fullToggle = root.querySelector<HTMLButtonElement>('[data-xray-full-toggle]');
+    const modeLabel = root.querySelector<HTMLElement>('[data-xray-mode-label]');
+    const fullLineBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-line-number]'));
 
-  let pendingPinLine: number | null = null;
+    let activeZone = zoneBtns[0]?.dataset.xrayZone || '';
+    let showFull = false;
 
-  function syncJumpButtons(pinnedLine: number | null) {
-    jumpButtons.forEach((btn) => {
-      const match = pinnedLine !== null && Number(btn.dataset.pstackJumpLine) === pinnedLine;
-      btn.setAttribute('aria-pressed', match ? 'true' : 'false');
-    });
-  }
+    const zoneRanges = zoneBtns.map((btn) => ({
+      id: btn.dataset.xrayZone || '',
+      start: Number(btn.dataset.start || '1'),
+      end: Number(btn.dataset.end || '1'),
+    }));
 
-  setupTablist(xrayTablist, (btn) => {
-    const targetId = btn.dataset.pstackXrayTab;
-    const startLine = Number(btn.dataset.pstackStartLine);
-    const endLine = Number(btn.dataset.pstackEndLine);
-    const pinTarget = pendingPinLine;
-    pendingPinLine = null;
+    function selectZone(id: string, scrollFullLine = false) {
+      activeZone = id;
+      const range = zoneRanges.find((z) => z.id === id) || zoneRanges[0];
 
-    xrayPanels.forEach((panel) => {
-      panel.hidden = panel.dataset.pstackXrayPanel !== targetId;
-    });
+      zoneBtns.forEach((btn) => {
+        const isCurrent = btn.dataset.xrayZone === id;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-selected', String(isCurrent));
+      });
 
-    let firstHighlighted: HTMLElement | null = null;
-    let pinnedRow: HTMLElement | null = null;
+      notes.forEach((note) => {
+        note.hidden = note.dataset.xrayNote !== id;
+      });
 
-    xrayLines.forEach((row) => {
-      const num = Number(row.dataset.pstackLineNumber);
-      const active = num >= startLine && num <= endLine;
-      const pinned = pinTarget !== null && num === pinTarget;
-      row.classList.toggle('is-highlighted', active);
-      row.classList.toggle('is-pinned', pinned);
-      if (active && !firstHighlighted) {
-        firstHighlighted = row;
+      excerpts.forEach((ex) => {
+        ex.hidden = ex.dataset.xrayExcerpt !== id;
+      });
+
+      fullLineBtns.forEach((lineBtn) => {
+        const n = Number(lineBtn.dataset.lineNumber || '0');
+        const inRange = range && n >= range.start && n <= range.end;
+        lineBtn.classList.toggle('is-highlighted', Boolean(inRange));
+      });
+
+      if (scrollFullLine && showFull && range) {
+        const firstLine = fullLineBtns.find((b) => Number(b.dataset.lineNumber) === range.start);
+        firstLine?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      if (pinned) {
-        pinnedRow = row;
+    }
+
+    function updateViewMode() {
+      if (focusedPane) focusedPane.hidden = showFull;
+      if (fullPane) fullPane.hidden = !showFull;
+      if (fullToggle) {
+        fullToggle.setAttribute('aria-pressed', String(showFull));
+        fullToggle.textContent = showFull
+          ? 'Back to focused view'
+          : `Show all ${fullLineBtns.length} lines`;
       }
-    });
+      if (modeLabel) {
+        modeLabel.textContent = showFull ? `Full file (${fullLineBtns.length} lines)` : 'Focused section view';
+      }
+      selectZone(activeZone, showFull);
+    }
 
-    syncJumpButtons(pinTarget);
-
-    const scrollTarget = pinnedRow || firstHighlighted;
-    if (scrollTarget && linesContainer) {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const offsetTop = (scrollTarget as HTMLElement).offsetTop;
-      linesContainer.scrollTo({
-        top: Math.max(0, offsetTop - (pinnedRow ? 48 : 20)),
-        behavior: reduced ? 'auto' : 'smooth',
+    if (tablist) {
+      setupTablist(tablist, (tab) => {
+        if (tab.dataset.xrayZone) selectZone(tab.dataset.xrayZone, showFull);
       });
     }
-  });
 
-  jumpButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const lineNum = Number(btn.dataset.pstackJumpLine);
-      const zoneId = btn.dataset.pstackJumpZone;
-      const matchingTab =
-        xrayButtons.find((tab) => tab.dataset.pstackXrayTab === zoneId) ||
-        xrayButtons.find((tab) => {
-          const s = Number(tab.dataset.pstackStartLine);
-          const e = Number(tab.dataset.pstackEndLine);
-          return lineNum >= s && lineNum <= e;
-        });
-      if (!matchingTab) return;
-      pendingPinLine = lineNum;
-      matchingTab.click();
+    fullToggle?.addEventListener('click', () => {
+      showFull = !showFull;
+      updateViewMode();
     });
-  });
 
-  xrayLines.forEach((row) => {
-    row.addEventListener('click', () => {
-      const lineNum = Number(row.dataset.pstackLineNumber);
-      const matchingTab = xrayButtons.find((btn) => {
-        const s = Number(btn.dataset.pstackStartLine);
-        const e = Number(btn.dataset.pstackEndLine);
-        return lineNum >= s && lineNum <= e;
+    fullLineBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const n = Number(btn.dataset.lineNumber || '1');
+        const match = zoneRanges.find((z) => n >= z.start && n <= z.end);
+        if (match) selectZone(match.id, false);
       });
-      if (!matchingTab) return;
-      pendingPinLine = lineNum;
-      matchingTab.click();
     });
+
+    selectZone(activeZone, false);
   });
 </script>
+
+<style>
+  .bm-xray {
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-lg);
+    overflow: hidden;
+  }
+
+  .bm-xray-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    background: var(--bm-sky-soft);
+    border-bottom: 1.5px solid var(--bm-keyline);
+  }
+
+  .bm-xray-zones {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .bm-xray-chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--bm-sheet);
+    color: var(--bm-ink);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-xs);
+    font-family: var(--bm-font);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--bm-fast) var(--bm-ease), color var(--bm-fast) var(--bm-ease);
+  }
+
+  .bm-xray-chip:hover {
+    background: var(--bm-yellow-soft);
+  }
+
+  .bm-xray-chip.is-active {
+    background: var(--bm-red);
+    color: var(--bm-sheet);
+    font-weight: 700;
+  }
+
+  .bm-chip-lines {
+    font-size: 0.72rem;
+    opacity: 0.78;
+  }
+
+  .bm-xray-chip.is-active .bm-chip-lines {
+    opacity: 0.95;
+  }
+
+  .bm-xray-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.45fr) minmax(0, 0.55fr);
+  }
+
+  .bm-xray-guide {
+    padding: 22px 24px;
+    border-right: 1px solid var(--bm-line);
+  }
+
+  .bm-xray-note {
+    display: grid;
+    gap: 14px;
+  }
+
+  .bm-xray-note[hidden] {
+    display: none;
+  }
+
+  .bm-xray-note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bm-xray-note-head h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .bm-xray-callouts {
+    display: grid;
+    gap: 10px;
+  }
+
+  .bm-xray-box {
+    padding: 12px 14px;
+    background: var(--bm-sheet-tint);
+    border: 1px solid var(--bm-line-strong);
+    border-radius: var(--bm-radius-xs);
+    display: grid;
+    gap: 4px;
+  }
+
+  .bm-xray-box-lesson {
+    background: var(--bm-green-wash);
+    border-color: oklch(40.5% 0.105 152 / 0.35);
+  }
+
+  .bm-xray-box-label {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--bm-ink);
+  }
+
+  .bm-xray-code-pane {
+    background: var(--bm-code-bg);
+    color: var(--bm-code-ink);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .bm-xray-code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--bm-code-rule);
+    font-size: 0.78rem;
+    color: var(--bm-code-accent);
+  }
+
+  .bm-xray-mode-label {
+    color: var(--bm-code-muted);
+  }
+
+  .bm-xray-lines {
+    padding: 10px 0;
+    max-height: 410px;
+    overflow: auto;
+  }
+
+  .bm-xray-lines[hidden],
+  .bm-xray-excerpt[hidden] {
+    display: none;
+  }
+
+  .bm-code-line {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px;
+    padding: 3px 14px;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    width: 100%;
+    text-align: left;
+  }
+
+  .bm-code-line-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--bm-code-muted);
+    cursor: pointer;
+  }
+
+  .bm-code-line-btn:hover {
+    color: var(--bm-code-ink);
+  }
+
+  .bm-code-line.is-highlighted {
+    color: var(--bm-code-ink);
+  }
+
+  .bm-line-num {
+    color: var(--bm-code-muted);
+    text-align: right;
+    user-select: none;
+  }
+
+  .bm-code-line.is-highlighted .bm-line-num {
+    color: var(--bm-code-accent);
+    font-weight: 700;
+  }
+
+  .bm-line-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  @media (max-width: 920px) {
+    .bm-xray-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .bm-xray-guide {
+      border-right: 0;
+      border-bottom: 1px solid var(--bm-line);
+    }
+  }
+</style>

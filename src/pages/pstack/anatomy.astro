@@ -14,162 +14,222 @@ const harnessSectionPeek = pstack.modeLines
   .join('\n');
 
 const sections = [
-  { id: 'four-layers', label: 'Four layers' },
-  { id: 'model-budget', label: 'Model budget simulator' },
-  { id: 'mode-xray', label: 'poteto-mode X-ray' },
-  { id: 'harness-map', label: 'Six coding tools' },
+  { id: 'four-layers', label: '4-brick cutaway' },
+  { id: 'mode-xray', label: 'Inside SKILL.md' },
+  { id: 'model-budget', label: 'Pick your AI app' },
+  { id: 'harness-map', label: 'Works in 6 tools' },
 ];
 ---
 
 <BaseLayout
-  title="Anatomy: How pstack Is Built | pstack Field Guide"
-  description={`Inside pstack's four-layer architecture: ${pstack.counts.modeLines}-line poteto-mode router, ${pstack.counts.playbooks} playbooks, ${pstack.counts.workflowSkills} workflow skills, and ${pstack.counts.principles} principles.`}
+  title="Bag 2: How Skills Work Inside | pstack Field Guide"
+  description="Snap pstack's four layers together in an interactive cutaway, read a plain-English tour of SKILL.md, and see how one skill folder works across six AI apps."
   currentPath="pstack/anatomy"
-  chapterLabel="Chapter 1 of 3"
-  readingTime="6 min read"
+  chapterLabel="Bag 2 of 4"
+  readingTime="5 min"
   sections={sections}
-  prev={{ href: 'pstack', label: 'Overview: What and why' }}
-  next={{ href: 'pstack/playbook', label: 'Chapter 2: Playbook and skills' }}
+  prev={{ href: 'pstack', label: 'Bag 1: What & Why' }}
+  next={{ href: 'pstack/playbook', label: 'Bag 3: Daily playbook & starter kit' }}
 >
-  <section class="hero-band">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <h1>Inside pstack's four-layer architecture</h1>
-        <p class="lead">
-          Pasting every rule, playbook, and review prompt into one file fills the context window before work starts. pstack keeps {pstack.counts.modeLines} lines in <code>poteto-mode/SKILL.md</code> and loads playbooks, multi-model panels, and principle skills only when a step needs them.
+  <section class="bm-spread bm-spread-hero">
+    <div class="bm-shell">
+      <div class="bm-chapter-open">
+        <h1>How a skill folder works under the hood</h1>
+        <p class="bm-lead">
+          You do not need to write code to build or understand a skill. Every skill in <code>pstack</code> is a plain Markdown file organized into four small bricks so your AI loads only the piece it needs right now.
         </p>
       </div>
+    </div>
+  </section>
 
-      <aside class="paper-panel chapter-plate" aria-label="pstack layer breakdown">
-        <div class="plate-head">
-          <p class="plate-title">Layer breakdown</p>
-          <span class="ks-tag ks-tag-status">
-            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-            4 layers
-          </span>
+  <section class="bm-spread bm-spread-tint" id="four-layers">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline bm-step-inline-red">01</span>Snap the four layers together</h2>
+          <p class="bm-copy">
+            Click each brick on the left to see its plain-English role, what files live inside it, and an actual snippet from the kit.
+          </p>
         </div>
-        <dl class="plate-rows">
-          <div class="plate-row">
-            <dt>Layer 1: Mode</dt>
-            <dd class="mono tabular">{pstack.counts.modeLines} lines · 12-line worker</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Layer 2: Playbooks</dt>
-            <dd class="mono tabular">{pstack.counts.playbooks} task checklists</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Layer 3: Skills &amp; Panels</dt>
-            <dd class="mono tabular">{pstack.counts.workflowSkills} workflow skills</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Layer 4: Principles</dt>
-            <dd class="mono tabular">{pstack.counts.principles} leaf rules</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Model config</dt>
-            <dd class="mono tabular">{pstack.counts.rolesConfigured} per-role slots</dd>
-          </div>
-        </dl>
-      </aside>
+      </div>
+      <PstackArchMap layers={pstack.layers} counts={pstack.counts} />
     </div>
   </section>
 
-  <section class="section-band" id="four-layers">
-    <h2>Interactive map of all four layers</h2>
-    <p>
-      Select a pill tab or click any node in the diagram to inspect the analogy, files, and real source snippet for that layer.
-    </p>
-    <PstackArchMap layers={pstack.layers} counts={pstack.counts} />
-  </section>
-
-  <section class="section-band" id="model-budget">
-    <h2>Model budget simulator for /setup-pstack</h2>
-    <p>
-      Pick a reasoning budget and target tool below to see how <code>/setup-pstack</code> resolves all {pstack.counts.rolesConfigured} roles, keeps Opus 5.5 on <code>-fast</code>, omits <code>auto</code> from cross-vendor judging, and writes the settings file.
-    </p>
-    <ModelBudgetSimulator
-      roles={pstack.modelRoles}
-      presets={pstack.budgetPresets}
-      harnesses={pstack.harnessConfigs}
-    />
-  </section>
-
-  <section class="section-band" id="mode-xray">
-    <h2>Inside poteto-mode/SKILL.md line by line</h2>
-    <p>
-      Here are all {pstack.modeLines.length} lines of <code>poteto-mode/SKILL.md</code>. Click any zone button or click a line in the code box to read why poteto puts each rule where it sits.
-    </p>
-    <PotetoModeXRay lines={pstack.modeLines} zones={pstack.xrayZones} />
-  </section>
-
-  <section class="section-band" id="harness-map">
-    <h2>How one skill folder maps across six AI coding tools</h2>
-    <p>
-      pstack was written in Cursor first. The Harness section near the end of <code>poteto-mode/SKILL.md</code> maps Cursor calls, settings files, question dialogs, and transcript paths to five other tools without duplicating the core skills.
-    </p>
-
-    <div class="pstack-harness-table-wrap">
-      <table class="pstack-harness-table">
-        <thead>
-          <tr>
-            <th scope="col">Coding tool</th>
-            <th scope="col">Model settings path</th>
-            <th scope="col">Subagent call</th>
-            <th scope="col">Skills folder</th>
-            <th scope="col">Ask tool</th>
-            <th scope="col">Async and fallback note</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pstack.harnessRows.map((row) => (
-            <tr>
-              <td><strong>{row.tool}</strong></td>
-              <td><code>{row.settingsPath}</code></td>
-              <td class="mono small-copy">{row.subagentCall}</td>
-              <td><code>{row.skillsFolder}</code></td>
-              <td class="mono small-copy">{row.askTool}</td>
-              <td class="small-copy">{row.asyncNote}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  <section class="bm-spread" id="mode-xray">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline">02</span>Plain-English tour of a real SKILL.md</h2>
+          <p class="bm-copy">
+            Here is the actual router file (<code>poteto-mode/SKILL.md</code>) broken into plain-English sections. Read the focused pieces first, or open all {pstack.modeLines.length} lines whenever you are curious.
+          </p>
+        </div>
+        <span class="bm-parts-box">REAL FILE · {pstack.modeLines.length} LINES</span>
+      </div>
+      <PotetoModeXRay lines={pstack.modeLines} zones={pstack.xrayZones} />
     </div>
+  </section>
 
-    <FilePeek
-      filePath="poteto-mode/SKILL.md (Harness section, lines 102 to 114)"
-      note="Translation table inside poteto-mode/SKILL.md letting portable playbooks execute across Cursor, Claude Code, Codex CLI, OpenCode, Antigravity, and Pi."
-      code={harnessSectionPeek}
-    />
+  <section class="bm-spread bm-spread-tint" id="model-budget">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline">03</span>Pick your AI app and speed budget</h2>
+          <p class="bm-copy">
+            Running <code>/setup-pstack</code> writes one small preference file so heavy tasks use deeper reasoning and routine edits stay fast. Preview what it writes for your app below.
+          </p>
+        </div>
+      </div>
+      <ModelBudgetSimulator
+        roles={pstack.modelRoles}
+        presets={pstack.budgetPresets}
+        harnesses={pstack.harnessConfigs}
+      />
+    </div>
+  </section>
+
+  <section class="bm-spread" id="harness-map">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline">04</span>Write a skill once, run it in six AI apps</h2>
+          <p class="bm-copy">
+            Skills are portable Markdown. A short translation note at the bottom of <code>poteto-mode/SKILL.md</code> tells each AI app where to save settings and how to launch helpers.
+          </p>
+        </div>
+      </div>
+
+      <div class="bm-tools-grid">
+        {pstack.harnessRows.map((row) => (
+          <article class="bm-tool-card">
+            <h3>{row.tool}</h3>
+            <dl class="bm-tool-dl">
+              <div>
+                <dt>Skills folder</dt>
+                <dd><code>{row.skillsFolder}</code></dd>
+              </div>
+              <div>
+                <dt>Settings file</dt>
+                <dd><code>{row.settingsPath}</code></dd>
+              </div>
+              <div>
+                <dt>Helper tool</dt>
+                <dd><code>{row.subagentCall}</code></dd>
+              </div>
+            </dl>
+            <p class="bm-small">{row.asyncNote}</p>
+          </article>
+        ))}
+      </div>
+
+      <FilePeek
+        filePath="poteto-mode/SKILL.md (Harness mapping)"
+        note="These 13 lines let the exact same skill files run across Cursor, Claude Code, Codex, OpenCode, Pi, and Antigravity."
+        code={harnessSectionPeek}
+      />
+    </div>
   </section>
 </BaseLayout>
 
 <style>
-  .pstack-harness-table-wrap {
-    margin-top: 20px;
-    overflow-x: auto;
+  .bm-chapter-open {
+    display: grid;
+    gap: 12px;
+    max-width: 68ch;
   }
 
-  .pstack-harness-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: 0.875rem;
-    background: var(--ks-paper-raised);
-    border-top: 1px solid var(--ks-rule);
+  .bm-chapter-open h1 {
+    margin: 0;
   }
 
-  .pstack-harness-table th,
-  .pstack-harness-table td {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--ks-rule);
-    vertical-align: top;
+  .bm-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-md);
+    overflow: hidden;
   }
 
-  .pstack-harness-table th {
-    font-family: var(--ks-mono);
-    font-size: 0.75rem;
+  .bm-tool-card {
+    padding: 18px 20px;
+    border-right: 1px solid var(--bm-line);
+    border-bottom: 1px solid var(--bm-line);
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .bm-tool-card:nth-child(3n) {
+    border-right: 0;
+  }
+
+  .bm-tool-card:nth-last-child(-n + 3) {
+    border-bottom: 0;
+  }
+
+  .bm-tool-card h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .bm-tool-dl {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    font-size: 0.82rem;
+  }
+
+  .bm-tool-dl > div {
+    display: grid;
+    gap: 2px;
+  }
+
+  .bm-tool-dl dt {
+    color: var(--bm-muted);
     font-weight: 600;
-    color: var(--ks-text-muted);
-    background: var(--ks-paper-deep);
+  }
+
+  .bm-tool-dl dd {
+    margin: 0;
+    word-break: break-all;
+  }
+
+  @media (max-width: 960px) {
+    .bm-tools-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bm-tool-card:nth-child(3n) {
+      border-right: 1px solid var(--bm-line);
+    }
+
+    .bm-tool-card:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .bm-tool-card:nth-last-child(-n + 3) {
+      border-bottom: 1px solid var(--bm-line);
+    }
+
+    .bm-tool-card:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .bm-tools-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .bm-tool-card {
+      border-right: 0 !important;
+      border-bottom: 1px solid var(--bm-line) !important;
+    }
+
+    .bm-tool-card:last-child {
+      border-bottom: 0 !important;
+    }
   }
 </style>

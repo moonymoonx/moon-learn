@@ -1,703 +1,794 @@
 ---
 import type { PstackComposerPreset } from '../data/pstack';
-import ButtonArrow from './ButtonArrow.astro';
 
 export interface Props {
   presets: PstackComposerPreset[];
 }
 
 const { presets } = Astro.props;
-const defaultPreset = presets[0];
+
+interface SkillTemplate {
+  id: string;
+  label: string;
+  name: string;
+  description: string;
+  steps: string;
+  guardrails: string[];
+  doneCheck: string;
+}
+
+const skillTemplates: SkillTemplate[] = [
+  {
+    id: 'writing-editor',
+    label: 'Writing editor',
+    name: 'plain-english-editor',
+    description: 'Use when rewriting messy notes, emails, or project updates into short, clear English.',
+    steps: [
+      'Read the draft and restate the single main point in one line.',
+      'Cut filler words, buzzwords, and passive sentences.',
+      'Lead with the decision or action the reader needs to take.',
+    ].join('\n'),
+    guardrails: ['no-guess', 'plain-prose', 'stay-scoped'],
+    doneCheck: 'Confirm every fact from the original draft stayed accurate and total length dropped by at least 25%.',
+  },
+  {
+    id: 'meeting-notes',
+    label: 'Meeting notes cleaner',
+    name: 'meeting-notes-cleaner',
+    description: 'Use when turning a raw meeting transcript or voice memo into decisions, owners, and next steps.',
+    steps: [
+      'Extract every concrete decision made in the meeting.',
+      'List each action item with one owner and a due date (mark "unassigned" if missing).',
+      'Separate open questions that still need an answer.',
+    ].join('\n'),
+    guardrails: ['no-guess', 'plain-prose', 'ask-irreversible'],
+    doneCheck: 'Every action item quotes who agreed to it in the notes, with zero invented dates or owners.',
+  },
+  {
+    id: 'bug-fixer',
+    label: 'Website bug fixer',
+    name: 'small-bug-fixer',
+    description: 'Use when fixing a visual or functional bug on a web page without breaking other screens.',
+    steps: [
+      'Reproduce the exact bug first and write down what you saw.',
+      'Find the smallest root cause instead of patching symptoms.',
+      'Check both desktop (1440px) and phone (390px) screens after the edit.',
+    ].join('\n'),
+    guardrails: ['no-guess', 'stay-scoped', 'ask-irreversible'],
+    doneCheck: 'Open the real page after fixing, verify the bug is gone, and confirm zero new errors.',
+  },
+  {
+    id: 'blank',
+    label: 'Start blank',
+    name: 'my-first-skill',
+    description: '',
+    steps: '',
+    guardrails: ['no-guess'],
+    doneCheck: '',
+  },
+];
+
+const guardrailOptions = [
+  { id: 'no-guess', label: 'Never guess without reading the real file or notes first.' },
+  { id: 'plain-prose', label: 'Keep replies short, plain, and free of corporate buzzwords.' },
+  { id: 'stay-scoped', label: 'Touch only what the task asks for; leave unrelated files alone.' },
+  { id: 'ask-irreversible', label: 'Pause and ask before deleting, publishing, or sending anything irreversible.' },
+];
+
+const dropTargets = [
+  { id: 'cursor', label: 'Cursor', pathPrefix: '.cursor/skills/' },
+  { id: 'claude', label: 'Claude Code', pathPrefix: '.claude/skills/' },
+  { id: 'codex', label: 'Codex CLI', pathPrefix: '.agents/skills/' },
+  { id: 'antigravity', label: 'Antigravity', pathPrefix: '.agents/skills/' },
+];
 ---
 
-<section class="pstack-composer-wrap" aria-label="Interactive pstack prompt composer and critique lab">
-  <div class="pstack-composer-top">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Choose task preset" data-pstack-composer-tablist>
-      {presets.map((preset, idx) => (
-        <button
-          type="button"
-          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
-          role="tab"
-          id={`pstack-composer-tab-${preset.id}`}
-          aria-controls="pstack-composer-tabpanel"
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          data-pstack-preset-id={preset.id}
-        >
-          {preset.label}
-        </button>
-      ))}
+<div class="bm-builder" data-skill-builder>
+  <div class="bm-builder-top">
+    <div class="bm-seg-bar" role="tablist" aria-label="Builder mode" data-builder-mode-tabs>
+      <button type="button" class="bm-seg-btn bm-seg-btn-red" role="tab" aria-selected="true" data-builder-mode="skill">
+        Build Your Own SKILL.md
+      </button>
+      <button type="button" class="bm-seg-btn" role="tab" aria-selected="false" data-builder-mode="prompt">
+        Practice a /poteto-mode Prompt
+      </button>
     </div>
 
-    <div
-      class="ks-instrument-strip is-paper"
-      role="tablist"
-      aria-label="Compare weak and pstack prompts"
-      data-pstack-strength-tablist
-    >
-      <button
-        type="button"
-        class="ks-instrument-key is-active"
-        role="tab"
-        id="pstack-composer-strength-pstack"
-        aria-controls="pstack-composer-tabpanel"
-        aria-selected="true"
-        data-pstack-strength="pstack"
-      >
-        pstack prompt
-      </button>
-      <button
-        type="button"
-        class="ks-instrument-key"
-        role="tab"
-        id="pstack-composer-strength-weak"
-        aria-controls="pstack-composer-tabpanel"
-        aria-selected="false"
-        data-pstack-strength="weak"
-      >
-        Weak prompt
-      </button>
-    </div>
+    <span class="bm-parts-box">WORKS OFFLINE · READY TO DROP</span>
   </div>
 
-  <div
-    class="pstack-composer-grid"
-    id="pstack-composer-tabpanel"
-    role="tabpanel"
-    aria-labelledby={`pstack-composer-tab-${defaultPreset.id}`}
-  >
-    <form class="paper-panel pstack-composer-form" id="pstack-composer-form" onsubmit="return false;">
-      <h3 class="pstack-composer-form-title">Write goal, done check, and constraints</h3>
-
-      <div class="pstack-field-group">
-        <label class="pstack-field-label" for="pstack-composer-goal">Goal</label>
-        <textarea
-          id="pstack-composer-goal"
-          class="ks-input pstack-composer-textarea"
-          rows="2"
-          placeholder="Describe what needs to change"
-        >{defaultPreset.defaultGoal}</textarea>
-      </div>
-
-      <div class="pstack-field-group">
-        <label class="pstack-field-label" for="pstack-composer-check">Done check (pass or fail)</label>
-        <textarea
-          id="pstack-composer-check"
-          class="ks-input pstack-composer-textarea"
-          rows="2"
-          placeholder="Command, test, or observable output that proves done"
-        >{defaultPreset.defaultCheck}</textarea>
-      </div>
-
-      <fieldset class="pstack-constraint-fieldset">
-        <legend class="pstack-field-label">Real constraints</legend>
-
-        <label class="ks-checkbox">
-          <input type="checkbox" id="pstack-opt-repro" checked />
-          <span>Reproduce failure before editing</span>
-        </label>
-
-        <label class="ks-checkbox">
-          <input type="checkbox" id="pstack-opt-analyze" />
-          <span>Analyze only, zero code edits yet</span>
-        </label>
-
-        <label class="ks-checkbox">
-          <input type="checkbox" id="pstack-opt-decisions" />
-          <span>Log decisions in <code>decisions.tsv</code> (<code>/show-me-your-work</code>)</span>
-        </label>
-
-        <label class="ks-checkbox">
-          <input type="checkbox" id="pstack-opt-worktree" />
-          <span>Isolate changes in a fresh worktree</span>
-        </label>
-
-        <label class="ks-checkbox">
-          <input type="checkbox" id="pstack-opt-commit" />
-          <span>Pre-approve local commits</span>
-        </label>
-      </fieldset>
-    </form>
-
-    <div class="pstack-composer-output-col">
-      <div class="paper-well pstack-routing-box">
-        <div class="pstack-output-head">
-          <h3 class="pstack-output-title">Expected routing</h3>
-          <code class="pstack-routing-playbook" id="pstack-composer-playbook">{defaultPreset.routedPlaybook}</code>
-        </div>
-        <div class="pstack-routing-skills" id="pstack-composer-skills">
-          {defaultPreset.routedSkills.map((skill) => (
-            <span class="ks-tag ks-tag-status">
-              <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-              {skill}
-            </span>
-          ))}
-        </div>
-        <p class="small-copy pstack-routing-note" id="pstack-composer-note">{defaultPreset.note}</p>
-
-        <div class="pstack-quality-block">
-          <div class="pstack-quality-head">
-            <p class="pstack-quality-title">Prompt strength</p>
-            <span class="ks-tag ks-tag-status" id="pstack-composer-score" aria-live="polite">
-              <span class="ks-dot ks-dot-patina" data-score-dot aria-hidden="true"></span>
-              4/4 pstack-ready
-            </span>
-          </div>
-          <ul class="pstack-signal-list">
-            <li class="pstack-signal-row" id="pstack-composer-sig-target" data-signal-state="pass">
-              <span class="ks-dot ks-dot-patina" data-signal-dot aria-hidden="true"></span>
-              <span class="pstack-signal-text" data-signal-text>Concrete target. Goal names a specific change.</span>
-            </li>
-            <li class="pstack-signal-row" id="pstack-composer-sig-check" data-signal-state="pass">
-              <span class="ks-dot ks-dot-patina" data-signal-dot aria-hidden="true"></span>
-              <span class="pstack-signal-text" data-signal-text>Executable done check. Includes a verifiable pass signal.</span>
-            </li>
-            <li class="pstack-signal-row" id="pstack-composer-sig-choreo" data-signal-state="pass">
-              <span class="ks-dot ks-dot-patina" data-signal-dot aria-hidden="true"></span>
-              <span class="pstack-signal-text" data-signal-text>Goal over script. Playbook chooses the steps.</span>
-            </li>
-            <li class="pstack-signal-row" id="pstack-composer-sig-guards" data-signal-state="pass">
-              <span class="ks-dot ks-dot-patina" data-signal-dot aria-hidden="true"></span>
-              <span class="pstack-signal-text" data-signal-text>Guardrails aligned. Active constraints match the run mode.</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="paper-panel pstack-prompt-box">
-        <div class="pstack-output-head">
-          <h3 class="pstack-output-title">Prompt to paste</h3>
+  <!-- MODE 1: SKILL.md BRICK BUILDER -->
+  <div class="bm-builder-pane" data-builder-pane="skill">
+    <div class="bm-template-bar">
+      <span class="bm-small bm-template-label">Starter template:</span>
+      <div class="bm-template-btns" role="group" aria-label="Choose a starter skill template">
+        {skillTemplates.map((tpl, idx) => (
           <button
             type="button"
-            class="ks-button ks-button-primary ks-button-compact"
-            id="pstack-copy-composer-prompt"
+            class={`bm-tpl-btn${idx === 0 ? ' is-active' : ''}`}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            data-skill-template={tpl.id}
           >
-            <span data-copy-label>Copy prompt</span>
-            <ButtonArrow />
+            {tpl.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="bm-builder-grid">
+      <div class="bm-builder-form">
+        <div class="bm-brick-field">
+          <h3><span class="bm-step-inline bm-step-inline-red">01</span>Name &amp; Trigger</h3>
+          <p class="bm-small">Give your skill a short lowercase folder name and tell the AI exactly when to open it.</p>
+          <div class="bm-field-group">
+            <label class="bm-field-label" for="sb-name">Skill name (lowercase, hyphens only)</label>
+            <input id="sb-name" type="text" class="bm-input bm-mono" data-sb-name value={skillTemplates[0].name} />
+          </div>
+          <div class="bm-field-group">
+            <label class="bm-field-label" for="sb-desc">When should the AI load this skill?</label>
+            <textarea id="sb-desc" class="bm-textarea bm-textarea-sm" rows="2" data-sb-desc placeholder="Use when...">{skillTemplates[0].description}</textarea>
+          </div>
+        </div>
+
+        <div class="bm-brick-field">
+          <h3><span class="bm-step-inline">02</span>Ordered Steps</h3>
+          <p class="bm-small">Write 2 to 5 concrete steps (one per line) so the AI follows the same order every time.</p>
+          <label class="bm-field-label" for="sb-steps">Steps (one per line)</label>
+          <textarea id="sb-steps" class="bm-textarea" rows="4" data-sb-steps>{skillTemplates[0].steps}</textarea>
+        </div>
+
+        <div class="bm-brick-field">
+          <h3><span class="bm-step-inline">03</span>Guardrails ("Never do this")</h3>
+          <p class="bm-small">Pick the rules that stop the AI habits that annoy you most.</p>
+          <div class="bm-checks-list">
+            {guardrailOptions.map((g) => (
+              <label class="bm-check-row">
+                <input
+                  type="checkbox"
+                  class="bm-check-input"
+                  data-sb-guard={g.id}
+                  checked={skillTemplates[0].guardrails.includes(g.id)}
+                />
+                <span>{g.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div class="bm-brick-field">
+          <h3><span class="bm-step-inline">04</span>Proof Check ("Done means...")</h3>
+          <p class="bm-small">Name one observable check the AI must confirm before it says finished.</p>
+          <label class="bm-field-label" for="sb-done">How should the AI verify its work?</label>
+          <textarea id="sb-done" class="bm-textarea" rows="2" data-sb-done>{skillTemplates[0].doneCheck}</textarea>
+        </div>
+      </div>
+
+      <div class="bm-builder-output">
+        <div class="bm-readiness">
+          <div class="bm-readiness-head">
+            <span class="bm-readiness-title">4-BRICK QUALITY CHECK</span>
+            <span class="bm-pill bm-pill-green bm-tabular" data-sb-score>4 / 4 ready</span>
+          </div>
+          <div class="bm-readiness-pills">
+            <span class="bm-check-pill is-ok" data-sb-check="name">Valid name</span>
+            <span class="bm-check-pill is-ok" data-sb-check="desc">Clear trigger</span>
+            <span class="bm-check-pill is-ok" data-sb-check="steps">Concrete steps</span>
+            <span class="bm-check-pill is-ok" data-sb-check="done">Proof check</span>
+          </div>
+        </div>
+
+        <div class="bm-output-actions">
+          <button type="button" class="bm-btn bm-btn-primary" data-sb-download>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+              <path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10" />
+            </svg>
+            <span>Download SKILL.md</span>
+          </button>
+          <button type="button" class="bm-btn bm-btn-dark" data-sb-copy>
+            Copy SKILL.md
           </button>
         </div>
-        <pre class="pstack-prompt-pre"><code id="pstack-composer-output"></code></pre>
-        <p class="small-copy mono pstack-composer-summary" id="pstack-composer-summary" aria-live="polite"></p>
+
+        <pre class="bm-code-plate bm-skill-preview"><code data-sb-preview></code></pre>
+
+        <div class="bm-drop-box">
+          <p class="bm-drop-title">Where do I drop this file?</p>
+          <div class="bm-drop-tabs" role="tablist" aria-label="Choose where to save SKILL.md" data-drop-tabs>
+            {dropTargets.map((t, idx) => (
+              <button
+                type="button"
+                class={`bm-drop-btn${idx === 0 ? ' is-active' : ''}`}
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-drop-prefix={t.pathPrefix}
+                data-drop-label={t.label}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <p class="bm-small bm-drop-path">
+            Save the downloaded file at <code data-drop-fullpath>.cursor/skills/plain-english-editor/SKILL.md</code>, then mention it or type <code data-drop-slash>/plain-english-editor</code> in your next chat.
+          </p>
+        </div>
       </div>
     </div>
   </div>
-</section>
 
-<script type="application/json" id="pstack-composer-json" set:html={JSON.stringify(presets)}></script>
+  <!-- MODE 2: PROMPT COMPOSER -->
+  <div class="bm-builder-pane" data-builder-pane="prompt" hidden>
+    <div class="bm-template-bar">
+      <span class="bm-small bm-template-label">Task preset:</span>
+      <div class="bm-template-btns" role="group" aria-label="Choose a prompt preset">
+        {presets.map((preset, idx) => (
+          <button
+            type="button"
+            class={`bm-tpl-btn${idx === 0 ? ' is-active' : ''}`}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            data-prompt-preset={preset.id}
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+    </div>
 
-<style>
-  .pstack-composer-wrap {
-    margin-top: 24px;
-    display: grid;
-    gap: 18px;
-  }
+    <div class="bm-builder-grid">
+      <div class="bm-builder-form">
+        <div class="bm-brick-field">
+          <h3><span class="bm-step-inline bm-step-inline-red">01</span>Your Goal</h3>
+          <label class="bm-field-label" for="pm-goal">What should change?</label>
+          <textarea id="pm-goal" class="bm-textarea" rows="3" data-pm-goal>{presets[0]?.defaultGoal}</textarea>
+        </div>
 
-  .pstack-composer-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 16px;
-  }
+        <div class="bm-brick-field">
+          <h3><span class="bm-step-inline">02</span>Done Check</h3>
+          <label class="bm-field-label" for="pm-check">How will the AI prove it worked?</label>
+          <textarea id="pm-check" class="bm-textarea" rows="2" data-pm-check>{presets[0]?.defaultCheck}</textarea>
+        </div>
 
-  .pstack-composer-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: 20px;
-    align-items: start;
-  }
+        <div class="bm-brick-field">
+          <h3><span class="bm-step-inline">03</span>Extra Constraints</h3>
+          <div class="bm-checks-list">
+            <label class="bm-check-row">
+              <input type="checkbox" class="bm-check-input" data-pm-flag="Reproduce the issue first before editing any files." checked />
+              <span>Reproduce the issue first before editing</span>
+            </label>
+            <label class="bm-check-row">
+              <input type="checkbox" class="bm-check-input" data-pm-flag="Keep the diff small and explain changes in plain English." checked />
+              <span>Keep changes small and explain in plain English</span>
+            </label>
+            <label class="bm-check-row">
+              <input type="checkbox" class="bm-check-input" data-pm-flag="Do not push or merge without asking me first." />
+              <span>Do not push or merge without asking</span>
+            </label>
+          </div>
+        </div>
+      </div>
 
-  @media (max-width: 900px) {
-    .pstack-composer-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+      <div class="bm-builder-output">
+        <div class="bm-readiness">
+          <div class="bm-readiness-head">
+            <span class="bm-readiness-title">ROUTED CHECKLIST</span>
+            <span class="bm-pill bm-pill-sky" data-pm-playbook>{presets[0]?.routedPlaybook}</span>
+          </div>
+          <p class="bm-small" data-pm-note>{presets[0]?.note}</p>
+        </div>
 
-  .pstack-composer-form {
-    min-width: 0;
-    display: grid;
-    gap: 16px;
-  }
+        <div class="bm-output-actions">
+          <button type="button" class="bm-btn bm-btn-dark" data-pm-copy>
+            Copy /poteto-mode prompt
+          </button>
+        </div>
 
-  .pstack-composer-form-title {
-    margin: 0;
-  }
+        <pre class="bm-code-plate bm-skill-preview"><code data-pm-preview></code></pre>
+      </div>
+    </div>
+  </div>
 
-  .pstack-field-group {
-    display: grid;
-    gap: 6px;
-  }
-
-  .pstack-field-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-ink);
-  }
-
-  .pstack-composer-textarea {
-    width: 100%;
-    min-height: 4.5rem;
-    resize: vertical;
-    line-height: 1.5;
-    font-family: var(--ks-font);
-    font-size: 0.9375rem;
-  }
-
-  .pstack-constraint-fieldset {
-    border: 0;
-    margin: 4px 0 0;
-    padding: 0;
-    display: grid;
-    gap: 10px;
-  }
-
-  .pstack-constraint-fieldset legend {
-    margin-bottom: 4px;
-  }
-
-  .pstack-composer-output-col,
-  .pstack-routing-box,
-  .pstack-prompt-box {
-    min-width: 0;
-  }
-
-  .pstack-composer-output-col {
-    display: grid;
-    gap: 16px;
-  }
-
-  @media (min-width: 901px) {
-    .pstack-composer-output-col {
-      position: sticky;
-      top: 86px;
-    }
-  }
-
-  .pstack-output-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px 12px;
-    margin-bottom: 10px;
-  }
-
-  .pstack-output-title {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-  }
-
-  .pstack-routing-playbook {
-    color: var(--ks-patina-deep);
-    background: var(--ks-paper-raised);
-    border: 1px solid var(--ks-rule);
-  }
-
-  .pstack-routing-skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .pstack-routing-note {
-    margin: 0;
-    padding-top: 10px;
-    border-top: 1px solid var(--ks-rule);
-    color: var(--ks-text);
-  }
-
-  .pstack-quality-block {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid var(--ks-rule);
-    display: grid;
-    gap: 10px;
-  }
-
-  .pstack-quality-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 12px;
-  }
-
-  .pstack-quality-title {
-    margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--ks-ink);
-  }
-
-  .pstack-signal-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 8px;
-  }
-
-  .pstack-signal-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: 9px;
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--ks-text);
-  }
-
-  .pstack-signal-row .ks-dot {
-    margin-top: 0.42rem;
-  }
-
-  .pstack-signal-row[data-signal-state='warn'] .pstack-signal-text {
-    color: var(--ks-kinpaku-deep);
-  }
-
-  .pstack-prompt-pre {
-    white-space: pre-wrap;
-    word-break: break-word;
-    max-height: 440px;
-  }
-
-  .pstack-composer-summary {
-    margin: 12px 0 0;
-    padding-top: 10px;
-    border-top: 1px solid var(--ks-rule);
-    color: var(--ks-patina-deep);
-  }
-</style>
+  <script
+    type="application/json"
+    data-builder-payload
+    set:html={JSON.stringify({ skillTemplates, guardrailOptions, presets })}
+  />
+</div>
 
 <script>
   import { bindCopyButton, setupTablist } from '../../../platform/controls';
 
-  interface PresetItem {
-    id: string;
-    label: string;
-    defaultGoal: string;
-    defaultCheck: string;
-    routedPlaybook: string;
-    routedSkills: string[];
-    note: string;
-  }
+  document.querySelectorAll<HTMLElement>('[data-skill-builder]').forEach((root) => {
+    const payloadEl = root.querySelector<HTMLScriptElement>('[data-builder-payload]');
+    if (!payloadEl?.textContent) return;
 
-  interface ConstraintState {
-    repro: boolean;
-    analyze: boolean;
-    decisions: boolean;
-    worktree: boolean;
-    commit: boolean;
-  }
+    const { skillTemplates, guardrailOptions, presets } = JSON.parse(payloadEl.textContent) as {
+      skillTemplates: Array<{
+        id: string;
+        name: string;
+        description: string;
+        steps: string;
+        guardrails: string[];
+        doneCheck: string;
+      }>;
+      guardrailOptions: Array<{ id: string; label: string }>;
+      presets: Array<{
+        id: string;
+        label: string;
+        defaultGoal: string;
+        defaultCheck: string;
+        routedPlaybook: string;
+        note: string;
+      }>;
+    };
 
-  interface WeakPreset {
-    goal: string;
-    check: string;
-    constraints: ConstraintState;
-  }
+    const modeTabs = root.querySelector<HTMLElement>('[data-builder-mode-tabs]');
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-builder-pane]'));
 
-  const raw = document.getElementById('pstack-composer-json')?.textContent || '[]';
-  const presets: PresetItem[] = JSON.parse(raw);
-
-  const tablist = document.querySelector('[data-pstack-composer-tablist]');
-  const strengthTablist = document.querySelector('[data-pstack-strength-tablist]');
-  const panelEl = document.getElementById('pstack-composer-tabpanel');
-  const goalInput = document.getElementById('pstack-composer-goal') as HTMLTextAreaElement | null;
-  const checkInput = document.getElementById('pstack-composer-check') as HTMLTextAreaElement | null;
-
-  const optRepro = document.getElementById('pstack-opt-repro') as HTMLInputElement | null;
-  const optAnalyze = document.getElementById('pstack-opt-analyze') as HTMLInputElement | null;
-  const optDecisions = document.getElementById('pstack-opt-decisions') as HTMLInputElement | null;
-  const optWorktree = document.getElementById('pstack-opt-worktree') as HTMLInputElement | null;
-  const optCommit = document.getElementById('pstack-opt-commit') as HTMLInputElement | null;
-
-  const playbookEl = document.getElementById('pstack-composer-playbook');
-  const skillsEl = document.getElementById('pstack-composer-skills');
-  const noteEl = document.getElementById('pstack-composer-note');
-  const outputEl = document.getElementById('pstack-composer-output');
-  const summaryEl = document.getElementById('pstack-composer-summary');
-  const copyBtn = document.getElementById('pstack-copy-composer-prompt') as HTMLButtonElement | null;
-
-  const scoreEl = document.getElementById('pstack-composer-score');
-  const sigTargetEl = document.getElementById('pstack-composer-sig-target');
-  const sigCheckEl = document.getElementById('pstack-composer-sig-check');
-  const sigChoreoEl = document.getElementById('pstack-composer-sig-choreo');
-  const sigGuardsEl = document.getElementById('pstack-composer-sig-guards');
-
-  const emptyConstraints: ConstraintState = {
-    repro: false,
-    analyze: false,
-    decisions: false,
-    worktree: false,
-    commit: false,
-  };
-
-  const presetDefaults: Record<string, ConstraintState> = {
-    'bug-fix': { repro: true, analyze: false, decisions: false, worktree: false, commit: false },
-    feature: { repro: false, analyze: false, decisions: false, worktree: true, commit: false },
-    overnight: { repro: false, analyze: false, decisions: true, worktree: true, commit: true },
-    review: { repro: false, analyze: true, decisions: false, worktree: false, commit: false },
-    automate: { repro: false, analyze: false, decisions: false, worktree: false, commit: true },
-  };
-
-  const weakPresets: Record<string, WeakPreset> = {
-    'bug-fix': {
-      goal: 'Clean up webhook retries and make it better',
-      check: 'Step 1 open retry.ts then edit the handler and make sure it looks good',
-      constraints: emptyConstraints,
-    },
-    feature: {
-      goal: 'Make some improvements to the new feature and clean up the code',
-      check: 'First open the component then edit the styles and make sure it feels ready',
-      constraints: emptyConstraints,
-    },
-    overnight: {
-      goal: 'Improve everything across the repo overnight and fix stuff you spot',
-      check: 'Step 1 open each folder then edit files and after that confirm it looks solid',
-      constraints: emptyConstraints,
-    },
-    review: {
-      goal: 'Fix stuff in this pull request and make it better',
-      check: 'First open the branch then edit any issues and after that tell me it is fine',
-      constraints: emptyConstraints,
-    },
-    automate: {
-      goal: 'Clean up our weekly chore and make some improvements',
-      check: 'Step 1 open the script, step 2 run it and make sure it finishes cleanly',
-      constraints: emptyConstraints,
-    },
-  };
-
-  const fallbackWeak: WeakPreset = {
-    goal: 'Clean up this module and make it better',
-    check: 'Step 1 open the file then edit it and make sure it looks right',
-    constraints: emptyConstraints,
-  };
-
-  const vaguePhrases = [
-    'clean up',
-    'make it better',
-    'fix stuff',
-    'some improvements',
-    'improve everything',
-  ];
-
-  const choreoPhrases = ['step 1', 'step 2', 'first open', 'then edit', 'after that'];
-
-  const verifiableWordPattern =
-    /\b(?:test\w*|pytest|vitest|unittest|fail\w*|pass\w*|exit\w*|output\w*|screenshot\w*|diff\w*|repro\w*|https?|200|0|\d*ms|curl|command\w*|assert\w*|log\w*)\b/i;
-
-  let currentPreset = presets[0];
-  let currentStrength: 'pstack' | 'weak' = 'pstack';
-
-  function setConstraints(defs: ConstraintState) {
-    if (optRepro) optRepro.checked = defs.repro;
-    if (optAnalyze) optAnalyze.checked = defs.analyze;
-    if (optDecisions) optDecisions.checked = defs.decisions;
-    if (optWorktree) optWorktree.checked = defs.worktree;
-    if (optCommit) optCommit.checked = defs.commit;
-  }
-
-  function updateSignalRow(row: HTMLElement | null, pass: boolean, message: string) {
-    if (!row) return;
-    row.dataset.signalState = pass ? 'pass' : 'warn';
-    const dot = row.querySelector<HTMLElement>('[data-signal-dot]');
-    if (dot) {
-      dot.className = `ks-dot ${pass ? 'ks-dot-patina' : 'ks-dot-gold'}`;
-    }
-    const text = row.querySelector<HTMLElement>('[data-signal-text]');
-    if (text) {
-      text.textContent = message;
-    }
-  }
-
-  function renderQualityMeter(
-    rawGoal: string,
-    rawCheck: string,
-    flags: { repro: boolean; analyze: boolean; decisions: boolean; worktree: boolean; commit: boolean },
-  ) {
-    const lowerGoal = rawGoal.toLowerCase();
-    const matchedVague = vaguePhrases.find((phrase) => lowerGoal.includes(phrase));
-    const targetPass = rawGoal.length >= 18 && !matchedVague;
-    const targetMsg = targetPass
-      ? 'Concrete target. Goal names a specific change.'
-      : matchedVague
-        ? `Vague goal. Replace "${matchedVague}" with a concrete target.`
-        : 'Goal too short. Name the file, behavior, or bug (18+ chars).';
-
-    const hasVerifiable = verifiableWordPattern.test(rawCheck);
-    const checkPass = rawCheck.length >= 14 && hasVerifiable;
-    const checkMsg = checkPass
-      ? 'Executable done check. Includes a verifiable pass signal.'
-      : rawCheck.length < 14
-        ? 'Done check too short. Name a command or test (14+ chars).'
-        : 'Unverifiable done check. Add a test, exit code, diff, or output.';
-
-    const combinedLower = `${rawGoal} ${rawCheck}`.toLowerCase();
-    const matchedChoreo = choreoPhrases.find((phrase) => combinedLower.includes(phrase));
-    const choreoPass = !matchedChoreo;
-    const choreoMsg = choreoPass
-      ? 'Goal over script. Playbook chooses the steps.'
-      : `Micromanaged steps. Drop "${matchedChoreo}" and state the outcome.`;
-
-    const checkedCount = [
-      flags.repro,
-      flags.analyze,
-      flags.decisions,
-      flags.worktree,
-      flags.commit,
-    ].filter(Boolean).length;
-    const hasConflict = flags.analyze && flags.commit;
-    const guardsPass = checkedCount > 0 && !hasConflict;
-    const guardsMsg = guardsPass
-      ? 'Guardrails aligned. Active constraints match the run mode.'
-      : hasConflict
-        ? 'Conflicting guardrails. Uncheck Analyze only or Pre-approve local commits.'
-        : 'Zero constraints active. Pick at least one guardrail for this run.';
-
-    updateSignalRow(sigTargetEl, targetPass, targetMsg);
-    updateSignalRow(sigCheckEl, checkPass, checkMsg);
-    updateSignalRow(sigChoreoEl, choreoPass, choreoMsg);
-    updateSignalRow(sigGuardsEl, guardsPass, guardsMsg);
-
-    const score = [targetPass, checkPass, choreoPass, guardsPass].filter(Boolean).length;
-    if (scoreEl) {
-      const scoreDot = scoreEl.querySelector<HTMLElement>('[data-score-dot]');
-      scoreEl.className = `ks-tag ${score === 4 ? 'ks-tag-status' : 'ks-tag-tell'}`;
-      scoreEl.textContent = '';
-      if (scoreDot) {
-        scoreDot.className = `ks-dot ${score === 4 ? 'ks-dot-patina' : 'ks-dot-gold'}`;
-        scoreEl.appendChild(scoreDot);
-      }
-      scoreEl.append(score === 4 ? ' 4/4 pstack-ready' : ` ${score}/4 needs tightening`);
-    }
-  }
-
-  function applyPresetAndStrength() {
-    if (!currentPreset) return;
-    if (currentStrength === 'weak') {
-      const weak = weakPresets[currentPreset.id] || fallbackWeak;
-      if (goalInput) goalInput.value = weak.goal;
-      if (checkInput) checkInput.value = weak.check;
-      setConstraints(weak.constraints);
-    } else {
-      if (goalInput) goalInput.value = currentPreset.defaultGoal;
-      if (checkInput) checkInput.value = currentPreset.defaultCheck;
-      const defs = presetDefaults[currentPreset.id] || presetDefaults['bug-fix'];
-      setConstraints(defs);
-    }
-    renderComposer();
-  }
-
-  function renderComposer() {
-    if (!currentPreset) return;
-    const rawGoal = (goalInput?.value ?? '').trim();
-    const rawCheck = (checkInput?.value ?? '').trim();
-    const goal = rawGoal || currentPreset.defaultGoal;
-    const check = rawCheck || currentPreset.defaultCheck;
-
-    const useRepro = Boolean(optRepro?.checked);
-    const useAnalyze = Boolean(optAnalyze?.checked);
-    const useDecisions = Boolean(optDecisions?.checked);
-    const useWorktree = Boolean(optWorktree?.checked);
-    const useCommit = Boolean(optCommit?.checked);
-
-    renderQualityMeter(rawGoal, rawCheck, {
-      repro: useRepro,
-      analyze: useAnalyze,
-      decisions: useDecisions,
-      worktree: useWorktree,
-      commit: useCommit,
-    });
-
-    const routedSkills = [...currentPreset.routedSkills];
-    if (useDecisions && !routedSkills.includes('/show-me-your-work')) {
-      routedSkills.push('/show-me-your-work');
-    }
-
-    const activePlaybook = useAnalyze
-      ? 'poteto-mode/playbooks/investigation.md (zero edits)'
-      : currentPreset.routedPlaybook;
-
-    if (playbookEl) playbookEl.textContent = activePlaybook;
-    if (noteEl) noteEl.textContent = currentPreset.note;
-
-    if (skillsEl) {
-      skillsEl.textContent = '';
-      routedSkills.forEach((skill) => {
-        const tag = document.createElement('span');
-        tag.className = 'ks-tag ks-tag-status';
-        const dot = document.createElement('span');
-        dot.className = 'ks-dot ks-dot-patina';
-        dot.setAttribute('aria-hidden', 'true');
-        tag.appendChild(dot);
-        tag.append(skill);
-        skillsEl.appendChild(tag);
+    if (modeTabs) {
+      setupTablist(modeTabs, (tab) => {
+        const mode = tab.dataset.builderMode || 'skill';
+        panes.forEach((p) => {
+          p.hidden = p.dataset.builderPane !== mode;
+        });
       });
     }
 
-    const prefixSkill = currentPreset.id === 'review' ? '/interrogate' : '/poteto-mode';
-    const lines = [
-      `${prefixSkill} ${goal}`,
-      '',
-      `Done when ${check}`,
-    ];
+    // --- Mode 1: SKILL.md Brick Builder ---
+    const tplBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-skill-template]'));
+    const nameInput = root.querySelector<HTMLInputElement>('[data-sb-name]');
+    const descInput = root.querySelector<HTMLTextAreaElement>('[data-sb-desc]');
+    const stepsInput = root.querySelector<HTMLTextAreaElement>('[data-sb-steps]');
+    const doneInput = root.querySelector<HTMLTextAreaElement>('[data-sb-done]');
+    const guardBoxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-sb-guard]'));
+    const previewEl = root.querySelector<HTMLElement>('[data-sb-preview]');
+    const scoreEl = root.querySelector<HTMLElement>('[data-sb-score]');
+    const copySkillBtn = root.querySelector<HTMLButtonElement>('[data-sb-copy]');
+    const downloadBtn = root.querySelector<HTMLButtonElement>('[data-sb-download]');
+    const dropTabs = root.querySelector<HTMLElement>('[data-drop-tabs]');
+    const dropBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-drop-prefix]'));
+    const dropPathEl = root.querySelector<HTMLElement>('[data-drop-fullpath]');
+    const dropSlashEl = root.querySelector<HTMLElement>('[data-drop-slash]');
 
-    const constraints: string[] = [];
-    if (useRepro) {
-      constraints.push('Reproduce the failure on untouched base before editing any file.');
-    }
-    if (useAnalyze) {
-      constraints.push('Analyze and report evidence only. Make zero code edits yet.');
-    }
-    if (useDecisions) {
-      constraints.push('Log each decision and evidence pointer in decisions.tsv via /show-me-your-work.');
-    }
-    if (useWorktree) {
-      constraints.push('Isolate all work inside a fresh git worktree off main.');
-    }
-    if (useCommit && !useAnalyze) {
-      constraints.push('Pre-approve local commits once each check passes.');
+    let activeDropPrefix = dropBtns[0]?.dataset.dropPrefix || '.cursor/skills/';
+    let latestSkillMd = '';
+
+    function sanitizeSlug(raw: string): string {
+      return raw
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
     }
 
-    if (constraints.length > 0) {
-      lines.push('', 'Constraints', ...constraints.map((c) => `- ${c}`));
+    function setCheckState(key: string, ok: boolean) {
+      const el = root.querySelector<HTMLElement>(`[data-sb-check="${key}"]`);
+      if (!el) return;
+      el.classList.toggle('is-ok', ok);
+      el.classList.toggle('is-missing', !ok);
     }
 
-    lines.push(
-      '',
-      'Verify on the real running path and include verbatim command output.',
-    );
+    function renderSkill() {
+      const slug = sanitizeSlug(nameInput?.value || '');
+      const desc = (descInput?.value || '').trim();
+      const rawSteps = (stepsInput?.value || '')
+        .split('\n')
+        .map((line) => line.replace(/^\s*(?:\d+\.|[-*])\s*/, '').trim())
+        .filter(Boolean);
+      const activeGuards = guardBoxes
+        .filter((cb) => cb.checked)
+        .map((cb) => guardrailOptions.find((g) => g.id === cb.dataset.sbGuard)?.label)
+        .filter((x): x is string => Boolean(x));
+      const done = (doneInput?.value || '').trim();
 
-    if (outputEl) outputEl.textContent = lines.join('\n');
+      const hasName = slug.length >= 2;
+      const hasDesc = desc.length >= 12;
+      const hasSteps = rawSteps.length >= 2;
+      const hasDone = done.length >= 8;
 
-    if (summaryEl) {
-      summaryEl.textContent = `${routedSkills.length} routed skills · ${constraints.length} active constraints · mode ${useAnalyze ? 'read-only' : 'execute and verify'}`;
+      setCheckState('name', hasName);
+      setCheckState('desc', hasDesc);
+      setCheckState('steps', hasSteps);
+      setCheckState('done', hasDone);
+
+      const passed = [hasName, hasDesc, hasSteps, hasDone].filter(Boolean).length;
+      if (scoreEl) {
+        scoreEl.textContent = passed === 4 ? '4 / 4 ready to save' : `${passed} / 4 bricks snapped`;
+        scoreEl.classList.toggle('bm-pill-green', passed === 4);
+        scoreEl.classList.toggle('bm-pill-yellow', passed < 4);
+      }
+
+      const displaySlug = slug || 'my-first-skill';
+      const title = displaySlug
+        .split('-')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+
+      const lines = [
+        '---',
+        `name: ${displaySlug}`,
+        `description: "${(desc || 'Describe when the AI should load this skill.').replace(/"/g, '\\"')}"`,
+        '---',
+        '',
+        `# ${title}`,
+        '',
+        '## Steps',
+        ...(rawSteps.length > 0
+          ? rawSteps.map((s, i) => `${i + 1}. ${s}`)
+          : ['1. Add at least two ordered steps on the left.']),
+        '',
+        '## Guardrails',
+        ...(activeGuards.length > 0
+          ? activeGuards.map((g) => `- ${g}`)
+          : ['- Keep output focused on the user goal.']),
+        '',
+        '## Done check',
+        done || 'Verify the real output directly before replying done.',
+      ];
+
+      latestSkillMd = `${lines.join('\n')}\n`;
+      if (previewEl) previewEl.textContent = latestSkillMd;
+      if (dropPathEl) dropPathEl.textContent = `${activeDropPrefix}${displaySlug}/SKILL.md`;
+      if (dropSlashEl) dropSlashEl.textContent = `/${displaySlug}`;
     }
-  }
 
-  setupTablist(tablist, (btn) => {
-    const found = presets.find((p) => p.id === btn.dataset.pstackPresetId);
-    if (!found) return;
-    currentPreset = found;
-    if (panelEl) panelEl.setAttribute('aria-labelledby', btn.id);
-    applyPresetAndStrength();
+    tplBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tpl = skillTemplates.find((t) => t.id === btn.dataset.skillTemplate);
+        if (!tpl) return;
+        tplBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        if (nameInput) nameInput.value = tpl.name;
+        if (descInput) descInput.value = tpl.description;
+        if (stepsInput) stepsInput.value = tpl.steps;
+        if (doneInput) doneInput.value = tpl.doneCheck;
+        guardBoxes.forEach((cb) => {
+          cb.checked = tpl.guardrails.includes(cb.dataset.sbGuard || '');
+        });
+        renderSkill();
+      });
+    });
+
+    [nameInput, descInput, stepsInput, doneInput].forEach((el) => {
+      el?.addEventListener('input', renderSkill);
+    });
+    guardBoxes.forEach((cb) => cb.addEventListener('change', renderSkill));
+
+    if (dropTabs) {
+      setupTablist(dropTabs, (tab) => {
+        activeDropPrefix = tab.dataset.dropPrefix || '.cursor/skills/';
+        dropBtns.forEach((b) => b.classList.toggle('is-active', b === tab));
+        renderSkill();
+      });
+    }
+
+    if (copySkillBtn) {
+      bindCopyButton(copySkillBtn, () => latestSkillMd, 'Copy SKILL.md', 'Copied SKILL.md');
+    }
+
+    downloadBtn?.addEventListener('click', () => {
+      const blob = new Blob([latestSkillMd], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SKILL.md';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // --- Mode 2: /poteto-mode Prompt Practice ---
+    const promptBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-prompt-preset]'));
+    const goalInput = root.querySelector<HTMLTextAreaElement>('[data-pm-goal]');
+    const checkInput = root.querySelector<HTMLTextAreaElement>('[data-pm-check]');
+    const flagBoxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-pm-flag]'));
+    const pbEl = root.querySelector<HTMLElement>('[data-pm-playbook]');
+    const noteEl = root.querySelector<HTMLElement>('[data-pm-note]');
+    const pmPreviewEl = root.querySelector<HTMLElement>('[data-pm-preview]');
+    const pmCopyBtn = root.querySelector<HTMLButtonElement>('[data-pm-copy]');
+
+    let latestPrompt = '';
+
+    function renderPrompt() {
+      const goal = (goalInput?.value || '').trim();
+      const check = (checkInput?.value || '').trim();
+      const flags = flagBoxes.filter((b) => b.checked).map((b) => b.dataset.pmFlag || '').filter(Boolean);
+
+      const parts = [
+        `/poteto-mode ${goal || 'Describe what you want changed.'}`,
+        '',
+        `Done check: ${check || 'Verify the final result directly before replying.'}`,
+        ...(flags.length > 0 ? ['', 'Constraints:', ...flags.map((f) => `- ${f}`)] : []),
+      ];
+      latestPrompt = parts.join('\n');
+      if (pmPreviewEl) pmPreviewEl.textContent = latestPrompt;
+    }
+
+    promptBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = presets.find((p) => p.id === btn.dataset.promptPreset);
+        if (!preset) return;
+        promptBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        if (goalInput) goalInput.value = preset.defaultGoal;
+        if (checkInput) checkInput.value = preset.defaultCheck;
+        if (pbEl) pbEl.textContent = preset.routedPlaybook;
+        if (noteEl) noteEl.textContent = preset.note;
+        renderPrompt();
+      });
+    });
+
+    [goalInput, checkInput].forEach((el) => el?.addEventListener('input', renderPrompt));
+    flagBoxes.forEach((b) => b.addEventListener('change', renderPrompt));
+    if (pmCopyBtn) {
+      bindCopyButton(pmCopyBtn, () => latestPrompt, 'Copy /poteto-mode prompt', 'Copied prompt');
+    }
+
+    renderSkill();
+    renderPrompt();
   });
-
-  setupTablist(strengthTablist, (btn) => {
-    currentStrength = btn.dataset.pstackStrength === 'weak' ? 'weak' : 'pstack';
-    applyPresetAndStrength();
-  });
-
-  [goalInput, checkInput, optRepro, optAnalyze, optDecisions, optWorktree, optCommit].forEach((el) => {
-    el?.addEventListener('input', renderComposer);
-    el?.addEventListener('change', renderComposer);
-  });
-
-  if (copyBtn) {
-    bindCopyButton(copyBtn, () => outputEl?.textContent || '', 'Copy prompt');
-  }
-
-  renderComposer();
 </script>
+
+<style>
+  .bm-builder {
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-lg);
+    overflow: hidden;
+  }
+
+  .bm-builder-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    background: var(--bm-sky-soft);
+    border-bottom: 1.5px solid var(--bm-keyline);
+  }
+
+  .bm-builder-pane[hidden] {
+    display: none;
+  }
+
+  .bm-template-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    background: var(--bm-sheet-tint);
+    border-bottom: 1px solid var(--bm-line);
+  }
+
+  .bm-template-label {
+    font-weight: 700;
+    color: var(--bm-ink);
+  }
+
+  .bm-template-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .bm-tpl-btn {
+    appearance: none;
+    padding: 5px 11px;
+    background: var(--bm-sheet);
+    color: var(--bm-ink);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-xs);
+    font-family: var(--bm-font);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .bm-tpl-btn:hover {
+    background: var(--bm-yellow-soft);
+  }
+
+  .bm-tpl-btn.is-active {
+    background: var(--bm-ink);
+    color: var(--bm-sheet);
+    font-weight: 700;
+  }
+
+  .bm-builder-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.48fr) minmax(0, 0.52fr);
+    align-items: start;
+  }
+
+  .bm-builder-form {
+    padding: 20px 22px;
+    border-right: 1px solid var(--bm-line);
+    display: grid;
+    gap: 14px;
+  }
+
+  .bm-brick-field {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    background: var(--bm-sheet-tint);
+    border: 1px solid var(--bm-line);
+    border-radius: var(--bm-radius-sm);
+  }
+
+  .bm-brick-field h3 {
+    margin: 0;
+    font-size: 1.02rem;
+  }
+
+  .bm-field-group {
+    display: grid;
+    gap: 4px;
+  }
+
+  .bm-field-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--bm-ink);
+  }
+
+  .bm-checks-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .bm-check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 0.875rem;
+    color: var(--bm-body);
+    cursor: pointer;
+  }
+
+  .bm-check-input {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--bm-red);
+    flex-shrink: 0;
+  }
+
+  .bm-builder-output {
+    padding: 20px 22px;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .bm-readiness {
+    padding: 12px 14px;
+    background: var(--bm-sheet-tint);
+    border: 1px solid var(--bm-line-strong);
+    border-radius: var(--bm-radius-sm);
+    display: grid;
+    gap: 10px;
+  }
+
+  .bm-readiness-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bm-readiness-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--bm-ink);
+  }
+
+  .bm-readiness-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .bm-textarea-sm {
+    min-height: 60px;
+  }
+
+  .bm-check-pill {
+    padding: 3px 9px;
+    border-radius: var(--bm-radius-xs);
+    font-family: var(--bm-font);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .bm-check-pill.is-ok {
+    background: var(--bm-green-wash);
+    color: var(--bm-green);
+    border: 1px solid oklch(40.5% 0.105 152 / 0.35);
+  }
+
+  .bm-check-pill.is-missing {
+    background: var(--bm-red-wash);
+    color: var(--bm-red);
+    border: 1px solid oklch(47.5% 0.175 27 / 0.35);
+  }
+
+  .bm-output-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bm-skill-preview {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.8rem;
+  }
+
+  .bm-drop-box {
+    padding: 14px 16px;
+    background: var(--bm-yellow-soft);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-sm);
+    display: grid;
+    gap: 10px;
+  }
+
+  .bm-drop-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 800;
+    color: var(--bm-ink);
+  }
+
+  .bm-drop-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .bm-drop-btn {
+    appearance: none;
+    padding: 4px 10px;
+    background: var(--bm-sheet);
+    color: var(--bm-ink);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-xs);
+    font-family: var(--bm-font);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .bm-drop-btn.is-active {
+    background: var(--bm-ink);
+    color: var(--bm-sheet);
+    font-weight: 700;
+  }
+
+  .bm-drop-path {
+    color: var(--bm-ink);
+  }
+
+  @media (max-width: 920px) {
+    .bm-builder-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .bm-builder-form {
+      border-right: 0;
+      border-bottom: 1px solid var(--bm-line);
+    }
+  }
+</style>

@@ -9,330 +9,214 @@ import { loadPstackSnapshot } from '../../modules/pstack/data/pstack';
 const pstack = await loadPstackSnapshot();
 
 const sections = [
-  { id: 'install-cadence', label: 'Four-step cadence' },
-  { id: 'pstack-triage-desk', label: 'What to run now' },
-  { id: 'instinct-drill', label: 'Test your instinct' },
-  { id: 'skill-finder', label: `All ${pstack.counts.workflowSkills} skills` },
-  { id: 'playbooks-principles', label: `${pstack.counts.principles} principles & ${pstack.counts.playbooks} playbooks` },
+  { id: 'quickstart', label: '4-step start' },
+  { id: 'triage', label: 'What to run now' },
+  { id: 'instinct-drill', label: 'Practice drill' },
+  { id: 'skill-finder', label: 'Starter 6 & all skills' },
+  { id: 'rules-recipes', label: 'Rules & checklists' },
 ];
 
-const workflowSteps = [
-  {
-    title: '1. Install the plugin or skills',
-    detail:
-      'Add the pstack plugin inside Cursor or install the portable skills bundle into your coding tool directory.',
-    command: 'npx skills add backnotprop/pstack',
-  },
-  {
-    title: '2. Run /setup-pstack once',
-    detail:
-      'Detect available model slugs, pick a large, medium, small, or inherit-parent budget, and write your per-role settings file.',
-    command: '/setup-pstack',
-  },
-  {
-    title: '3. State the goal and done check in /poteto-mode',
-    detail:
-      'Skip hand-written step lists. State what must change, the pass or fail check, and constraints like repro first.',
-    command: '/poteto-mode fix the retry race. repro first, then show test output.',
-  },
-  {
-    title: '4. Interrogate the diff and ship',
-    detail:
-      'Run adversarial multi-model checks where findings only count when proven by an executed command, then land clean commits.',
-    command: '/interrogate the branch diff. prove every finding.',
-  },
-];
-
-const toolSyntax = [
-  {
-    id: 'cursor',
-    label: 'Cursor',
-    invoke: '/poteto-mode fix the retry bug and prove it with bun test',
-    note: 'Install with /add-plugin pstack. Press Option+Enter (Mac) or Alt+Enter (Windows) to attach poteto-mode as a Custom Mode across turns instead of one message.',
-  },
-  {
-    id: 'claude',
-    label: 'Claude Code',
-    invoke: '/pstack:poteto-mode fix the retry bug and prove it with bun test',
-    note: 'Install via /plugin marketplace add cursor/plugins and /plugin install pstack@cursor-plugins, or via npx skills add. Plugin installs prefix commands with pstack:.',
-  },
-  {
-    id: 'codex',
-    label: 'Codex CLI',
-    invoke: '$poteto-mode fix the retry bug and prove it with bun test',
-    note: 'Skills live in .agents/skills/ or ~/.codex/skills/. Codex runs cloud-tagged steps locally inside isolated git worktrees via spawn_agent.',
-  },
-  {
-    id: 'universal',
-    label: 'OpenCode / Pi / Antigravity',
-    invoke: '/poteto-mode fix the retry bug and prove it with bun test',
-    note: 'Shared skills live in .agents/skills/ or .agent/skills/ (Antigravity) and ~/.pi/agent/skills/ (Pi). All three tools read ~/.agents/pstack-models.md at task start.',
-  },
+const quickSteps = [
+  { num: '01', title: 'Install once', detail: 'Add the pstack skill pack to your AI app.', cmd: 'npx skills add backnotprop/pstack' },
+  { num: '02', title: 'Set your speed', detail: 'Pick fast, balanced, or thorough once.', cmd: '/setup-pstack' },
+  { num: '03', title: 'Give goal + check', detail: 'Say what you want and how to prove it worked.', cmd: '/poteto-mode fix the mobile form and verify at 390px' },
+  { num: '04', title: 'Challenge before shipping', detail: 'Ask for an honest proof-backed review.', cmd: '/interrogate review my changes and prove any issue' },
 ];
 ---
 
 <BaseLayout
-  title="Playbook: How to Use pstack | pstack Field Guide"
-  description={`Four-step pstack setup cadence, close-call instinct quiz, ${pstack.counts.workflowSkills}-skill finder, and dual explorer for ${pstack.counts.principles} principles and ${pstack.counts.playbooks} playbooks.`}
+  title="Bag 3: Daily Playbook & Starter Kit | pstack Field Guide"
+  description="Start using pstack in four steps, match everyday moments to the right command, practice with a scored drill, and browse the starter 6 skills."
   currentPath="pstack/playbook"
-  chapterLabel="Chapter 2 of 3"
-  readingTime="7 min read"
+  chapterLabel="Bag 3 of 4"
+  readingTime="6 min"
   sections={sections}
-  prev={{ href: 'pstack/anatomy', label: 'Chapter 1: How pstack is built' }}
-  next={{ href: 'pstack/make-it-yours', label: 'Chapter 3: Make pstack yours' }}
+  prev={{ href: 'pstack/anatomy', label: 'Bag 2: How skills work inside' }}
+  next={{ href: 'pstack/make-it-yours', label: 'Bag 4: Build & download your own skill' }}
 >
-  <section class="hero-band">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <h1>Direct your agent with playbooks, skills, and principles</h1>
-        <p class="lead">
-          Installing pstack adds {pstack.counts.totalSkills} skills without slowing down casual chats because {pstack.counts.explicitOnlySkills} wait for an explicit command. Start most work with <code>/poteto-mode</code> and pull specialist skills directly when you want focused review, design races, or formal checks.
+  <section class="bm-spread bm-spread-hero">
+    <div class="bm-shell">
+      <div class="bm-chapter-open">
+        <h1>You only need 6 commands to start</h1>
+        <p class="bm-lead">
+          <code>pstack</code> ships {pstack.counts.totalSkills} skills, but {pstack.counts.explicitOnlySkills} stay quietly on the shelf until you call them. Start every real task with <code>/poteto-mode</code> and pull one specialist tool when a tricky moment pops up.
         </p>
       </div>
-
-      <aside class="paper-panel chapter-plate" aria-label="Workflow scope specification">
-        <div class="plate-head">
-          <p class="plate-title">Daily workflow scope</p>
-          <span class="ks-tag ks-tag-status">
-            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-            Live snapshot
-          </span>
-        </div>
-        <dl class="plate-rows">
-          <div class="plate-row">
-            <dt>Setup cadence</dt>
-            <dd class="mono tabular">{workflowSteps.length} repeatable steps</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Workflow skills</dt>
-            <dd class="mono tabular">{pstack.counts.workflowSkills} commands</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Playbooks</dt>
-            <dd class="mono tabular">{pstack.counts.playbooks} task checklists</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Principles</dt>
-            <dd class="mono tabular">{pstack.counts.principles} situational rules</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Practice drill</dt>
-            <dd class="mono tabular">{pstack.instinctDrills.length + 2} close-call scenarios</dd>
-          </div>
-        </dl>
-      </aside>
     </div>
   </section>
 
-  <section class="section-band" id="install-cadence">
-    <h2>The four-step pstack cadence</h2>
-    <p>
-      Configure models once, then drive every non-trivial task through <code>/poteto-mode</code> with a clear goal and pass/fail check.
-    </p>
-
-    <div class="pstack-steps-ledger">
-      {workflowSteps.map((step, idx) => (
-        <div class="pstack-step-row">
-          <span class="mono pstack-step-num tabular" aria-hidden="true">0{idx + 1}</span>
-          <div class="pstack-step-text">
-            <h3 class="pstack-step-title">{step.title}</h3>
-            <p class="small-copy pstack-step-desc">{step.detail}</p>
-          </div>
-          <div class="pstack-step-action">
-            <code class="pstack-step-cmd">{step.command}</code>
-            <button
-              type="button"
-              class="ks-button ks-button-secondary ks-button-compact"
-              data-pstack-step-copy={step.command}
-            >
-              <span data-copy-label>Copy</span>
-            </button>
-          </div>
+  <section class="bm-spread bm-spread-tint" id="quickstart">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline bm-step-inline-red">01</span>The four-step daily rhythm</h2>
+          <p class="bm-copy">Install once, pick your budget once, then reuse Steps 03 and 04 on every project.</p>
         </div>
-      ))}
-    </div>
-
-    <div class="pstack-tool-quickstart">
-      <h3 class="pstack-quickstart-heading">Syntax by AI coding tool</h3>
-      <div
-        class="ks-instrument-strip is-paper"
-        role="tablist"
-        aria-label="Select coding tool syntax"
-        data-pstack-tool-tablist
-      >
-        {toolSyntax.map((tool, idx) => (
-          <button
-            type="button"
-            class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
-            role="tab"
-            id={`pstack-tool-tab-${tool.id}`}
-            aria-controls={`pstack-tool-panel-${tool.id}`}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            data-pstack-tool-tab={tool.id}
-          >
-            {tool.label}
-          </button>
-        ))}
       </div>
 
-      {toolSyntax.map((tool, idx) => (
-        <div
-          class="paper-well pstack-tool-panel"
-          role="tabpanel"
-          id={`pstack-tool-panel-${tool.id}`}
-          aria-labelledby={`pstack-tool-tab-${tool.id}`}
-          data-pstack-tool-panel={tool.id}
-          hidden={idx !== 0}
-        >
-          <p class="mono pstack-tool-invoke">Command syntax <code>{tool.invoke}</code></p>
-          <p class="small-copy">{tool.note}</p>
-        </div>
-      ))}
+      <div class="bm-quick-grid">
+        {quickSteps.map((step) => (
+          <article class="bm-quick-col">
+            <h3><span class="bm-tabular bm-quick-num">{step.num}</span> {step.title}</h3>
+            <p class="bm-small">{step.detail}</p>
+            <div class="bm-quick-cmd-row">
+              <code class="bm-quick-cmd">{step.cmd}</code>
+              <button type="button" class="bm-btn bm-btn-secondary bm-btn-sm" data-quick-copy={step.cmd}>Copy</button>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="section-band" id="pstack-triage-desk">
-    <h2>What should I run right now?</h2>
-    <p>
-      Pick your task shape and stakes to trace the entry command, playbook, specialist skill, and principle. Copy the starter command and check why the close cousin falls short.
-    </p>
-    <PstackTriageDesk />
+  <section class="bm-spread" id="triage">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline">02</span>What should I run right now?</h2>
+          <p class="bm-copy">Click the situation that matches your moment to get the exact slash command and a copyable prompt.</p>
+        </div>
+      </div>
+      <PstackTriageDesk />
+    </div>
   </section>
 
-  <section class="section-band" id="instinct-drill">
-    <h2>Test your instinct on close-call skills</h2>
-    <p>
-      Neighboring skills in pstack look similar until you check what artifact each one changes. Pick the right skill for each scenario below before looking up the full table.
-    </p>
-    <PstackInstinctDrill drills={pstack.instinctDrills} />
+  <section class="bm-spread bm-spread-tint" id="instinct-drill">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline">03</span>Test your instincts</h2>
+          <p class="bm-copy">Pick the best command for each close call. Your score saves locally so you can practice anytime.</p>
+        </div>
+      </div>
+      <PstackInstinctDrill drills={pstack.instinctDrills} />
+    </div>
   </section>
 
-  <section class="section-band" id="skill-finder">
-    <h2>Interactive finder for all {pstack.counts.workflowSkills} workflow skills</h2>
-    <p>
-      Filter by workflow stage or search by symptom to find the exact slash skill, check whether it auto-triggers or waits for explicit invocation, and copy its starter prompt.
-    </p>
-    <PstackSkillFinder skills={pstack.skills} />
+  <section class="bm-spread" id="skill-finder">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline">04</span>1:1 parts catalog of skills</h2>
+          <p class="bm-copy">Starts on the 6 highest-leverage beginner commands. Switch to <strong>All {pstack.counts.workflowSkills}</strong> or type a keyword whenever you want the full wall.</p>
+        </div>
+        <span class="bm-parts-box">STARTER 6 · {pstack.counts.workflowSkills} TOTAL</span>
+      </div>
+      <PstackSkillFinder skills={pstack.skills} />
+    </div>
   </section>
 
-  <section class="section-band" id="playbooks-principles">
-    <h2>Browse all {pstack.counts.principles} principles and {pstack.counts.playbooks} playbooks</h2>
-    <p>
-      Switch between the {pstack.counts.principles} situational <code>principle-*</code> rules that <code>/poteto-mode</code> opens on demand and the {pstack.counts.playbooks} task playbooks that supply ordered execution steps.
-    </p>
-    <PlaybookPrincipleExplorer playbooks={pstack.playbooks} principles={pstack.principles} />
+  <section class="bm-spread bm-spread-tint" id="rules-recipes">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline">05</span>Browse all {pstack.counts.principles} safety rules &amp; {pstack.counts.playbooks} checklists</h2>
+          <p class="bm-copy">Look up the exact rule or step-by-step recipe <code>pstack</code> loads behind the scenes.</p>
+        </div>
+      </div>
+      <PlaybookPrincipleExplorer playbooks={pstack.playbooks} principles={pstack.principles} />
+    </div>
   </section>
 </BaseLayout>
 
+<script>
+  import { bindCopyButton } from '../../platform/controls';
+
+  document.querySelectorAll<HTMLButtonElement>('[data-quick-copy]').forEach((btn) => {
+    const text = btn.dataset.quickCopy || '';
+    bindCopyButton(btn, () => text, 'Copy', 'Copied');
+  });
+</script>
+
 <style>
-  .pstack-steps-ledger {
-    margin-top: 22px;
-    border: 1px solid var(--ks-rule-strong);
-    border-radius: var(--ks-radius-panel);
-    background: var(--ks-paper-raised);
+  .bm-chapter-open {
+    display: grid;
+    gap: 12px;
+    max-width: 68ch;
+  }
+
+  .bm-chapter-open h1 {
+    margin: 0;
+  }
+
+  .bm-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-md);
     overflow: hidden;
   }
 
-  .pstack-step-row {
-    padding: 18px 22px;
-    border-bottom: 1px solid var(--ks-rule);
+  .bm-quick-col {
+    padding: 18px;
+    border-right: 1px solid var(--bm-line);
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px 24px;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
   }
 
-  @media (max-width: 960px) {
-    .pstack-step-row {
-      grid-template-columns: minmax(0, 1fr);
-      align-items: start;
-    }
-
-    .pstack-step-num {
-      display: none;
-    }
+  .bm-quick-col:last-child {
+    border-right: 0;
   }
 
-  .pstack-step-num {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-patina-deep);
-  }
-
-  .pstack-step-row:last-child {
-    border-bottom: 0;
-  }
-
-  .pstack-step-text {
-    min-width: 0;
-  }
-
-  .pstack-step-title {
-    margin: 0 0 4px;
+  .bm-quick-col h3 {
+    margin: 0;
     font-size: 1rem;
-    font-weight: 600;
   }
 
-  .pstack-step-desc {
-    margin: 0;
-    color: var(--ks-text);
+  .bm-quick-num {
+    font-family: var(--bm-font-display);
+    color: var(--bm-red);
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-right: 5px;
   }
 
-  .pstack-step-action {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
+  .bm-quick-cmd-row {
+    display: grid;
     gap: 8px;
+    align-items: start;
   }
 
-  @media (max-width: 960px) {
-    .pstack-step-action {
-      justify-content: flex-start;
+  .bm-quick-cmd {
+    font-size: 0.76rem;
+    word-break: break-word;
+    display: block;
+    padding: 6px 8px;
+  }
+
+  @media (max-width: 980px) {
+    .bm-quick-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bm-quick-col {
+      border-bottom: 1px solid var(--bm-line);
+    }
+
+    .bm-quick-col:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .bm-quick-col:nth-last-child(-n + 2) {
+      border-bottom: 0;
     }
   }
 
-  .pstack-step-cmd {
-    color: var(--ks-patina-deep);
-    background: var(--ks-paper-deep);
-    border: 1px solid var(--ks-rule);
-  }
+  @media (max-width: 560px) {
+    .bm-quick-grid {
+      grid-template-columns: 1fr;
+    }
 
-  .pstack-tool-quickstart {
-    margin-top: 30px;
-    display: grid;
-    gap: 12px;
-  }
+    .bm-quick-col {
+      border-right: 0 !important;
+      border-bottom: 1px solid var(--bm-line) !important;
+    }
 
-  .pstack-quickstart-heading {
-    margin: 0;
-  }
-
-  .pstack-tool-panel {
-    max-width: 78ch;
-  }
-
-  .pstack-tool-invoke {
-    margin: 0 0 8px;
-    font-size: 0.875rem;
-    color: var(--ks-ink);
+    .bm-quick-col:last-child {
+      border-bottom: 0 !important;
+    }
   }
 </style>
-
-<script>
-  import { bindCopyButton, setupTablist } from '../../platform/controls';
-
-  const toolTablist = document.querySelector('[data-pstack-tool-tablist]');
-  const toolPanels = document.querySelectorAll<HTMLElement>('[data-pstack-tool-panel]');
-
-  setupTablist(toolTablist, (btn) => {
-    const target = btn.dataset.pstackToolTab;
-    toolPanels.forEach((panel) => {
-      panel.hidden = panel.dataset.pstackToolPanel !== target;
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-pstack-step-copy]').forEach((btn) => {
-    bindCopyButton(btn, () => btn.dataset.pstackStepCopy || '', 'Copy');
-  });
-</script>

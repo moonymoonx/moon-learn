@@ -17,421 +17,341 @@ function classifyRecoveryRow(row: { symptom: string; relatedSkill: string }): Re
   return 'routing';
 }
 
-const recoveryRows = pstack.recoveryRows.map((row, idx) => ({
+const recoveryRows = pstack.recoveryRows.map((row) => ({
   ...row,
-  index: idx,
   category: classifyRecoveryRow(row),
 }));
-const totalRecovery = recoveryRows.length;
-const lastRowStart = totalRecovery - (totalRecovery % 2 === 0 ? 2 : 1);
+
+const plainHabits: Array<{ title: string; weak: string; better: string }> = [
+  {
+    title: '1. Name how to check the result, not just what to try',
+    weak: 'Writing a vague ask like "make it better" or micromanaging every tiny click without saying what finished looks like.',
+    better: 'State the goal plus one clear check the AI can observe (a working page, a clean screenshot, or a passing check) and let the skill sequence the steps.',
+  },
+  {
+    title: '2. Confirm the problem first before changing anything',
+    weak: 'Letting the AI edit files right away based on a guess from an error message.',
+    better: 'Ask the AI to see and reproduce the exact problem first. If two fixes fail for the same reason, step back and question the assumption.',
+  },
+  {
+    title: '3. Give each fresh helper a clean desk',
+    weak: 'Cramming dozens of tasks and huge pasted logs into one endless chat until earlier instructions vanish.',
+    better: 'Hand each distinct job to a fresh helper with only the relevant file paths and a tiny 12-line starter note (worker.md).',
+  },
+  {
+    title: '4. Ask a fresh reviewer to challenge the work',
+    weak: 'Asking the same chat that just wrote the draft "does this look good?" and getting polite agreement.',
+    better: 'Run /interrogate or a fresh review pass where every complaint must be proven against the real output.',
+  },
+  {
+    title: '5. Turn repeated reminders into automatic checks',
+    weak: 'Pasting the same "please remember not to..." warning into your instructions week after week.',
+    better: 'Bake repeated mistakes into a simple script, template, or check so the mistake gets caught automatically every time.',
+  },
+  {
+    title: '6. Keep a simple decision log on long runs',
+    weak: 'Coming back to a big task with 20 edits and no record of why choices were made.',
+    better: 'Have the AI log one line per decision (what changed, why, and the proof checked) so you can review a long session in two minutes.',
+  },
+];
+
+const habits = pstack.lessons.map((lesson, idx) => ({
+  ...lesson,
+  title: plainHabits[idx]?.title || lesson.title,
+  weakHabit: plainHabits[idx]?.weak || lesson.weakHabit,
+  pstackHabit: plainHabits[idx]?.better || lesson.pstackHabit,
+}));
 
 const sections = [
-  { id: 'six-habits', label: 'Six working habits' },
-  { id: 'prompt-composer', label: 'Prompt composer' },
-  { id: 'troubleshooting', label: 'Recovery ledger' },
+  { id: 'skill-builder', label: 'SKILL.md Builder' },
+  { id: 'six-habits', label: '6 habits that work' },
+  { id: 'troubleshooting', label: 'Quick fixes' },
 ];
 ---
 
 <BaseLayout
-  title="Make pstack yours: habits, composer, and recovery | pstack Field Guide"
-  description="Six operational habits from poteto's pstack workflow, a live prompt composer with routing preview, and eight fixes when an agent run drifts."
+  title="Bag 4: Build & Download Your Own Skill | pstack Field Guide"
+  description="Snap together your first SKILL.md file from four plain bricks, download it offline, learn six habits that keep AI honest, and fix common drift."
   currentPath="pstack/make-it-yours"
-  chapterLabel="Chapter 3 of 3"
-  readingTime="5 min read"
+  chapterLabel="Bag 4 of 4"
+  readingTime="5 min"
   sections={sections}
-  prev={{ href: 'pstack/playbook', label: 'Chapter 2: Playbook and skills' }}
+  prev={{ href: 'pstack/playbook', label: 'Bag 3: Daily playbook & starter kit' }}
 >
-  <section class="hero-band">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <h1>Six habits and a prompt composer for daily pstack runs</h1>
-        <p class="lead">
-          You get the most from pstack when your prompt names the goal, the pass or fail done check, and any hard constraint while leaving the playbook to sequence the work. Use these six habits, compose prompts with live routing, and fix common run failures cleanly.
+  <section class="bm-spread bm-spread-hero">
+    <div class="bm-shell">
+      <div class="bm-chapter-open">
+        <h1>Build your first SKILL.md in 2 minutes</h1>
+        <p class="bm-lead">
+          Now put everything together. Every great agent skill needs only four plain bricks: a clear trigger, ordered steps, guardrails, and a proof check. Pick a starter template below, tweak the words, and download your ready-to-use file.
         </p>
       </div>
+    </div>
+  </section>
 
-      <aside class="paper-panel chapter-plate" aria-label="Customization kit specification">
-        <div class="plate-head">
-          <p class="plate-title">Customization kit</p>
-          <span class="ks-tag ks-tag-status">
-            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-            Operator habits
-          </span>
+  <section class="bm-spread bm-spread-tint" id="skill-builder">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline bm-step-inline-red">01</span>Snap together &amp; download your SKILL.md</h2>
+          <p class="bm-copy">Edit any field on the left to watch your live Markdown file and readiness check update in real time.</p>
         </div>
-        <dl class="plate-rows">
-          <div class="plate-row">
-            <dt>Core habits</dt>
-            <dd class="mono tabular">{pstack.lessons.length} working patterns</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Composer presets</dt>
-            <dd class="mono tabular">{pstack.composerPresets.length} task archetypes</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Constraint toggles</dt>
-            <dd class="mono tabular">5 runtime switches</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Recovery pairs</dt>
-            <dd class="mono tabular">{totalRecovery} symptom fixes</dd>
-          </div>
-        </dl>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section-band" id="six-habits">
-    <h2>Six habits that keep agents honest</h2>
-    <p>
-      Each card contrasts a weak prompting reflex against the exact mechanism pstack enforces, backed by lines read from the live skill files.
-    </p>
-
-    <div class="pstack-lessons-list">
-      {pstack.lessons.map((lesson) => (
-        <article class="paper-panel pstack-lesson-block">
-          <h3 class="pstack-lesson-title">{lesson.title}</h3>
-
-          <div class="pstack-comparison-pair">
-            <div class="pstack-comparison-col">
-              <p class="pstack-pair-label mono">Weak habit</p>
-              <p class="small-copy">{lesson.weakHabit}</p>
-            </div>
-            <div class="pstack-comparison-col">
-              <p class="pstack-pair-label mono pstack-pair-label-patina">pstack habit</p>
-              <p class="small-copy">{lesson.pstackHabit}</p>
-            </div>
-          </div>
-
-          <FilePeek
-            filePath={lesson.peekPath}
-            note={lesson.peekSummary}
-            code={lesson.peekCode}
-          />
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <section class="section-band" id="prompt-composer">
-    <h2>Prompt composer and live critique lab</h2>
-    <p>
-      Pick a preset, compare weak prompts against pstack prompts, and watch the four-signal meter score your goal, done check, and constraints in real time.
-    </p>
-    <PstackPromptComposer presets={pstack.composerPresets} />
-  </section>
-
-  <section class="section-band" id="troubleshooting">
-    <h2>Recovery ledger when a run goes wrong</h2>
-    <p>
-      Eight common failure symptoms pulled from <code>poteto-help/SKILL.md</code> with the exact one-line recovery or config fix. Filter by category and copy any fix straight into your session.
-    </p>
-
-    <div class="pstack-recovery-toolbar">
-      <div
-        class="ks-instrument-strip is-paper"
-        role="group"
-        aria-label="Filter recovery symptoms"
-        data-pstack-recovery-filter
-      >
-        <button
-          type="button"
-          class="ks-instrument-key is-active"
-          id="pstack-recovery-filter-all"
-          aria-pressed="true"
-          data-pstack-filter-cat="all"
-        >
-          All ({totalRecovery})
-        </button>
-        <button
-          type="button"
-          class="ks-instrument-key"
-          id="pstack-recovery-filter-routing"
-          aria-pressed="false"
-          data-pstack-filter-cat="routing"
-        >
-          Mode &amp; routing
-        </button>
-        <button
-          type="button"
-          class="ks-instrument-key"
-          id="pstack-recovery-filter-models"
-          aria-pressed="false"
-          data-pstack-filter-cat="models"
-        >
-          Models &amp; cost
-        </button>
-        <button
-          type="button"
-          class="ks-instrument-key"
-          id="pstack-recovery-filter-parallel"
-          aria-pressed="false"
-          data-pstack-filter-cat="parallel"
-        >
-          Parallel &amp; loops
-        </button>
-        <button
-          type="button"
-          class="ks-instrument-key"
-          id="pstack-recovery-filter-proof"
-          aria-pressed="false"
-          data-pstack-filter-cat="proof"
-        >
-          Proof &amp; truth
-        </button>
       </div>
-      <p
-        class="small-copy mono tabular pstack-recovery-count"
-        id="pstack-recovery-count"
-        aria-live="polite"
-      >
-        Showing {totalRecovery} of {totalRecovery} failure pairs
-      </p>
+      <PstackPromptComposer presets={pstack.composerPresets} />
     </div>
+  </section>
 
-    <div class="pstack-recovery-ledger" data-single={totalRecovery === 1 ? 'true' : 'false'}>
-      {recoveryRows.map((row) => (
-        <article
-          class="pstack-recovery-row"
-          data-pstack-recovery-cat={row.category}
-          data-col={row.index % 2 === 1 ? 'right' : 'left'}
-          data-last-row={row.index >= lastRowStart ? 'true' : 'false'}
-          data-last-item={row.index === totalRecovery - 1 ? 'true' : 'false'}
-        >
-          <div class="pstack-recovery-head">
-            <h3 class="pstack-recovery-symptom">{row.symptom}</h3>
-            <span class="ks-tag ks-tag-status">
-              <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-              {row.relatedSkill}
-            </span>
-          </div>
-          <p class="small-copy pstack-recovery-fix">{row.fix}</p>
-          <div class="pstack-recovery-actions">
-            <button
-              type="button"
-              class="ks-button ks-button-secondary ks-button-compact"
-              id={`pstack-recovery-copy-${row.index}`}
-              data-pstack-recovery-copy={row.fix}
-            >
-              <span data-copy-label>Copy fix</span>
-            </button>
-          </div>
-        </article>
-      ))}
+  <section class="bm-spread" id="six-habits">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline">02</span>Six habits that make every skill stronger</h2>
+          <p class="bm-copy">Each row pairs a common beginner habit with the concrete pattern <code>pstack</code> uses instead.</p>
+        </div>
+      </div>
+
+      <div class="bm-habits-sheet">
+        {habits.map((lesson) => (
+          <article class="bm-habit-row">
+            <h3>{lesson.title}</h3>
+            <div class="bm-habit-cols">
+              <div class="bm-habit-box bm-habit-trap">
+                <p class="bm-habit-tag">COMMON TRAP</p>
+                <p class="bm-small">{lesson.weakHabit}</p>
+              </div>
+              <div class="bm-habit-box bm-habit-good">
+                <p class="bm-habit-tag">WHAT WORKS BETTER</p>
+                <p class="bm-small">{lesson.pstackHabit}</p>
+              </div>
+            </div>
+            <FilePeek
+              filePath={lesson.peekPath}
+              note={lesson.peekSummary}
+              code={lesson.peekCode}
+            />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bm-spread bm-spread-tint" id="troubleshooting">
+    <div class="bm-shell">
+      <div class="bm-section-head">
+        <div>
+          <h2><span class="bm-step-inline">03</span>Quick fixes when an AI run drifts</h2>
+          <p class="bm-copy">Filter by what went wrong and copy the exact one-line recovery prompt straight into your chat.</p>
+        </div>
+      </div>
+
+      <div class="bm-recovery" data-recovery-ledger>
+        <div class="bm-recovery-bar" role="group" aria-label="Filter recovery fixes">
+          <button type="button" class="bm-cat-btn is-active" aria-pressed="true" data-rec-filter="all">All ({recoveryRows.length})</button>
+          <button type="button" class="bm-cat-btn" aria-pressed="false" data-rec-filter="routing">Routing</button>
+          <button type="button" class="bm-cat-btn" aria-pressed="false" data-rec-filter="models">Models</button>
+          <button type="button" class="bm-cat-btn" aria-pressed="false" data-rec-filter="parallel">Parallel runs</button>
+          <button type="button" class="bm-cat-btn" aria-pressed="false" data-rec-filter="proof">Proof checks</button>
+        </div>
+
+        <div class="bm-recovery-list">
+          {recoveryRows.map((row) => (
+            <div class="bm-recovery-row" data-rec-row data-category={row.category}>
+              <div class="bm-rec-copy">
+                <p class="bm-rec-symptom">{row.symptom}</p>
+                <p class="bm-small"><strong>Fix:</strong> {row.fix}</p>
+              </div>
+              <div class="bm-rec-meta">
+                <code>{row.relatedSkill}</code>
+                <button type="button" class="bm-btn bm-btn-secondary bm-btn-sm" data-rec-copy={row.fix}>
+                  Copy fix
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
-<style>
-  .pstack-lessons-list {
-    margin-top: 24px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    min-width: 0;
-  }
-
-  @media (max-width: 1280px) {
-    .pstack-lessons-list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .pstack-lesson-block {
-    min-width: 0;
-    display: grid;
-    grid-template-rows: auto auto 1fr;
-    gap: 14px;
-    align-content: start;
-  }
-
-  .pstack-lesson-title {
-    margin: 0;
-    font-size: 1.1875rem;
-    font-weight: 600;
-  }
-
-  .pstack-comparison-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 24px;
-    padding-top: 14px;
-    border-top: 1px solid var(--ks-rule);
-  }
-
-  @media (max-width: 760px) {
-    .pstack-comparison-pair {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .pstack-comparison-col {
-    min-width: 0;
-    display: grid;
-    gap: 4px;
-    align-content: start;
-  }
-
-  .pstack-pair-label {
-    margin: 0 0 4px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-text-muted);
-  }
-
-  .pstack-pair-label-patina {
-    color: var(--ks-patina-deep);
-  }
-
-  .pstack-recovery-toolbar {
-    margin-top: 22px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 16px;
-  }
-
-  .pstack-recovery-count {
-    margin: 0;
-    font-size: 0.875rem;
-    color: var(--ks-text-muted);
-  }
-
-  .pstack-recovery-ledger {
-    margin-top: 14px;
-    border: 1px solid var(--ks-rule-strong);
-    border-radius: var(--ks-radius-panel);
-    background: var(--ks-paper-raised);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: hidden;
-  }
-
-  .pstack-recovery-ledger[data-single='true'] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  @media (max-width: 1020px) {
-    .pstack-recovery-ledger {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .pstack-recovery-row {
-    min-width: 0;
-    padding: 20px 22px;
-    border-bottom: 1px solid var(--ks-rule);
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 10px;
-    align-content: start;
-  }
-
-  .pstack-recovery-row[hidden] {
-    display: none;
-  }
-
-  @media (min-width: 1021px) {
-    .pstack-recovery-row {
-      border-right: 1px solid var(--ks-rule);
-    }
-
-    .pstack-recovery-ledger[data-single='true'] .pstack-recovery-row,
-    .pstack-recovery-row[data-col='right'] {
-      border-right: 0;
-    }
-
-    .pstack-recovery-row[data-last-row='true'] {
-      border-bottom: 0;
-    }
-  }
-
-  @media (max-width: 1020px) {
-    .pstack-recovery-row[data-last-item='true'] {
-      border-bottom: 0;
-    }
-  }
-
-  .pstack-recovery-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px 12px;
-  }
-
-  .pstack-recovery-symptom {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--ks-ink);
-  }
-
-  .pstack-recovery-fix {
-    margin: 0;
-    color: var(--ks-text);
-  }
-
-  .pstack-recovery-actions {
-    display: flex;
-    justify-content: flex-start;
-    padding-top: 2px;
-  }
-</style>
-
 <script>
   import { bindCopyButton } from '../../platform/controls';
 
-  const filterBar = document.querySelector('[data-pstack-recovery-filter]');
-  const filterButtons = Array.from(
-    filterBar?.querySelectorAll<HTMLButtonElement>('[data-pstack-filter-cat]') ?? [],
-  );
-  const ledger = document.querySelector<HTMLElement>('.pstack-recovery-ledger');
-  const rows = Array.from(
-    ledger?.querySelectorAll<HTMLElement>('.pstack-recovery-row') ?? [],
-  );
-  const countEl = document.getElementById('pstack-recovery-count');
-  const total = rows.length;
+  document.querySelectorAll<HTMLElement>('[data-recovery-ledger]').forEach((root) => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rec-filter]'));
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-rec-row]'));
 
-  function applyRecoveryFilter(category: string) {
-    const visible: HTMLElement[] = [];
-
-    rows.forEach((row) => {
-      const match = category === 'all' || row.dataset.pstackRecoveryCat === category;
-      row.hidden = !match;
-      if (match) visible.push(row);
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.recFilter || 'all';
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        rows.forEach((row) => {
+          row.hidden = filter !== 'all' && row.dataset.category !== filter;
+        });
+      });
     });
 
-    const shown = visible.length;
-    if (ledger) {
-      ledger.dataset.single = shown === 1 ? 'true' : 'false';
-    }
-
-    const lastRowStart = shown - (shown % 2 === 0 ? 2 : 1);
-    visible.forEach((row, idx) => {
-      row.dataset.col = idx % 2 === 1 ? 'right' : 'left';
-      row.dataset.lastRow = idx >= lastRowStart ? 'true' : 'false';
-      row.dataset.lastItem = idx === shown - 1 ? 'true' : 'false';
+    root.querySelectorAll<HTMLButtonElement>('[data-rec-copy]').forEach((btn) => {
+      const text = btn.dataset.recCopy || '';
+      bindCopyButton(btn, () => text, 'Copy fix', 'Copied');
     });
-
-    filterButtons.forEach((btn) => {
-      const active = btn.dataset.pstackFilterCat === category;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-
-    if (countEl) {
-      countEl.textContent = `Showing ${shown} of ${total} failure pairs`;
-    }
-  }
-
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyRecoveryFilter(btn.dataset.pstackFilterCat || 'all');
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-pstack-recovery-copy]').forEach((btn) => {
-    bindCopyButton(btn, () => btn.dataset.pstackRecoveryCopy || '', 'Copy fix');
   });
 </script>
+
+<style>
+  .bm-chapter-open {
+    display: grid;
+    gap: 12px;
+    max-width: 68ch;
+  }
+
+  .bm-chapter-open h1 {
+    margin: 0;
+  }
+
+  .bm-habits-sheet {
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-lg);
+    overflow: hidden;
+  }
+
+  .bm-habit-row {
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--bm-line);
+    display: grid;
+    gap: 12px;
+  }
+
+  .bm-habit-row:last-child {
+    border-bottom: 0;
+  }
+
+  .bm-habit-row h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .bm-habit-num {
+    color: var(--bm-red);
+    font-size: 0.88rem;
+    margin-right: 6px;
+  }
+
+  .bm-habit-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .bm-habit-box {
+    padding: 12px 14px;
+    border-radius: var(--bm-radius-xs);
+    display: grid;
+    gap: 5px;
+    align-content: start;
+  }
+
+  .bm-habit-trap {
+    background: var(--bm-red-wash);
+  }
+
+  .bm-habit-good {
+    background: var(--bm-green-wash);
+  }
+
+  .bm-habit-tag {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--bm-ink);
+  }
+
+  .bm-recovery {
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-lg);
+    overflow: hidden;
+  }
+
+  .bm-recovery-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    background: var(--bm-sky-soft);
+    border-bottom: 1.5px solid var(--bm-keyline);
+  }
+
+  .bm-cat-btn {
+    appearance: none;
+    padding: 5px 11px;
+    background: var(--bm-sheet);
+    color: var(--bm-ink);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-xs);
+    font-family: var(--bm-font);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .bm-cat-btn.is-active {
+    background: var(--bm-ink);
+    color: var(--bm-sheet);
+    font-weight: 700;
+  }
+
+  .bm-recovery-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--bm-line);
+  }
+
+  .bm-recovery-row:last-child {
+    border-bottom: 0;
+  }
+
+  .bm-recovery-row[hidden] {
+    display: none;
+  }
+
+  .bm-rec-copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .bm-rec-symptom {
+    margin: 0;
+    font-weight: 700;
+    color: var(--bm-ink);
+    font-size: 0.95rem;
+  }
+
+  .bm-rec-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 780px) {
+    .bm-habit-cols {
+      grid-template-columns: 1fr;
+    }
+
+    .bm-recovery-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

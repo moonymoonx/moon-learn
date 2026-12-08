@@ -38,9 +38,9 @@ Unlike static Markdown READMEs or prompt cheat sheets, every module in `moon-lea
 
 - **Platform Hub (`/`):** Neutral, legible directory shell (`src/pages/index.astro`) reading directly from `LEARNING_MODULES` with zero CSS imported from any module.
 - **Impeccable Module (`/impeccable/*`, `exports/impeccable-field-guide.html`, `src/modules/impeccable/DESIGN.md`):** **Raked Timetable Slide-Rack** (`rw-timetable-slide-rack`) with lit goldenrod light-table bed (`--tt-goldenrod`), dark tinted-glass carbon-slate slides (`--tt-slate`), opaque bible-ivory reading panes (`--tt-ivory`), `-8deg` raked compact plates with `+8deg` counter-sheared labels, `0px` to `2px` corners, and semantic vermilion vs. bottle-green state cells.
-- **pstack Module (`/pstack/*`, `exports/pstack-field-guide.html`, `src/modules/pstack/DESIGN.md`):** **Paper and Instruments** (`oklch(97.8% 0 0)` neutral paper, `--ks-ink`, `--ks-kinpaku` on hardware LEDs/tags/action arrows, `--ks-patina-deep` on text links/state, pill instrument strips with sliding `.ks-thumb` caps, flat hairline paper panels).
+- **pstack Module (`/pstack/*`, `exports/pstack-field-guide.html`, `src/modules/pstack/DESIGN.md`):** **Step-by-Step Skill Assembly Manual** (`games-toys-physics-play-brick-build-instructions`) with instruction-page sky-blue stud-grid masthead (`--bm-sky`), 4 booklet folder tabs opening seamlessly onto pure-white reading sheets (`--bm-sheet`), warm inventory yellow `1:1 PARTS` boxes (`--bm-yellow`), crisp black keyline bricks where only the active piece lights up in brick red (`--bm-red`), bottle-green proof checks (`--bm-green`), and an offline-capable `SKILL.md` brick builder.
 
 ## Evidence on Hand
 
 - `src/modules/impeccable/data/repo-snapshot.json`: 24 Impeccable commands, 62 detector rules, 22 AI coding tool builds, 70 lines of `SKILL.src.md`.
-- `src/modules/pstack/data/pstack-snapshot.json`: 60 poteto `pstack` skills (36 workflow skills, 24 `principle-*` skills), 22 playbooks in `poteto-mode/playbooks/`, 123 lines in `poteto-mode/SKILL.md`.
+- `src/modules/pstack/data/pstack-snapshot.json`: 60 poteto `pstack` skills (36 workflow skills, 24 `principle-*` skills), 22 playbooks in `poteto-mode/playbooks/`, 122 lines in `poteto-mode/SKILL.md`.
