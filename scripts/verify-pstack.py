@@ -287,7 +287,20 @@ def run_suite() -> int:
             )
             page.fill("[data-skill-search]", "")
 
-            # PlaybookPrincipleExplorer: 0-match search displays clear empty state
+            # PlaybookPrincipleExplorer: defaults to 6 rows, expands on Show all, and shows empty state on 0 matches
+            default_dual_rows = page.locator("[data-dual-panel='principles'] [data-dual-item]:not([hidden])").count()
+            check(
+                "PlaybookPrincipleExplorer defaults to 6 visible rows before expanding",
+                default_dual_rows == 6,
+                f"got {default_dual_rows}",
+            )
+            page.click("[data-dual-more]")
+            expanded_dual_rows = page.locator("[data-dual-panel='principles'] [data-dual-item]:not([hidden])").count()
+            check(
+                "PlaybookPrincipleExplorer Show all reveals all 24 safety rules",
+                expanded_dual_rows == 24,
+                f"got {expanded_dual_rows}",
+            )
             page.fill("[data-dual-search]", "zzzznonexistent999")
             dual_empty_visible = page.locator("[data-dual-empty]").is_visible() if page.locator("[data-dual-empty]").count() > 0 else False
             check(
@@ -477,12 +490,16 @@ def run_suite() -> int:
                 f"got {offline_copy_label!r}",
             )
 
-            # Download SKILL.md works offline on file://
+            # Download SKILL.md works offline on file:// and reveals saved drop-path confirmation
             with opage.expect_download() as dl_info:
                 opage.click("[data-sb-download]")
             check(
                 "Offline Download SKILL.md produces SKILL.md file",
                 dl_info.value.suggested_filename == "SKILL.md",
+            )
+            check(
+                "Offline Download SKILL.md reveals saved drop-path confirmation banner",
+                opage.locator("[data-sb-saved]").is_visible(),
             )
 
             check("Zero console/page errors on offline file:// export", len(o_errors) == 0, f"errors={o_errors}")

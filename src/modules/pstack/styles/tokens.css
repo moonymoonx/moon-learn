@@ -5,36 +5,37 @@
   color-scheme: light;
 
   /* Instruction-booklet sky-blue frame */
-  --bm-sky: oklch(81.5% 0.072 236);
-  --bm-sky-deep: oklch(74.5% 0.08 236);
-  --bm-sky-soft: oklch(94.5% 0.024 236);
+  --bm-sky: oklch(82% 0.072 234);
+  --bm-sky-deep: oklch(75% 0.08 234);
+  --bm-sky-soft: oklch(95% 0.024 234);
   --bm-sky-ink: oklch(26% 0.068 236);
 
-  /* Pure-white reading sheets and crisp keyline neutrals */
-  --bm-sheet: oklch(99.5% 0 0);
-  --bm-sheet-tint: oklch(96.6% 0.005 236);
-  --bm-sheet-hover: oklch(94.2% 0.008 236);
+  /* Warm sunlit booklet paper and crisp white active sheets */
+  --bm-sheet: oklch(99.8% 0 0);
+  --bm-sheet-tint: oklch(97.5% 0.008 86);
+  --bm-sheet-hover: oklch(95.2% 0.012 86);
   --bm-ink: oklch(16.5% 0.014 240);
   --bm-body: oklch(24% 0.013 240);
-  --bm-muted: oklch(44% 0.014 240);
+  --bm-muted: oklch(43% 0.014 240);
   --bm-ghost: oklch(86% 0.009 240);
   --bm-ghost-ink: oklch(54% 0.012 240);
-  --bm-line: oklch(16.5% 0.014 240 / 0.14);
-  --bm-line-strong: oklch(16.5% 0.014 240 / 0.28);
+  --bm-line: oklch(16.5% 0.014 240 / 0.13);
+  --bm-line-strong: oklch(16.5% 0.014 240 / 0.26);
   --bm-keyline: oklch(16.5% 0.014 240);
 
-  /* Semantic brick accents (strict role separation) */
+  /* Semantic brick accents (strict 4-brick visual language) */
   --bm-red: oklch(47.5% 0.175 27);
   --bm-red-hover: oklch(41.5% 0.175 27);
-  --bm-red-wash: oklch(47.5% 0.175 27 / 0.09);
+  --bm-red-wash: oklch(47.5% 0.175 27 / 0.085);
   --bm-yellow: oklch(87.5% 0.138 88);
-  --bm-yellow-soft: oklch(95.5% 0.052 88);
+  --bm-yellow-soft: oklch(95.8% 0.048 88);
+  --bm-yellow-ink: oklch(34% 0.085 78);
   --bm-green: oklch(40.5% 0.105 152);
   --bm-green-wash: oklch(40.5% 0.105 152 / 0.1);
 
   /* Dark code plates (SKILL.md previews, commands, terminal peeks) */
-  --bm-code-bg: oklch(19% 0.018 240);
-  --bm-code-raised: oklch(26% 0.02 240);
+  --bm-code-bg: oklch(18.5% 0.018 240);
+  --bm-code-raised: oklch(25.5% 0.02 240);
   --bm-code-ink: oklch(95% 0.008 240);
   --bm-code-muted: oklch(75% 0.015 240);
   --bm-code-accent: oklch(86% 0.135 88);
@@ -57,6 +58,7 @@
   --bm-band-y: 44px;
 
   /* Motion */
-  --bm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bm-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --bm-fast: 150ms;
+  --bm-snap: 220ms;
 }

@@ -223,20 +223,35 @@ Reality: Submit button is off-screen on mobile.`,
     </div>
 
     <div class="bm-stage-col">
-      <div class="bm-snap-strip">
+      <div class="bm-snap-strip" data-bench-snap-strip>
         <div class="bm-iso-brick" data-bench-iso-brick>
-          <svg class="bm-iso-svg" width="36" height="26" viewBox="0 0 36 26" fill="none" aria-hidden="true">
-            <polygon points="4,9 14,3 34,3 24,9" fill="currentColor" opacity="0.22" stroke="var(--bm-keyline)" stroke-width="1.4" stroke-linejoin="round" />
-            <rect x="4" y="9" width="20" height="14" fill="currentColor" stroke="var(--bm-keyline)" stroke-width="1.4" />
-            <polygon points="24,9 34,3 34,17 24,23" fill="currentColor" opacity="0.72" stroke="var(--bm-keyline)" stroke-width="1.4" stroke-linejoin="round" />
-            <ellipse cx="14" cy="6" rx="3.2" ry="1.4" fill="var(--bm-sheet)" stroke="var(--bm-keyline)" stroke-width="1.2" />
-            <ellipse cx="23.5" cy="6" rx="3.2" ry="1.4" fill="var(--bm-sheet)" stroke="var(--bm-keyline)" stroke-width="1.2" />
+          <svg class="bm-tower-svg" width="54" height="32" viewBox="0 0 54 32" fill="none" aria-hidden="true" data-bench-tower>
+            <g class="bm-t-brick is-snapped is-current" data-tower-brick="0">
+              <rect x="6" y="23" width="42" height="7" rx="1.5" fill="var(--bm-red)" stroke="var(--bm-keyline)" stroke-width="1.3" />
+              <rect x="13" y="21" width="7" height="2" rx="0.6" fill="var(--bm-red)" stroke="var(--bm-keyline)" stroke-width="1.1" />
+              <rect x="34" y="21" width="7" height="2" rx="0.6" fill="var(--bm-red)" stroke="var(--bm-keyline)" stroke-width="1.1" />
+            </g>
+            <g class="bm-t-brick is-pending" data-tower-brick="1">
+              <rect x="6" y="16" width="42" height="7" rx="1.5" fill="var(--bm-sky-deep)" stroke="var(--bm-keyline)" stroke-width="1.3" />
+              <rect x="13" y="14" width="7" height="2" rx="0.6" fill="var(--bm-sky-deep)" stroke="var(--bm-keyline)" stroke-width="1.1" />
+              <rect x="34" y="14" width="7" height="2" rx="0.6" fill="var(--bm-sky-deep)" stroke="var(--bm-keyline)" stroke-width="1.1" />
+            </g>
+            <g class="bm-t-brick is-pending" data-tower-brick="2">
+              <rect x="6" y="9" width="42" height="7" rx="1.5" fill="var(--bm-yellow)" stroke="var(--bm-keyline)" stroke-width="1.3" />
+              <rect x="13" y="7" width="7" height="2" rx="0.6" fill="var(--bm-yellow)" stroke="var(--bm-keyline)" stroke-width="1.1" />
+              <rect x="34" y="7" width="7" height="2" rx="0.6" fill="var(--bm-yellow)" stroke="var(--bm-keyline)" stroke-width="1.1" />
+            </g>
+            <g class="bm-t-brick is-pending" data-tower-brick="3">
+              <rect x="6" y="2" width="42" height="7" rx="1.5" fill="var(--bm-green)" stroke="var(--bm-keyline)" stroke-width="1.3" />
+              <rect x="13" y="0.5" width="7" height="1.8" rx="0.6" fill="var(--bm-green)" stroke="var(--bm-keyline)" stroke-width="1.1" />
+              <rect x="34" y="0.5" width="7" height="1.8" rx="0.6" fill="var(--bm-green)" stroke="var(--bm-keyline)" stroke-width="1.1" />
+            </g>
           </svg>
           <span class="bm-iso-label" data-bench-active-brick>01 Router</span>
         </div>
 
         <svg class="bm-snap-arrow" width="30" height="14" viewBox="0 0 30 14" fill="none" aria-hidden="true">
-          <path d="M1 7H26" stroke="var(--bm-red)" stroke-width="1.8" stroke-dasharray="4 3" />
+          <path class="bm-snap-dash" d="M1 7H26" stroke="var(--bm-red)" stroke-width="1.8" stroke-dasharray="4 3" />
           <path d="M21 2.5L27.5 7L21 11.5" stroke="var(--bm-red)" stroke-width="1.8" stroke-linecap="square" />
         </svg>
 
@@ -246,7 +261,7 @@ Reality: Submit button is off-screen on mobile.`,
         </div>
       </div>
 
-      <div class="bm-stage-card">
+      <div class="bm-stage-card" data-bench-stage-card>
         <p class="bm-stage-heading" data-bench-heading>{steps[0].guided.heading}</p>
         <p class="bm-stage-summary" data-bench-summary>{steps[0].guided.summary}</p>
 
@@ -332,6 +347,9 @@ Reality: Submit button is off-screen on mobile.`,
     const stepLabelEl = root.querySelector<HTMLElement>('[data-bench-step-label]');
     const activeBrickEl = root.querySelector<HTMLElement>('[data-bench-active-brick]');
     const isoBrickEl = root.querySelector<HTMLElement>('[data-bench-iso-brick]');
+    const snapStripEl = root.querySelector<HTMLElement>('[data-bench-snap-strip]');
+    const stageCardEl = root.querySelector<HTMLElement>('[data-bench-stage-card]');
+    const towerBricks = Array.from(root.querySelectorAll<SVGGElement>('[data-tower-brick]'));
     const headingEl = root.querySelector<HTMLElement>('[data-bench-heading]');
     const summaryEl = root.querySelector<HTMLElement>('[data-bench-summary]');
     const calloutEl = root.querySelector<HTMLElement>('[data-bench-callout]');
@@ -346,6 +364,7 @@ Reality: Submit button is off-screen on mobile.`,
     const nextBtn = root.querySelector<HTMLButtonElement>('[data-bench-next]');
     const playBtn = root.querySelector<HTMLButtonElement>('[data-bench-play]');
     const counterEl = root.querySelector<HTMLElement>('[data-bench-counter]');
+    let hasRenderedOnce = false;
 
     function stopPlayback() {
       if (timer !== null) {
@@ -365,10 +384,25 @@ Reality: Submit button is off-screen on mobile.`,
       if (stepLabelEl) stepLabelEl.textContent = `STEP ${step.num}`;
       if (activeBrickEl) activeBrickEl.textContent = `${step.num} ${step.brick}`;
       if (isoBrickEl) isoBrickEl.classList.toggle('is-loose', mode === 'loose');
+      if (snapStripEl) snapStripEl.classList.toggle('is-loose', mode === 'loose');
       if (counterEl) counterEl.textContent = `Step ${stepIndex + 1} of ${steps.length}`;
       if (headingEl) headingEl.textContent = data.heading;
       if (summaryEl) summaryEl.textContent = data.summary;
       if (pctLabelEl) pctLabelEl.textContent = `${data.pctLabel} (sample)`;
+
+      towerBricks.forEach((brickEl, idx) => {
+        const isSnapped = idx <= stepIndex;
+        const isCurrent = idx === stepIndex;
+        brickEl.classList.toggle('is-snapped', isSnapped);
+        brickEl.classList.toggle('is-pending', !isSnapped);
+        brickEl.classList.toggle('is-current', isCurrent);
+      });
+
+      if (hasRenderedOnce && stageCardEl) {
+        stageCardEl.classList.remove('bm-anim-panel');
+        void stageCardEl.offsetWidth;
+        stageCardEl.classList.add('bm-anim-panel');
+      }
 
       if (meterEl) {
         meterEl.style.width = `${data.pct}%`;
@@ -414,6 +448,7 @@ Reality: Submit button is off-screen on mobile.`,
 
       if (prevBtn) prevBtn.disabled = stepIndex === 0;
       if (nextBtn) nextBtn.disabled = stepIndex === steps.length - 1;
+      hasRenderedOnce = true;
     }
 
     const modeTabCtrl = modeTabs
@@ -655,28 +690,80 @@ Reality: Submit button is off-screen on mobile.`,
     background: var(--bm-sheet-tint);
     border: 1px solid var(--bm-line-strong);
     border-radius: var(--bm-radius-sm);
+    transition: background-color var(--bm-snap) var(--bm-ease), border-color var(--bm-snap) var(--bm-ease);
+  }
+
+  .bm-snap-strip.is-loose {
+    background: var(--bm-red-wash);
+    border-color: oklch(47.5% 0.175 27 / 0.35);
   }
 
   .bm-iso-brick {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     white-space: nowrap;
     color: var(--bm-red);
     font-weight: 800;
     font-size: 0.85rem;
   }
 
-  .bm-iso-brick.is-loose {
-    color: var(--bm-yellow);
+  .bm-tower-svg {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  .bm-t-brick {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 260ms var(--bm-ease), opacity 200ms var(--bm-ease);
+  }
+
+  .bm-t-brick.is-pending {
+    opacity: 0.24;
+    transform: translateY(-4px);
+  }
+
+  .bm-t-brick.is-pending rect {
+    fill: var(--bm-sheet);
+    stroke-dasharray: 2.5 2;
+  }
+
+  .bm-snap-strip.is-loose .bm-t-brick.is-snapped:nth-child(1) {
+    transform: translateX(-2px) rotate(-3deg);
+  }
+
+  .bm-snap-strip.is-loose .bm-t-brick.is-snapped:nth-child(2) {
+    transform: translate(3px, -1px) rotate(4deg);
+  }
+
+  .bm-snap-strip.is-loose .bm-t-brick.is-snapped:nth-child(3) {
+    transform: translate(-3px, -2px) rotate(-5deg);
+  }
+
+  .bm-snap-strip.is-loose .bm-t-brick.is-snapped:nth-child(4) {
+    transform: translate(3px, -2px) rotate(6deg);
+  }
+
+  .bm-snap-strip.is-loose .bm-snap-arrow {
+    opacity: 0.45;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bm-t-brick.is-pending,
+    .bm-snap-strip.is-loose .bm-t-brick.is-snapped {
+      transform: none;
+    }
   }
 
   .bm-iso-label {
     color: var(--bm-ink);
+    min-width: 74px;
   }
 
   .bm-snap-arrow {
     flex-shrink: 0;
+    transition: opacity var(--bm-snap) var(--bm-ease);
   }
 
   .bm-snap-slot {

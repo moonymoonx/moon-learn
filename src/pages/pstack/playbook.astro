@@ -149,11 +149,16 @@ const quickSteps = [
   }
 
   .bm-quick-col {
-    padding: 18px;
+    padding: 20px 18px;
     border-right: 1px solid var(--bm-line);
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: 10px;
+    transition: background-color var(--bm-fast) var(--bm-ease);
+  }
+
+  .bm-quick-col:hover {
+    background: var(--bm-sheet-tint);
   }
 
   .bm-quick-col:last-child {
@@ -163,15 +168,29 @@ const quickSteps = [
   .bm-quick-col h3 {
     margin: 0;
     font-size: 1rem;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
   }
 
   .bm-quick-num {
     font-family: var(--bm-font-display);
     color: var(--bm-red);
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     font-weight: 800;
     line-height: 1;
-    margin-right: 5px;
+  }
+
+  .bm-quick-col:nth-child(2) .bm-quick-num {
+    color: var(--bm-sky-ink);
+  }
+
+  .bm-quick-col:nth-child(3) .bm-quick-num {
+    color: var(--bm-yellow-ink);
+  }
+
+  .bm-quick-col:nth-child(4) .bm-quick-num {
+    color: var(--bm-green);
   }
 
   .bm-quick-cmd-row {
@@ -184,7 +203,12 @@ const quickSteps = [
     font-size: 0.76rem;
     word-break: break-word;
     display: block;
-    padding: 6px 8px;
+    padding: 9px 10px;
+    background: var(--bm-code-bg);
+    color: var(--bm-code-ink);
+    border: 1px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-xs);
+    line-height: 1.45;
   }
 
   @media (max-width: 980px) {

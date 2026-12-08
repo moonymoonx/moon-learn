@@ -16,6 +16,7 @@ const pieces = [
   {
     num: '01',
     name: 'Router',
+    tone: 'red',
     analogy: 'Like a front desk receptionist',
     detail: `One short ${pstack.modeLines.length}-line file (poteto-mode/SKILL.md) reads your goal and points the AI to the right recipe instead of stuffing everything into one giant prompt.`,
     stat: `${pstack.modeLines.length} lines`,
@@ -23,6 +24,7 @@ const pieces = [
   {
     num: '02',
     name: 'Recipes',
+    tone: 'sky',
     analogy: 'Like step-by-step recipe cards',
     detail: `${pstack.counts.playbooks} Markdown checklists cover bugs, features, research, and shipping. The AI opens only the one card your task needs.`,
     stat: `${pstack.counts.playbooks} playbooks`,
@@ -30,6 +32,7 @@ const pieces = [
   {
     num: '03',
     name: 'Tools',
+    tone: 'yellow',
     analogy: 'Like a pegboard of specialist skills',
     detail: `${pstack.counts.workflowSkills} focused slash commands handle tough jobs like second-opinion reviews (/interrogate) or parallel drafts (/arena).`,
     stat: `${pstack.counts.workflowSkills} skills`,
@@ -37,6 +40,7 @@ const pieces = [
   {
     num: '04',
     name: 'Checks',
+    tone: 'green',
     analogy: 'Like tasting food before serving',
     detail: `${pstack.counts.principles} short safety rules stop bad habits, including proving a fix actually works before replying done.`,
     stat: `${pstack.counts.principles} principles`,
@@ -98,7 +102,11 @@ const pieces = [
 
       <div class="bm-pieces-ledger">
         {pieces.map((piece) => (
-          <article class="bm-piece-col">
+          <article class={`bm-piece-col bm-piece-${piece.tone}`}>
+            <div class="bm-piece-brick-tag" aria-hidden="true">
+              <span class="bm-mini-studs"><span></span><span></span></span>
+              <span class="bm-mini-brick"></span>
+            </div>
             <div class="bm-piece-head">
               <h3><span class="bm-piece-num bm-tabular">{piece.num}</span> {piece.name}</h3>
               <span class="bm-pill bm-pill-sky bm-tabular">{piece.stat}</span>
@@ -123,9 +131,12 @@ const pieces = [
       </div>
 
       <div class="bm-bags-ledger">
-        <article class="bm-bag-col">
+        <article class="bm-bag-col" data-bag-card-slug="anatomy">
           <div class="bm-bag-top">
-            <h3>Bag 2 · How skills work inside</h3>
+            <div class="bm-bag-head-row">
+              <h3>Bag 2 · How skills work inside</h3>
+              <span class="bm-pill bm-pill-green bm-bag-done">Opened</span>
+            </div>
             <span class="bm-tabular bm-small">{pstack.modeLines.length} lines · 4 bricks</span>
           </div>
           <p class="bm-small">
@@ -139,9 +150,12 @@ const pieces = [
           </a>
         </article>
 
-        <article class="bm-bag-col">
+        <article class="bm-bag-col" data-bag-card-slug="playbook">
           <div class="bm-bag-top">
-            <h3>Bag 3 · Daily playbook &amp; starter kit</h3>
+            <div class="bm-bag-head-row">
+              <h3>Bag 3 · Daily playbook &amp; starter kit</h3>
+              <span class="bm-pill bm-pill-green bm-bag-done">Opened</span>
+            </div>
             <span class="bm-tabular bm-small">6 starter skills · {pstack.instinctDrills.length} drills</span>
           </div>
           <p class="bm-small">
@@ -155,9 +169,12 @@ const pieces = [
           </a>
         </article>
 
-        <article class="bm-bag-col">
+        <article class="bm-bag-col" data-bag-card-slug="make-it-yours">
           <div class="bm-bag-top">
-            <h3>Bag 4 · Build &amp; download your skill</h3>
+            <div class="bm-bag-head-row">
+              <h3>Bag 4 · Build &amp; download your skill</h3>
+              <span class="bm-pill bm-pill-green bm-bag-done">Opened</span>
+            </div>
             <span class="bm-small">Live SKILL.md builder</span>
           </div>
           <p class="bm-small">
@@ -220,10 +237,65 @@ const pieces = [
     display: grid;
     gap: 8px;
     align-content: start;
+    transition: background-color var(--bm-fast) var(--bm-ease);
+  }
+
+  .bm-piece-col:hover {
+    background: var(--bm-sheet-tint);
   }
 
   .bm-piece-col:last-child {
     border-right: 0;
+  }
+
+  .bm-piece-brick-tag {
+    display: inline-grid;
+    width: 34px;
+    margin-bottom: 2px;
+  }
+
+  .bm-mini-studs {
+    display: flex;
+    gap: 6px;
+    padding-left: 5px;
+    height: 4px;
+  }
+
+  .bm-mini-studs span {
+    width: 9px;
+    height: 4px;
+    border: 1.5px solid var(--bm-keyline);
+    border-bottom: 0;
+    border-top-left-radius: 1.5px;
+    border-top-right-radius: 1.5px;
+  }
+
+  .bm-mini-brick {
+    display: block;
+    width: 34px;
+    height: 9px;
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: 2px;
+  }
+
+  .bm-piece-red .bm-mini-studs span,
+  .bm-piece-red .bm-mini-brick {
+    background: var(--bm-red);
+  }
+
+  .bm-piece-sky .bm-mini-studs span,
+  .bm-piece-sky .bm-mini-brick {
+    background: var(--bm-sky-deep);
+  }
+
+  .bm-piece-yellow .bm-mini-studs span,
+  .bm-piece-yellow .bm-mini-brick {
+    background: var(--bm-yellow);
+  }
+
+  .bm-piece-green .bm-mini-studs span,
+  .bm-piece-green .bm-mini-brick {
+    background: var(--bm-green);
   }
 
   .bm-piece-head {
@@ -248,6 +320,18 @@ const pieces = [
     margin-right: 5px;
   }
 
+  .bm-piece-sky .bm-piece-num {
+    color: var(--bm-sky-ink);
+  }
+
+  .bm-piece-yellow .bm-piece-num {
+    color: var(--bm-yellow-ink);
+  }
+
+  .bm-piece-green .bm-piece-num {
+    color: var(--bm-green);
+  }
+
   .bm-piece-analogy {
     margin: 0;
     font-size: 0.875rem;
@@ -270,6 +354,11 @@ const pieces = [
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: 12px;
+    transition: background-color var(--bm-fast) var(--bm-ease);
+  }
+
+  .bm-bag-col:hover {
+    background: var(--bm-sheet-tint);
   }
 
   .bm-bag-col:last-child {
@@ -279,6 +368,22 @@ const pieces = [
   .bm-bag-top {
     display: grid;
     gap: 4px;
+  }
+
+  .bm-bag-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .bm-bag-done {
+    display: none;
+    flex-shrink: 0;
+  }
+
+  .bm-bag-col.is-visited .bm-bag-done {
+    display: inline-flex;
   }
 
   .bm-bag-top h3 {
@@ -293,6 +398,14 @@ const pieces = [
     font-size: 0.92rem;
     text-decoration: none;
     justify-self: start;
+  }
+
+  .bm-bag-link svg {
+    transition: transform var(--bm-fast) var(--bm-ease);
+  }
+
+  .bm-bag-col:hover .bm-bag-link svg {
+    transform: translateX(4px);
   }
 
   .bm-bag-link:hover {

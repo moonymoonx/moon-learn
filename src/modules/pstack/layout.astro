@@ -97,15 +97,26 @@ const fontCss = buildFontFaceCss(config.fonts, (file) => withBase(`fonts/${file}
             <span class="bm-brand-wordmark">PSTACK FIELD GUIDE</span>
           </a>
 
-          <a class="bm-hub-link" href={withBase('')} data-guide-hub>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
-              <rect x="2" y="2" width="4.5" height="4.5" />
-              <rect x="9.5" y="2" width="4.5" height="4.5" />
-              <rect x="2" y="9.5" width="4.5" height="4.5" />
-              <rect x="9.5" y="9.5" width="4.5" height="4.5" />
-            </svg>
-            <span>All guides</span>
-          </a>
+          <div class="bm-masthead-right">
+            <div class="bm-kit-progress" data-kit-progress aria-label="Booklet progress">
+              <span class="bm-kit-dots" aria-hidden="true">
+                {config.chapters.map((item) => (
+                  <span class="bm-kit-dot" data-kit-dot={item.slug}></span>
+                ))}
+              </span>
+              <span data-kit-progress-text>1 / {config.chapters.length} bags</span>
+            </div>
+
+            <a class="bm-hub-link" href={withBase('')} data-guide-hub>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+                <rect x="2" y="2" width="4.5" height="4.5" />
+                <rect x="9.5" y="2" width="4.5" height="4.5" />
+                <rect x="2" y="9.5" width="4.5" height="4.5" />
+                <rect x="9.5" y="9.5" width="4.5" height="4.5" />
+              </svg>
+              <span>All guides</span>
+            </a>
+          </div>
         </div>
 
         <nav class="bm-tabs-bar" aria-label="Chapters">
@@ -274,6 +285,45 @@ const fontCss = buildFontFaceCss(config.fonts, (file) => withBase(`fonts/${file}
           });
         });
       });
+    </script>
+
+    <script>
+      function syncKitProgress() {
+        const current = document.body.dataset.currentChapter || '';
+        const storageKey = document.body.dataset.storageKey || 'pstack-learn-visited';
+        const visited = new Set<string>();
+        try {
+          const raw = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
+          if (Array.isArray(raw)) raw.forEach((s) => visited.add(String(s)));
+        } catch {
+          // Ignore storage errors
+        }
+        if (current) visited.add(current);
+
+        const dots = Array.from(document.querySelectorAll<HTMLElement>('[data-kit-dot]'));
+        let openedCount = 0;
+        dots.forEach((dot) => {
+          const slug = dot.dataset.kitDot || '';
+          const isCurrent = slug === current;
+          const isDone = visited.has(slug);
+          if (isDone) openedCount += 1;
+          dot.classList.toggle('is-done', isDone && !isCurrent);
+          dot.classList.toggle('is-current', isCurrent);
+        });
+
+        const textEl = document.querySelector<HTMLElement>('[data-kit-progress-text]');
+        if (textEl && dots.length > 0) {
+          textEl.textContent = `${Math.max(1, openedCount)} / ${dots.length} bags`;
+        }
+
+        document.querySelectorAll<HTMLElement>('[data-bag-card-slug]').forEach((card) => {
+          const slug = card.dataset.bagCardSlug || '';
+          card.classList.toggle('is-visited', visited.has(slug));
+        });
+      }
+
+      syncKitProgress();
+      window.addEventListener('guide:chapter-change', syncKitProgress);
     </script>
   </body>
 </html>

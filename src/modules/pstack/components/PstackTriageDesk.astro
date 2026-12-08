@@ -128,6 +128,8 @@ const moments: TriageMoment[] = [
     const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-triage-id]'));
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-triage-panel]'));
 
+    let triageReady = false;
+
     function select(id: string) {
       btns.forEach((b) => {
         const active = b.dataset.triageId === id;
@@ -135,8 +137,15 @@ const moments: TriageMoment[] = [
         b.setAttribute('aria-selected', String(active));
       });
       panels.forEach((p) => {
-        p.hidden = p.dataset.triagePanel !== id;
+        const isTarget = p.dataset.triagePanel === id;
+        p.hidden = !isTarget;
+        if (triageReady && isTarget) {
+          p.classList.remove('bm-anim-panel');
+          void p.offsetWidth;
+          p.classList.add('bm-anim-panel');
+        }
       });
+      triageReady = true;
     }
 
     if (tablist) {

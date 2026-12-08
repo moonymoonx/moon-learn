@@ -187,6 +187,50 @@ pre code {
   line-height: 1;
 }
 
+.bm-masthead-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bm-kit-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: oklch(99.8% 0 0 / 0.85);
+  border: 1.5px solid var(--bm-keyline);
+  border-radius: var(--bm-radius-xs);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--bm-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bm-kit-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bm-kit-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  border: 1.5px solid var(--bm-keyline);
+  background: var(--bm-sheet);
+  transition: background-color var(--bm-snap) var(--bm-ease), transform var(--bm-snap) var(--bm-ease);
+}
+
+.bm-kit-dot.is-done {
+  background: var(--bm-green);
+}
+
+.bm-kit-dot.is-current {
+  background: var(--bm-red);
+  transform: scale(1.12);
+}
+
 .bm-hub-link {
   display: inline-flex;
   align-items: center;
@@ -200,12 +244,16 @@ pre code {
   font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color var(--bm-fast) var(--bm-ease), color var(--bm-fast) var(--bm-ease);
+  transition: background-color var(--bm-fast) var(--bm-ease), color var(--bm-fast) var(--bm-ease), transform var(--bm-fast) var(--bm-ease);
 }
 
 .bm-hub-link:hover {
   background: var(--bm-yellow);
   color: var(--bm-ink);
+}
+
+.bm-hub-link:active {
+  transform: translateY(1px);
 }
 
 .bm-tabs-bar {
@@ -918,10 +966,44 @@ pre code {
     align-items: flex-start;
   }
 
+  .bm-kit-progress {
+    display: none;
+  }
+
   .bm-sheet-box,
   .bm-sheet-box-sky {
     padding: 16px;
   }
+}
+
+@keyframes bm-brick-snap {
+  0% {
+    opacity: 0.55;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bm-panel-in {
+  0% {
+    opacity: 0.25;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bm-anim-snap {
+  animation: bm-brick-snap var(--bm-snap) var(--bm-ease) both;
+}
+
+.bm-anim-panel {
+  animation: bm-panel-in 180ms var(--bm-ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -929,11 +1011,24 @@ pre code {
     scroll-behavior: auto;
   }
 
+  .bm-anim-snap,
+  .bm-anim-panel {
+    animation-name: bm-fade-only;
+    animation-duration: 120ms;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 80ms !important;
+  }
+}
+
+@keyframes bm-fade-only {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
   }
 }

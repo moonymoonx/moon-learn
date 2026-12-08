@@ -1,5 +1,6 @@
 ---
 import type { PstackDrill } from '../data/pstack';
+import { withBase } from '../../../platform/paths';
 
 export interface Props {
   drills: PstackDrill[];
@@ -64,7 +65,12 @@ const beginnerDrills = drills.map((d) => ({
     </div>
 
     <div class="bm-drill-feedback" data-drill-feedback hidden>
-      <p class="bm-drill-verdict" data-drill-verdict></p>
+      <div class="bm-drill-verdict-row">
+        <p class="bm-drill-verdict" data-drill-verdict></p>
+        <button type="button" class="bm-btn bm-btn-primary bm-btn-sm" data-drill-next hidden>
+          Next scenario →
+        </button>
+      </div>
       <div class="bm-drill-prompt-wrap" data-drill-prompt-wrap hidden>
         <div class="bm-drill-prompt-head">
           <span class="bm-small">Example prompt to try</span>
@@ -72,6 +78,16 @@ const beginnerDrills = drills.map((d) => ({
         </div>
         <pre class="bm-code-plate bm-drill-code"><code data-drill-prompt></code></pre>
       </div>
+    </div>
+
+    <div class="bm-drill-complete" data-drill-complete hidden>
+      <div>
+        <p class="bm-drill-complete-title">All {beginnerDrills.length} scenarios snapped!</p>
+        <p class="bm-small">You can spot the right pstack command on sight. Ready to build your own <code>SKILL.md</code>?</p>
+      </div>
+      <a class="bm-btn bm-btn-primary bm-btn-sm" href={withBase('pstack/make-it-yours')}>
+        Open Bag 4: Skill Builder →
+      </a>
     </div>
   </div>
 
@@ -119,6 +135,8 @@ const beginnerDrills = drills.map((d) => ({
     const optionsWrap = root.querySelector<HTMLElement>('[data-drill-options]');
     const feedbackEl = root.querySelector<HTMLElement>('[data-drill-feedback]');
     const verdictEl = root.querySelector<HTMLElement>('[data-drill-verdict]');
+    const nextScenarioBtn = root.querySelector<HTMLButtonElement>('[data-drill-next]');
+    const completeBanner = root.querySelector<HTMLElement>('[data-drill-complete]');
     const promptWrap = root.querySelector<HTMLElement>('[data-drill-prompt-wrap]');
     const promptCode = root.querySelector<HTMLElement>('[data-drill-prompt]');
     const copyBtn = root.querySelector<HTMLButtonElement>('[data-drill-copy]');
@@ -139,6 +157,9 @@ const beginnerDrills = drills.map((d) => ({
         const d = drills[idx];
         tab.classList.toggle('is-solved', Boolean(d && solved.has(d.id)));
       });
+      if (completeBanner) {
+        completeBanner.hidden = solved.size < drills.length;
+      }
     }
 
     function renderScenario(idx: number) {
@@ -155,8 +176,9 @@ const beginnerDrills = drills.map((d) => ({
       if (scenarioEl) scenarioEl.textContent = drill.scenario;
       if (feedbackEl) {
         feedbackEl.hidden = true;
-        feedbackEl.classList.remove('is-correct', 'is-wrong');
+        feedbackEl.classList.remove('is-correct', 'is-wrong', 'bm-anim-panel');
       }
+      if (nextScenarioBtn) nextScenarioBtn.hidden = true;
       if (promptWrap) promptWrap.hidden = true;
 
       if (optionsWrap) {
@@ -200,17 +222,29 @@ const beginnerDrills = drills.map((d) => ({
         feedbackEl.hidden = false;
         feedbackEl.classList.toggle('is-correct', isRight);
         feedbackEl.classList.toggle('is-wrong', !isRight);
+        feedbackEl.classList.remove('bm-anim-panel');
+        void feedbackEl.offsetWidth;
+        feedbackEl.classList.add('bm-anim-panel');
+
         if (isRight) {
           solved.add(drill.id);
           saveSolved();
           updateScore();
           verdictEl.textContent = `Spot on! ${rightOpt?.command || ''} fits best here: ${rightOpt?.note || ''}`;
+          if (nextScenarioBtn) {
+            const nextUnsolved = drills.findIndex((d, idx) => idx !== currentIdx && !solved.has(d.id));
+            const fallbackNext = currentIdx < drills.length - 1 ? currentIdx + 1 : -1;
+            const targetNext = nextUnsolved >= 0 ? nextUnsolved : fallbackNext;
+            nextScenarioBtn.hidden = targetNext < 0;
+            nextScenarioBtn.dataset.nextIdx = String(targetNext);
+          }
           if (promptWrap && promptCode) {
             promptCode.textContent = drill.examplePrompt;
             promptWrap.hidden = false;
           }
         } else {
           verdictEl.textContent = `Close, try another brick. ${chosenOpt?.command || ''} is built for a different job: ${chosenOpt?.note || ''}`;
+          if (nextScenarioBtn) nextScenarioBtn.hidden = true;
           if (promptWrap) promptWrap.hidden = true;
         }
       }
@@ -221,6 +255,13 @@ const beginnerDrills = drills.map((d) => ({
         renderScenario(Number(tab.dataset.drillIdx || '0'));
       });
     }
+
+    nextScenarioBtn?.addEventListener('click', () => {
+      const idx = Number(nextScenarioBtn.dataset.nextIdx || '0');
+      if (idx >= 0 && idx < drills.length) {
+        renderScenario(idx);
+      }
+    });
 
     resetBtn?.addEventListener('click', () => {
       solved.clear();
@@ -405,5 +446,35 @@ const beginnerDrills = drills.map((d) => ({
     .bm-drill-options {
       grid-template-columns: 1fr;
     }
+  }
+  .bm-drill-verdict-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .bm-drill-complete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    background: var(--bm-yellow-soft);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-sm);
+  }
+
+  .bm-drill-complete[hidden] {
+    display: none;
+  }
+
+  .bm-drill-complete-title {
+    margin: 0 0 2px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--bm-ink);
   }
 </style>
