@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import TimetableLayout from '../layouts/TimetableLayout.astro';
 import InstinctDrill from '../components/InstinctDrill.astro';
 import CommandFinder from '../components/CommandFinder.astro';
 import RuleExplorer from '../components/RuleExplorer.astro';
@@ -9,34 +9,34 @@ const repo = await loadRepoSnapshot();
 
 const sections = [
   { id: 'cadence', label: 'Five-step cadence' },
-  { id: 'instinct-drill', label: 'Test your instinct' },
+  { id: 'instinct-drill', label: 'Instinct drill' },
   { id: 'command-finder', label: `All ${repo.counts.commands} commands` },
   { id: 'detector-rules', label: `All ${repo.counts.rules} rules` },
 ];
 
 const workflowSteps = [
   {
-    title: '1. Install once in your project',
+    title: 'Install once in your project',
     detail: 'Run npx impeccable install from your project folder. It detects your AI coding tools and offers to install the automatic edit hook.',
     command: 'npx impeccable install',
   },
   {
-    title: '2. Teach Impeccable your product',
+    title: 'Teach Impeccable your product',
     detail: 'Run init once per repository. It scans existing code, asks only what it cannot infer, and writes PRODUCT.md so every later command stays grounded.',
     command: '/impeccable init',
   },
   {
-    title: '3. Capture your visual tokens',
+    title: 'Capture your visual tokens',
     detail: 'Run document to extract existing colors, fonts, spacing, and component patterns into DESIGN.md.',
     command: '/impeccable document',
   },
   {
-    title: '4. Aim one command at one section',
+    title: 'Aim one command at one section',
     detail: 'Narrow requests beat sweeping prompts. Ask to critique or refine a single pricing table, navbar, or onboarding card at a time.',
     command: '/impeccable bolder the pricing cards',
   },
   {
-    title: '5. Verify with live mode and the detector',
+    title: 'Verify with live mode and the detector',
     detail: 'Run live to test visual alternatives directly in the browser, then scan files or URLs with the zero-LLM detector.',
     command: 'npx impeccable detect http://localhost:5173',
   },
@@ -70,7 +70,7 @@ const harnessQuickstart = [
 ];
 ---
 
-<BaseLayout
+<TimetableLayout
   title="Playbook: How to Use Impeccable | Impeccable Field Guide"
   description={`Step-by-step Impeccable workflow, command drill, interactive ${repo.counts.commands}-command finder, and searchable ${repo.counts.rules}-rule detector reference.`}
   currentPath="playbook"
@@ -80,169 +80,211 @@ const harnessQuickstart = [
   prev={{ href: 'anatomy', label: 'Chapter 1: How Impeccable is built' }}
   next={{ href: 'craft-a-skill', label: 'Chapter 3: Craft your own skill' }}
 >
-  <section class="hero-band">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <h1>Direct your AI with exact design verbs</h1>
-        <p class="lead">
-          Impeccable works best when you treat it like a design collaborator. Teach it your product once, point a named verb at one UI section at a time, and let the deterministic detector catch mechanical slips automatically.
+  <section class="tt-chapter-opener">
+    <div class="tt-shell tt-opener-grid">
+      <h1>02 / PLAYBOOK &amp; DETECTOR</h1>
+      <p class="tt-opener-lead">
+        Treat Impeccable like a disciplined studio partner. Record your product truth once, aim one design verb at one section at a time, and let the deterministic engine verify mechanical quality automatically.
+      </p>
+
+      <div class="tt-telemetry-strip" aria-label="Playbook specifications">
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Cadence</span>
+          <span class="tt-telemetry-v">{workflowSteps.length} STEPS</span>
+        </div>
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Verbs</span>
+          <span class="tt-telemetry-v">{repo.counts.commands} COMMANDS</span>
+        </div>
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Practice</span>
+          <span class="tt-telemetry-v">{repo.instinctDrills.length} DRILLS</span>
+        </div>
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Detector</span>
+          <span class="tt-telemetry-v">{repo.counts.rules} RULES</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tt-band" id="cadence">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>THE FIVE-STEP PROJECT CADENCE</h2>
+        <p>
+          Start every new or existing UI codebase with this repeatable sequence. Copy any step directly into your terminal or agent prompt.
         </p>
       </div>
 
-      <aside class="paper-panel chapter-plate" aria-label="Playbook specification">
-        <div class="plate-head">
-          <p class="plate-title">Daily workflow scope</p>
-          <span class="ks-tag ks-tag-status">
-            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-            Live metadata
-          </span>
+      <div class="tt-ivory-pane cadence-sheet">
+        <div class="steps-table">
+          <div class="steps-head tt-mono" aria-hidden="true">
+            <span>SEQ</span>
+            <span>ACTION</span>
+            <span>COMMAND</span>
+            <span>COPY</span>
+          </div>
+
+          {workflowSteps.map((step, idx) => (
+            <div class="step-row">
+              <div class="step-seq">
+                <span class="tt-cell-tag">0{idx + 1}</span>
+              </div>
+              <div class="step-text">
+                <h3 class="step-title">{step.title}</h3>
+                <p class="tt-small step-desc">{step.detail}</p>
+              </div>
+              <div class="step-cmd-wrap">
+                <code class="step-cmd">{step.command}</code>
+              </div>
+              <div class="step-btn-wrap">
+                <button
+                  type="button"
+                  class="tt-btn tt-btn-outline tt-btn-compact tt-rake"
+                  data-step-copy={step.command}
+                >
+                  <span class="tt-unrake" data-copy-label>Copy</span>
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
-        <dl class="plate-rows">
-          <div class="plate-row">
-            <dt>Project cadence</dt>
-            <dd class="mono tabular">{workflowSteps.length} repeatable steps</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Design verbs</dt>
-            <dd class="mono tabular">{repo.counts.commands} commands</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Practice drill</dt>
-            <dd class="mono tabular">{repo.instinctDrills.length} real scenarios</dd>
-          </div>
-          <div class="plate-row">
-            <dt>Detector rules</dt>
-            <dd class="mono tabular">{repo.counts.slopRules} tells · {repo.counts.qualityRules} quality</dd>
-          </div>
-        </dl>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section-band" id="cadence">
-    <h2>The five-step project cadence</h2>
-    <p>
-      Start every new or existing UI project with this repeatable sequence. Copy any step directly into your terminal or agent chat.
-    </p>
-
-    <div class="steps-ledger">
-      {workflowSteps.map((step, idx) => (
-        <div class="step-row">
-          <span class="mono step-num tabular" aria-hidden="true">0{idx + 1}</span>
-          <div class="step-text">
-            <h3 class="step-title">{step.title}</h3>
-            <p class="small-copy step-desc">{step.detail}</p>
-          </div>
-          <div class="step-action">
-            <code class="step-cmd">{step.command}</code>
-            <button
-              type="button"
-              class="ks-button ks-button-secondary ks-button-compact"
-              data-step-copy={step.command}
-            >
-              <span data-copy-label>Copy</span>
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
-
-    <div class="tool-quickstart">
-      <h3 class="quickstart-heading">Syntax by AI coding tool</h3>
-      <div class="ks-instrument-strip is-paper" role="tablist" aria-label="Select AI coding tool instructions" data-tool-tablist>
-        {harnessQuickstart.map((tool, idx) => (
-          <button
-            type="button"
-            class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
-            role="tab"
-            id={`tool-tab-${tool.id}`}
-            aria-controls={`tool-panel-${tool.id}`}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            data-tool-tab={tool.id}
-          >
-            {tool.label}
-          </button>
-        ))}
       </div>
 
-      {harnessQuickstart.map((tool, idx) => (
-        <div
-          class="paper-well tool-panel"
-          role="tabpanel"
-          id={`tool-panel-${tool.id}`}
-          aria-labelledby={`tool-tab-${tool.id}`}
-          data-tool-panel={tool.id}
-          hidden={idx !== 0}
-        >
-          <p class="mono tool-invoke">Command syntax: <code>{tool.invoke}</code></p>
-          <p class="small-copy">{tool.note}</p>
+      <div class="tt-slate-slide syntax-switcher">
+        <div class="syntax-top">
+          <h3 class="syntax-heading">Syntax by AI coding tool</h3>
+          <div class="tt-tab-strip tt-rake" role="tablist" aria-label="Select AI coding tool instructions" data-tool-tablist>
+            {harnessQuickstart.map((tool, idx) => (
+              <button
+                type="button"
+                class={`tt-tab${idx === 0 ? ' is-active' : ''}`}
+                role="tab"
+                id={`tool-tab-${tool.id}`}
+                aria-controls={`tool-panel-${tool.id}`}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-tool-tab={tool.id}
+              >
+                <span class="tt-unrake">{tool.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
-      ))}
+
+        {harnessQuickstart.map((tool, idx) => (
+          <div
+            class="tool-panel"
+            role="tabpanel"
+            id={`tool-panel-${tool.id}`}
+            aria-labelledby={`tool-tab-${tool.id}`}
+            data-tool-panel={tool.id}
+            hidden={idx !== 0}
+          >
+            <div class="tool-invoke-row">
+              <p class="tt-mono tool-invoke">
+                Command syntax: <code>{tool.invoke}</code>
+              </p>
+              <button
+                type="button"
+                class="tt-btn tt-btn-outline tt-btn-compact tt-rake"
+                data-tool-copy={tool.invoke}
+              >
+                <span class="tt-unrake" data-copy-label>Copy syntax</span>
+              </button>
+            </div>
+            <p class="tt-small tool-note">{tool.note}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="section-band" id="instinct-drill">
-    <h2>Test your instinct: pick the right command</h2>
-    <p>
-      Read each real UI symptom and pick the exact verb before looking up the table. Each wrong answer explains why neighboring commands solve a different problem.
-    </p>
-    <InstinctDrill drills={repo.instinctDrills} />
+  <section class="tt-band" id="instinct-drill">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>TEST YOUR INSTINCT: PICK THE RIGHT COMMAND</h2>
+        <p>
+          Read each UI symptom and pick the exact verb before looking up the departure table. Wrong choices explain why neighboring commands solve a different layer.
+        </p>
+      </div>
+      <InstinctDrill drills={repo.instinctDrills} />
+    </div>
   </section>
 
-  <section class="section-band" id="command-finder">
-    <h2>Interactive finder: all {repo.counts.commands} commands</h2>
-    <p>
-      Every row below comes directly from <code>skill/scripts/command-metadata.json</code>. Filter by stage or type how the UI looks right now to find the exact command and copy a ready-to-run prompt.
-    </p>
-    <CommandFinder commands={repo.commands} />
+  <section class="tt-band" id="command-finder">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>INTERACTIVE FINDER: ALL {repo.counts.commands} COMMANDS</h2>
+        <p>
+          Every row below comes directly from <code>skill/scripts/command-metadata.json</code>. Filter by stage or type a symptom to copy a ready-to-run prompt.
+        </p>
+      </div>
+      <CommandFinder commands={repo.commands} />
+    </div>
   </section>
 
-  <section class="section-band" id="detector-rules">
-    <h2>Detector explorer: all {repo.counts.rules} automated rules</h2>
-    <p>
-      Even without running an LLM, the Rust engine catches {repo.counts.slopRules} recognizable AI tells and {repo.counts.qualityRules} measurable quality issues. Gold badges mark AI tells and gray badges with patina dots mark quality rules.
-    </p>
-    <RuleExplorer rules={repo.rules} />
+  <section class="tt-band" id="detector-rules">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>DETECTOR EXPLORER: ALL {repo.counts.rules} AUTOMATED RULES</h2>
+        <p>
+          With zero LLM calls, the Rust engine catches {repo.counts.slopRules} recognizable AI tells and {repo.counts.qualityRules} measurable quality issues.
+        </p>
+      </div>
+      <RuleExplorer rules={repo.rules} />
+    </div>
   </section>
-</BaseLayout>
+</TimetableLayout>
 
 <style>
-  .steps-ledger {
-    margin-top: 22px;
-    border: 1px solid var(--ks-rule-strong);
-    border-radius: var(--ks-radius-panel);
-    background: var(--ks-paper-raised);
-    overflow: hidden;
+  .cadence-sheet {
+    padding: 18px 20px;
+  }
+
+  .steps-table {
+    border-bottom: 1px solid var(--tt-carbon);
+    background: var(--tt-ivory);
+  }
+
+  .steps-head {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1.35fr) minmax(240px, 0.95fr) 104px;
+    gap: 14px;
+    padding: 10px 14px;
+    background: var(--tt-slate);
+    color: var(--tt-gold-on-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .steps-head span:last-child {
+    text-align: right;
   }
 
   .step-row {
-    padding: 18px 22px;
-    border-bottom: 1px solid var(--ks-rule);
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-columns: 60px minmax(0, 1.35fr) minmax(240px, 0.95fr) 104px;
+    gap: 10px 14px;
+    padding: 14px;
+    border-top: 1px solid var(--tt-rule);
     align-items: center;
-    gap: 12px 24px;
   }
 
-  @media (max-width: 960px) {
+  .step-row:nth-child(even) {
+    background: var(--tt-ivory-deep);
+  }
+
+  @media (max-width: 980px) {
+    .steps-head {
+      display: none;
+    }
+
     .step-row {
       grid-template-columns: minmax(0, 1fr);
       align-items: start;
     }
-
-    .step-num {
-      display: none;
-    }
-  }
-
-  .step-num {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-patina-deep);
-  }
-
-  .step-row:last-child {
-    border-bottom: 0;
   }
 
   .step-text {
@@ -252,52 +294,108 @@ const harnessQuickstart = [
   .step-title {
     margin: 0 0 4px;
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 700;
+    color: var(--tt-carbon);
   }
 
   .step-desc {
     margin: 0;
-    color: var(--ks-text);
+    color: var(--tt-ivory-ink);
   }
 
-  .step-action {
+  .step-cmd-wrap {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .step-cmd {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .step-btn-wrap {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     justify-content: flex-end;
-    gap: 8px;
   }
 
-  @media (max-width: 960px) {
-    .step-action {
+  @media (max-width: 980px) {
+    .step-btn-wrap {
       justify-content: flex-start;
     }
   }
 
-  .step-cmd {
-    color: var(--ks-patina-deep);
-    background: var(--ks-paper-deep);
-    border: 1px solid var(--ks-rule);
-  }
-
-  .tool-quickstart {
-    margin-top: 30px;
+  .syntax-switcher {
+    margin-top: 20px;
+    padding: 18px 20px;
     display: grid;
-    gap: 12px;
+    gap: 14px;
   }
 
-  .quickstart-heading {
+  .syntax-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+  }
+
+  .syntax-heading {
     margin: 0;
+    font-family: var(--tt-mono);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--tt-gold-on-dark);
+  }
+
+  @media (max-width: 640px) {
+    .syntax-top .tt-tab-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .syntax-top .tt-tab {
+      border-bottom: 1px solid var(--tt-slate-rule);
+    }
+
+    .syntax-top .tt-tab:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .syntax-top .tt-tab:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
   }
 
   .tool-panel {
-    max-width: 78ch;
+    background: var(--tt-ivory);
+    color: var(--tt-ivory-ink);
+    border: 1px solid var(--tt-carbon);
+    padding: 16px 18px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .tool-invoke-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
   }
 
   .tool-invoke {
-    margin: 0 0 8px;
+    margin: 0;
     font-size: 0.875rem;
-    color: var(--ks-ink);
+    font-weight: 600;
+    color: var(--tt-carbon);
+  }
+
+  .tool-note {
+    margin: 0;
+    color: var(--tt-ivory-ink);
   }
 </style>
 
@@ -316,5 +414,9 @@ const harnessQuickstart = [
 
   document.querySelectorAll<HTMLButtonElement>('[data-step-copy]').forEach((btn) => {
     bindCopyButton(btn, () => btn.dataset.stepCopy || '', 'Copy');
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-tool-copy]').forEach((btn) => {
+    bindCopyButton(btn, () => btn.dataset.toolCopy || '', 'Copy syntax');
   });
 </script>

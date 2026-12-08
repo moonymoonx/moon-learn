@@ -8,6 +8,7 @@ const distDir = path.join(learnRoot, "dist");
 const GUIDES = {
   impeccable: {
     id: "impeccable",
+    shellType: "timetable",
     outFile: path.join(learnRoot, "impeccable-field-guide.html"),
     storageKey: "impeccable-learn-visited",
     chapters: [
@@ -19,6 +20,7 @@ const GUIDES = {
   },
   pstack: {
     id: "pstack",
+    shellType: "docs",
     outFile: path.join(learnRoot, "pstack-field-guide.html"),
     storageKey: "pstack-learn-visited",
     chapters: [
@@ -73,8 +75,11 @@ function createLinkRewriter(chapters) {
   };
 }
 
-function extractMainHtml(html, fileLabel) {
-  const openTag = '<main id="main" class="docs-main">';
+function extractMainHtml(html, fileLabel, shellType) {
+  const openTag =
+    shellType === "timetable"
+      ? '<main id="main" class="tt-main">'
+      : '<main id="main" class="docs-main">';
   const start = html.indexOf(openTag);
   const end = html.lastIndexOf("</main>");
   if (start === -1 || end === -1 || end <= start) {
@@ -138,7 +143,15 @@ function bundleExternalModules(modulePaths) {
   }
 }
 
-function buildRouterScript(chapterTitles, storageKey) {
+function buildRouterScript(chapterTitles, storageKey, shellType) {
+  var isTimetable = shellType === "timetable";
+  var rootMargin = isTimetable ? "-110px 0px -65% 0px" : "-90px 0px -65% 0px";
+  var navSelector = isTimetable ? ".primary-nav .nav-link, [data-tt-nav-link]" : ".primary-nav .nav-link";
+  var mobileTocSelector = isTimetable ? "details.mobile-toc[open], details.tt-mobile-toc[open]" : "details.mobile-toc[open]";
+  var navMatchLine = isTimetable
+    ? `var targetSlug = link.dataset.ttNavLink || (link.getAttribute("href") || "").replace(/^#/, "");\n      var isCurrent = targetSlug === slug;`
+    : `var isCurrent = link.getAttribute("href") === "#" + slug;`;
+
   return `(function () {
   var TITLES = ${JSON.stringify(chapterTitles)};
   var CHAPTER_SET = new Set(Object.keys(TITLES));
@@ -202,7 +215,7 @@ function buildRouterScript(chapterTitles, storageKey) {
             setActiveToc(visible.target.id);
           }
         },
-        { rootMargin: "-90px 0px -65% 0px", threshold: 0 }
+        { rootMargin: ${JSON.stringify(rootMargin)}, threshold: 0 }
       );
       sections.forEach(function (sec) { tocObserver.observe(sec); });
     }
@@ -228,8 +241,8 @@ function buildRouterScript(chapterTitles, storageKey) {
       el.hidden = el.dataset.railToc !== slug;
     });
 
-    document.querySelectorAll(".primary-nav .nav-link").forEach(function (link) {
-      var isCurrent = link.getAttribute("href") === "#" + slug;
+    document.querySelectorAll(${JSON.stringify(navSelector)}).forEach(function (link) {
+      ${navMatchLine}
       link.classList.toggle("is-active", isCurrent);
       if (isCurrent) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -242,7 +255,7 @@ function buildRouterScript(chapterTitles, storageKey) {
       else link.removeAttribute("aria-current");
     });
 
-    document.querySelectorAll("details.mobile-toc[open]").forEach(function (el) {
+    document.querySelectorAll(${JSON.stringify(mobileTocSelector)}).forEach(function (el) {
       el.removeAttribute("open");
     });
 
@@ -285,7 +298,7 @@ function buildRouterScript(chapterTitles, storageKey) {
     if (ownerView && ownerView.dataset.chapterView && ownerView.dataset.chapterView !== activeChapter) {
       activateChapter(ownerView.dataset.chapterView, { scrollToTop: false, updateHash: false });
     }
-    document.querySelectorAll("details.mobile-toc[open]").forEach(function (el) {
+    document.querySelectorAll(${JSON.stringify(mobileTocSelector)}).forEach(function (el) {
       el.removeAttribute("open");
     });
     targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -333,6 +346,123 @@ function buildRouterScript(chapterTitles, storageKey) {
 })();`;
 }
 
+function buildDocsBody(guide, overviewHtml, chapterData, rewriteInternalLinks) {
+  const headerStart = overviewHtml.indexOf('<a class="skip-link"');
+  const headerEnd = overviewHtml.indexOf("</header>");
+  if (headerStart === -1 || headerEnd === -1) {
+    throw new Error("Could not extract docs header from overview");
+  }
+  const headerHtml = rewriteInternalLinks(
+    overviewHtml.slice(headerStart, headerEnd + "</header>".length),
+  );
+
+  const chaptersRailMatch = overviewHtml.match(
+    /<aside class="docs-rail" aria-label="Guide navigation">\s*<div class="rail-group">\s*<p class="rail-heading">Chapters<\/p>\s*<ul class="rail-list">([\s\S]*?)<\/ul>/,
+  );
+  if (!chaptersRailMatch) {
+    throw new Error("Could not extract rail chapters list from overview");
+  }
+  const chaptersRailHtml = rewriteInternalLinks(chaptersRailMatch[1].trim());
+
+  const footerStart = overviewHtml.indexOf('<footer class="site-footer">');
+  const footerEnd = overviewHtml.indexOf("</footer>");
+  if (footerStart === -1 || footerEnd === -1) {
+    throw new Error("Could not extract docs footer from overview");
+  }
+  const footerHtml = rewriteInternalLinks(
+    overviewHtml.slice(footerStart, footerEnd + "</footer>".length),
+  );
+
+  const railMetasHtml = chapterData
+    .map(
+      ({ slug, railMeta }, idx) =>
+        `<p class="rail-meta" data-rail-meta="${slug}"${idx === 0 ? "" : " hidden"}>${railMeta}</p>`,
+    )
+    .join("\n");
+
+  const railTocsHtml = chapterData
+    .map(
+      ({ slug, tocHtml }, idx) =>
+        `<ul class="rail-list" data-toc-list data-rail-toc="${slug}"${idx === 0 ? "" : " hidden"}>\n${tocHtml}\n</ul>`,
+    )
+    .join("\n");
+
+  const mainChaptersHtml = chapterData
+    .map(
+      ({ slug, mainHtml }, idx) =>
+        `<div class="standalone-chapter" data-chapter-view="${slug}"${idx === 0 ? "" : " hidden"}>\n${mainHtml}\n</div>`,
+    )
+    .join("\n");
+
+  return `<body data-current-chapter="overview" data-guide-id="${guide.id}" data-storage-key="${guide.storageKey}">
+${headerHtml}
+<div class="site-shell docs-shell">
+<aside class="docs-rail" aria-label="Guide navigation">
+<div class="rail-group">
+<p class="rail-heading">Chapters</p>
+<ul class="rail-list">
+${chaptersRailHtml}
+</ul>
+${railMetasHtml}
+</div>
+<div class="rail-group">
+<p class="rail-heading">On this page</p>
+${railTocsHtml}
+</div>
+</aside>
+<main id="main" class="docs-main">
+${mainChaptersHtml}
+</main>
+</div>
+${footerHtml}`;
+}
+
+function buildTimetableBody(guide, overviewHtml, chapterData, rewriteInternalLinks) {
+  const chromeStart = overviewHtml.indexOf('<div class="tt-bed-grid"');
+  const mainOpen = overviewHtml.indexOf('<main id="main" class="tt-main">');
+  if (chromeStart === -1 || mainOpen === -1) {
+    throw new Error("Could not extract timetable top chrome from overview");
+  }
+  let topChromeHtml = rewriteInternalLinks(
+    overviewHtml.slice(chromeStart, mainOpen).trim(),
+  );
+
+  const railTocsHtml = chapterData
+    .map(
+      ({ slug, tocHtml }, idx) =>
+        `<ul class="tt-toc-list" data-toc-list data-rail-toc="${slug}"${idx === 0 ? "" : " hidden"}>\n${tocHtml}\n</ul>`,
+    )
+    .join("\n");
+
+  topChromeHtml = topChromeHtml.replace(
+    /<ul class="tt-toc-list" data-toc-list\b[^>]*>[\s\S]*?<\/ul>/,
+    railTocsHtml,
+  );
+
+  const footerStart = overviewHtml.indexOf('<footer class="tt-footer">');
+  const footerEnd = overviewHtml.indexOf("</footer>");
+  if (footerStart === -1 || footerEnd === -1) {
+    throw new Error("Could not extract timetable footer from overview");
+  }
+  const footerHtml = rewriteInternalLinks(
+    overviewHtml.slice(footerStart, footerEnd + "</footer>".length),
+  );
+
+  const mainChaptersHtml = chapterData
+    .map(
+      ({ slug, mainHtml }, idx) =>
+        `<div class="standalone-chapter" data-chapter-view="${slug}"${idx === 0 ? "" : " hidden"}>\n${mainHtml}\n</div>`,
+    )
+    .join("\n");
+
+  return `<body class="tt-body" data-current-chapter="overview" data-guide-id="${guide.id}" data-storage-key="${guide.storageKey}">
+${topChromeHtml}
+<main id="main" class="tt-main">
+${mainChaptersHtml}
+</main>
+${footerHtml}`;
+}
+
 function exportGuide(guide, fontCss) {
   const rewriteInternalLinks = createLinkRewriter(guide.chapters);
   const cssHrefs = new Set();
@@ -375,6 +505,7 @@ function exportGuide(guide, fontCss) {
         continue;
       }
       if (attrs.includes("application/json")) continue;
+      if (attrs.includes("data-layout-router")) continue;
       if (!body) continue;
       if (
         body.includes("read-progress-bar") &&
@@ -385,24 +516,29 @@ function exportGuide(guide, fontCss) {
       inlineScripts.add(body);
     }
 
+    const tocRegex =
+      guide.shellType === "timetable"
+        ? /<ul class="tt-toc-list" data-toc-list\b[^>]*>([\s\S]*?)<\/ul>/
+        : /<ul class="rail-list" data-toc-list>([\s\S]*?)<\/ul>/;
+
     chapterData.push({
       slug: chapter.slug,
       title: extractMatch(html, /<title>([\s\S]*?)<\/title>/, "title", chapter.relHtml),
-      railMeta: extractMatch(
-        html,
-        /<p class="rail-meta">([\s\S]*?)<\/p>/,
-        "rail-meta",
-        chapter.relHtml,
-      ),
+      railMeta:
+        guide.shellType === "docs"
+          ? extractMatch(
+              html,
+              /<p class="rail-meta">([\s\S]*?)<\/p>/,
+              "rail-meta",
+              chapter.relHtml,
+            )
+          : "",
       tocHtml: rewriteInternalLinks(
-        extractMatch(
-          html,
-          /<ul class="rail-list" data-toc-list>([\s\S]*?)<\/ul>/,
-          "toc-list",
-          chapter.relHtml,
-        ),
+        extractMatch(html, tocRegex, "toc-list", chapter.relHtml),
       ),
-      mainHtml: rewriteInternalLinks(extractMainHtml(html, chapter.relHtml)),
+      mainHtml: rewriteInternalLinks(
+        extractMainHtml(html, chapter.relHtml, guide.shellType),
+      ),
     });
   }
 
@@ -414,31 +550,11 @@ function exportGuide(guide, fontCss) {
     "meta description",
     overviewRel,
   );
-  const headerStart = overviewHtml.indexOf('<a class="skip-link"');
-  const headerEnd = overviewHtml.indexOf("</header>");
-  if (headerStart === -1 || headerEnd === -1) {
-    throw new Error(`Could not extract header from ${overviewRel}`);
-  }
-  const headerHtml = rewriteInternalLinks(
-    overviewHtml.slice(headerStart, headerEnd + "</header>".length),
-  );
 
-  const chaptersRailMatch = overviewHtml.match(
-    /<aside class="docs-rail" aria-label="Guide navigation">\s*<div class="rail-group">\s*<p class="rail-heading">Chapters<\/p>\s*<ul class="rail-list">([\s\S]*?)<\/ul>/,
-  );
-  if (!chaptersRailMatch) {
-    throw new Error(`Could not extract rail chapters list from ${overviewRel}`);
-  }
-  const chaptersRailHtml = rewriteInternalLinks(chaptersRailMatch[1].trim());
-
-  const footerStart = overviewHtml.indexOf('<footer class="site-footer">');
-  const footerEnd = overviewHtml.indexOf("</footer>");
-  if (footerStart === -1 || footerEnd === -1) {
-    throw new Error(`Could not extract footer from ${overviewRel}`);
-  }
-  const footerHtml = rewriteInternalLinks(
-    overviewHtml.slice(footerStart, footerEnd + "</footer>".length),
-  );
+  const bodyHtml =
+    guide.shellType === "timetable"
+      ? buildTimetableBody(guide, overviewHtml, chapterData, rewriteInternalLinks)
+      : buildDocsBody(guide, overviewHtml, chapterData, rewriteInternalLinks);
 
   const bundledCss = Array.from(cssHrefs)
     .map((href) => {
@@ -457,31 +573,10 @@ function exportGuide(guide, fontCss) {
   const chapterTitles = Object.fromEntries(
     chapterData.map(({ slug, title }) => [slug, title]),
   );
-  const routerJs = buildRouterScript(chapterTitles, guide.storageKey);
+  const routerJs = buildRouterScript(chapterTitles, guide.storageKey, guide.shellType);
   const combinedJs = escapeScriptClose(
     [bundledModulesJs, wrappedInlineJs, routerJs].filter(Boolean).join("\n"),
   );
-
-  const railMetasHtml = chapterData
-    .map(
-      ({ slug, railMeta }, idx) =>
-        `<p class="rail-meta" data-rail-meta="${slug}"${idx === 0 ? "" : " hidden"}>${railMeta}</p>`,
-    )
-    .join("\n");
-
-  const railTocsHtml = chapterData
-    .map(
-      ({ slug, tocHtml }, idx) =>
-        `<ul class="rail-list" data-toc-list data-rail-toc="${slug}"${idx === 0 ? "" : " hidden"}>\n${tocHtml}\n</ul>`,
-    )
-    .join("\n");
-
-  const mainChaptersHtml = chapterData
-    .map(
-      ({ slug, mainHtml }, idx) =>
-        `<div class="standalone-chapter" data-chapter-view="${slug}"${idx === 0 ? "" : " hidden"}>\n${mainHtml}\n</div>`,
-    )
-    .join("\n");
 
   const safeTitle = chapterTitles.overview
     .replace(/&/g, "&amp;")
@@ -506,27 +601,7 @@ ${fontCss}
 ${bundledCss}
 </style>
 </head>
-<body data-current-chapter="overview" data-guide-id="${guide.id}" data-storage-key="${guide.storageKey}">
-${headerHtml}
-<div class="site-shell docs-shell">
-<aside class="docs-rail" aria-label="Guide navigation">
-<div class="rail-group">
-<p class="rail-heading">Chapters</p>
-<ul class="rail-list">
-${chaptersRailHtml}
-</ul>
-${railMetasHtml}
-</div>
-<div class="rail-group">
-<p class="rail-heading">On this page</p>
-${railTocsHtml}
-</div>
-</aside>
-<main id="main" class="docs-main">
-${mainChaptersHtml}
-</main>
-</div>
-${footerHtml}
+${bodyHtml}
 <script>
 ${combinedJs}
 </script>

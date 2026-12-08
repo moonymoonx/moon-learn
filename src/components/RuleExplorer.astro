@@ -13,104 +13,126 @@ const INITIAL_LIMIT = 16;
 
 <Fragment set:html={'<!-- impeccable-disable marketing-buzzword: RuleExplorer displays literal rule descriptions from crates/live/assets/antipatterns.json -->'} />
 <section class="rules-wrap" aria-label="Interactive detector rules explorer">
-  <div class="rules-controls">
-    <div class="ks-instrument-strip" role="group" aria-label="Filter detector rules by category">
+  <div class="tt-slate-slide rules-toolbar">
+    <div class="tt-tab-strip tt-rake" role="group" aria-label="Filter detector rules by category">
       <button
         type="button"
-        class="ks-instrument-key is-active"
+        class="tt-tab is-active"
         aria-pressed="true"
         data-rule-cat="all"
       >
-        All rules ({rules.length})
+        <span class="tt-unrake">All rules ({rules.length})</span>
       </button>
       <button
         type="button"
-        class="ks-instrument-key"
+        class="tt-tab"
         aria-pressed="false"
         data-rule-cat="slop"
       >
-        AI tells ({slopCount})
+        <span class="tt-unrake">AI tells ({slopCount})</span>
       </button>
       <button
         type="button"
-        class="ks-instrument-key"
+        class="tt-tab"
         aria-pressed="false"
         data-rule-cat="quality"
       >
-        Quality ({qualityCount})
+        <span class="tt-unrake">Quality ({qualityCount})</span>
       </button>
     </div>
 
     <div class="rules-search-box">
-      <label class="small-copy mono rules-label" for="rule-search">
+      <label class="tt-mono rules-label" for="rule-search">
         Search rule ID or description
       </label>
       <input
         id="rule-search"
-        class="ks-input"
+        class="tt-input"
         type="search"
         placeholder="Try: contrast, nested, font, heading, dash"
       />
     </div>
   </div>
 
-  <p class="small-copy mono rules-count" id="rule-count" aria-live="polite">
+  <p class="tt-mono rules-count" id="rule-count" aria-live="polite">
     Showing {INITIAL_LIMIT} of {rules.length} rules from crates/live/assets/antipatterns.json
   </p>
 
-  <div class="rules-ledger" id="rule-list">
-    {rules.map((rule, index) => {
-      const searchText = `${rule.id} ${rule.name} ${rule.description} ${rule.category}`.toLowerCase();
-      return (
-        <div
-          class="rule-row"
-          data-rule-row
-          data-category={rule.category}
-          data-search={searchText}
-          hidden={index >= INITIAL_LIMIT}
-        >
-          <div class="rule-head">
-            <div class="rule-title-group">
-              <span
-                class={`ks-dot ${rule.category === 'slop' ? 'ks-dot-gold' : 'ks-dot-patina'}`}
-                aria-hidden="true"
-              ></span>
-              <span class="rule-name">{rule.name}</span>
-              <span class={`ks-tag ${rule.category === 'slop' ? 'ks-tag-tell' : 'ks-tag-quality'}`}>
-                {rule.category === 'slop' ? 'AI tell' : 'Quality'}
+  <div class="tt-ivory-pane rules-board">
+    <div class="rules-table" id="rule-list">
+      <div class="rules-header tt-mono" aria-hidden="true">
+        <span>CLASS</span>
+        <span>RULE NAME &amp; SPECIFICATION</span>
+        <span>RULE ID</span>
+      </div>
+
+      {rules.map((rule, index) => {
+        const searchText = `${rule.id} ${rule.name} ${rule.description} ${rule.category}`.toLowerCase();
+        return (
+          <div
+            class="rule-row"
+            data-rule-row
+            data-category={rule.category}
+            data-search={searchText}
+            hidden={index >= INITIAL_LIMIT}
+          >
+            <div class="rule-col-class">
+              <span class={rule.category === 'slop' ? 'tt-cell-fail' : 'tt-cell-pass'}>
+                {rule.category === 'slop' ? 'AI TELL' : 'QUALITY'}
               </span>
             </div>
-            <code class="rule-id">{rule.id}</code>
+
+            <div class="rule-col-desc">
+              <span class="rule-name">{rule.name}</span>
+              <p class="tt-small rule-desc">{rule.description}</p>
+            </div>
+
+            <div class="rule-col-id">
+              <code class="rule-id">{rule.id}</code>
+            </div>
           </div>
-          <p class="small-copy rule-desc">{rule.description}</p>
-        </div>
-      );
-    })}
-  </div>
+        );
+      })}
+    </div>
 
-  <div class="rules-more-wrap" id="rules-more-wrap">
-    <button type="button" class="ks-button ks-button-secondary ks-button-compact" id="rules-show-all">
-      Show all {rules.length} rules
-    </button>
-  </div>
+    <div class="rules-more-wrap" id="rules-more-wrap">
+      <button type="button" class="tt-btn tt-btn-primary tt-btn-compact tt-rake" id="rules-show-all">
+        <span class="tt-unrake">Show all {rules.length} rules</span>
+      </button>
+    </div>
 
-  <p class="paper-well rules-empty" id="rule-empty" hidden>
-    No detector rule matched that search. Try clearing the search or switching back to All rules.
-  </p>
+    <p class="rules-empty" id="rule-empty" hidden>
+      No detector rule matched that search. Try clearing the search or switching back to All rules.
+    </p>
+  </div>
 </section>
 
 <style>
   .rules-wrap {
-    margin-top: 24px;
+    display: grid;
+    gap: 14px;
   }
 
-  .rules-controls {
+  .rules-toolbar {
+    padding: 16px 18px;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 14px 24px;
-    margin-bottom: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .rules-toolbar .tt-tab-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .rules-toolbar .tt-tab {
+      padding: 6px 4px;
+      text-align: center;
+    }
   }
 
   .rules-search-box {
@@ -121,86 +143,103 @@ const INITIAL_LIMIT = 16;
   }
 
   .rules-label {
-    color: var(--ks-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--tt-gold-on-dark);
   }
 
   .rules-count {
-    margin-bottom: 12px;
-    color: var(--ks-patina-deep);
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--tt-carbon);
   }
 
-  .rules-ledger {
-    border: 1px solid var(--ks-rule-strong);
-    border-radius: var(--ks-radius-panel);
-    background: var(--ks-paper-raised);
+  .rules-board {
+    padding: 16px 18px;
+  }
+
+  .rules-table {
+    border-bottom: 1px solid var(--tt-carbon);
+    background: var(--tt-ivory);
+  }
+
+  .rules-header {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: hidden;
+    grid-template-columns: 96px minmax(0, 1fr) 210px;
+    gap: 14px;
+    padding: 10px 14px;
+    background: var(--tt-slate);
+    color: var(--tt-gold-on-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
   }
 
-  @media (max-width: 1120px) {
-    .rules-ledger {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .rules-header span:last-child {
+    text-align: right;
   }
 
   .rule-row {
-    min-width: 0;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--ks-rule);
-    transition: background-color var(--ks-quick) var(--ks-ease);
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 210px;
+    gap: 10px 14px;
+    padding: 11px 14px;
+    border-top: 1px solid var(--tt-rule);
+    align-items: start;
+    transition: background-color var(--tt-fast) var(--tt-ease);
   }
 
-  @media (min-width: 1121px) {
-    .rule-row {
-      border-right: 1px solid var(--ks-rule);
-    }
-
-    .rule-row:nth-child(2n) {
-      border-right: 0;
-    }
-  }
-
-  .rule-row:last-child {
-    border-bottom: 0;
+  .rule-row:nth-child(even) {
+    background: var(--tt-ivory-deep);
   }
 
   .rule-row:hover {
-    background: var(--ks-paper-deep);
+    background: oklch(86% 0.038 86);
   }
 
-  .rule-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px 14px;
-    margin-bottom: 6px;
+  @media (max-width: 900px) {
+    .rules-header {
+      display: none;
+    }
+
+    .rule-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
   }
 
-  .rule-title-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+  .rule-col-desc {
+    min-width: 0;
+    display: grid;
+    gap: 3px;
   }
 
   .rule-name {
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.9375rem;
-    color: var(--ks-ink);
-  }
-
-  .rule-id {
-    color: var(--ks-patina-deep);
-    background: var(--ks-paper-deep);
-    border: 1px solid var(--ks-rule);
-    font-size: 0.78125rem;
+    color: var(--tt-carbon);
   }
 
   .rule-desc {
     margin: 0;
-    color: var(--ks-text);
+    color: var(--tt-ivory-ink);
+  }
+
+  .rule-col-id {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 900px) {
+    .rule-col-id {
+      justify-content: flex-start;
+    }
+  }
+
+  .rule-id {
+    font-size: 0.78rem;
+    font-weight: 600;
   }
 
   .rules-more-wrap {
@@ -208,13 +247,10 @@ const INITIAL_LIMIT = 16;
   }
 
   .rules-empty {
-    margin-top: 12px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rule-row {
-      transition: none;
-    }
+    margin: 14px 0 0;
+    padding: 14px;
+    border: 1px solid var(--tt-carbon);
+    background: var(--tt-ivory-deep);
   }
 </style>
 

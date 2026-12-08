@@ -29,7 +29,7 @@ export const GUIDE_CONFIGS: Record<GuideId, GuideConfig> = {
     switchLabel: 'pstack guide',
     switchHref: 'pstack',
     footerSource:
-      'Built from moonymoonx/impeccable-moon metadata and rules. Styled with Paper and Instruments.',
+      'Built from moonymoonx/impeccable-moon metadata and rules. Styled in Raked Timetable Slide-Rack.',
     navItems: [
       { href: '', slug: 'overview', label: 'Overview', railLabel: 'Overview: what and why' },
       { href: 'anatomy', slug: 'anatomy', label: 'Anatomy', railLabel: '1. Anatomy: how it is built' },

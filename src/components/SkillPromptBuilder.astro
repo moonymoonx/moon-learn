@@ -1,6 +1,5 @@
 ---
 import type { SkillArchetype } from '../data/repo';
-import ButtonArrow from './ButtonArrow.astro';
 
 export interface Props {
   archetypes: SkillArchetype[];
@@ -11,33 +10,37 @@ const defaultArchetype = archetypes[0];
 ---
 
 <section class="workbench" aria-label="Interactive skill architecture prompt builder">
-  <div class="workbench-top">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Skill archetype preset" data-archetype-tablist>
+  <div class="tt-slate-slide workbench-top">
+    <span class="workbench-label tt-mono">SELECT ARCHETYPE</span>
+    <div class="tt-tab-strip tt-rake" role="tablist" aria-label="Skill archetype preset" data-archetype-tablist>
       {archetypes.map((arch, idx) => (
         <button
           type="button"
-          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          class={`tt-tab${idx === 0 ? ' is-active' : ''}`}
           role="tab"
           id={`arch-preset-${arch.id}`}
           aria-controls="builder-tabpanel"
           aria-selected={idx === 0 ? 'true' : 'false'}
           data-arch-id={arch.id}
         >
-          {arch.label}
+          <span class="tt-unrake">{arch.label}</span>
         </button>
       ))}
     </div>
   </div>
 
   <div class="workbench-grid" id="builder-tabpanel" role="tabpanel" aria-labelledby={`arch-preset-${defaultArchetype.id}`}>
-    <form class="paper-panel builder-form" id="skill-builder-form" onsubmit="return false;">
-      <h3 class="form-title">Configure your skill architecture</h3>
+    <form class="tt-ivory-pane builder-form" id="skill-builder-form" onsubmit="return false;">
+      <div class="form-head">
+        <h3 class="form-title">Configure your skill architecture</h3>
+        <span class="tt-cell-tag">BLUEPRINT SPEC</span>
+      </div>
 
       <div class="field-group">
         <label class="field-label" for="builder-name">Skill name (kebab-case)</label>
         <input
           id="builder-name"
-          class="ks-input mono"
+          class="tt-input tt-mono"
           type="text"
           value={defaultArchetype.defaultName}
           placeholder="my-custom-skill"
@@ -46,18 +49,17 @@ const defaultArchetype = archetypes[0];
 
       <div class="field-group">
         <label class="field-label" for="builder-goal">What job should this skill do?</label>
-        <input
+        <textarea
           id="builder-goal"
-          class="ks-input"
-          type="text"
-          value={defaultArchetype.defaultGoal}
+          class="tt-input tt-textarea"
+          rows="2"
           placeholder="Describe what this skill should accomplish"
-        />
+        >{defaultArchetype.defaultGoal}</textarea>
       </div>
 
       <div class="field-group">
         <label class="field-label" for="builder-harness">Which AI tool will build and run it?</label>
-        <select id="builder-harness" class="ks-select">
+        <select id="builder-harness" class="tt-select">
           <option value="universal">Shared Agent Skills (.agents/skills/ for Codex, Gemini CLI, Cursor)</option>
           <option value="claude">Claude Code (.claude/skills/)</option>
           <option value="gemini-cli">Gemini CLI (.gemini/skills/)</option>
@@ -70,27 +72,27 @@ const defaultArchetype = archetypes[0];
       <fieldset class="module-fieldset">
         <legend class="field-label">Impeccable patterns to include</legend>
 
-        <label class="ks-checkbox">
+        <label class="tt-checkbox">
           <input type="checkbox" id="mod-playbooks" checked />
           <span>Split instructions into on-demand <code>reference/*.md</code> playbooks</span>
         </label>
 
-        <label class="ks-checkbox">
+        <label class="tt-checkbox">
           <input type="checkbox" id="mod-memory" checked />
           <span>Add an <code>init</code> command that saves durable memory in <code>CONTEXT.md</code></span>
         </label>
 
-        <label class="ks-checkbox">
+        <label class="tt-checkbox">
           <input type="checkbox" id="mod-bans" checked />
           <span>Include an explicit anti-pattern ban list (things the AI must refuse)</span>
         </label>
 
-        <label class="ks-checkbox">
+        <label class="tt-checkbox">
           <input type="checkbox" id="mod-script" checked />
           <span>Move objective pass/fail checks into a small deterministic script</span>
         </label>
 
-        <label class="ks-checkbox">
+        <label class="tt-checkbox">
           <input type="checkbox" id="mod-verify" checked />
           <span>Require verifying the real output artifact before declaring done</span>
         </label>
@@ -98,28 +100,32 @@ const defaultArchetype = archetypes[0];
     </form>
 
     <div class="builder-output-col">
-      <div class="paper-well tree-box">
+      <div class="tt-slate-slide tree-box">
         <div class="output-head">
-          <h3 class="output-title">Generated folder blueprint</h3>
-          <span class="mono small-copy" id="tree-target" aria-live="polite">.agents/skills/</span>
+          <h3 class="output-title tt-mono">LIVE FOLDER TREE</h3>
+          <span class="tt-mono output-path" id="tree-target" aria-live="polite">.agents/skills/</span>
         </div>
-        <pre><code id="builder-tree"></code></pre>
+        <pre class="tree-pre"><code id="builder-tree"></code></pre>
       </div>
 
-      <div class="paper-panel prompt-box">
+      <div class="tt-slate-slide prompt-box">
         <div class="output-head">
-          <h3 class="output-title">Prompt to paste into Claude, Gemini, or Grok</h3>
+          <h3 class="output-title tt-mono">GENERATED PROMPT PLATE</h3>
           <button
             type="button"
-            class="ks-button ks-button-primary ks-button-compact"
+            class="tt-btn tt-btn-gold tt-btn-compact tt-rake"
             id="copy-builder-prompt"
           >
-            <span data-copy-label>Copy prompt</span>
-            <ButtonArrow />
+            <span class="tt-unrake">
+              <span data-copy-label>Copy blueprint prompt</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+                <path d="M2 8h11M9 4l4 4-4 4" />
+              </svg>
+            </span>
           </button>
         </div>
         <pre class="prompt-pre"><code id="builder-prompt"></code></pre>
-        <p class="small-copy mono builder-summary" id="builder-summary" aria-live="polite"></p>
+        <p class="tt-mono tt-tabular builder-summary" id="builder-summary" aria-live="polite"></p>
       </div>
     </div>
   </div>
@@ -129,9 +135,44 @@ const defaultArchetype = archetypes[0];
 
 <style>
   .workbench {
-    margin-top: 24px;
     display: grid;
-    gap: 18px;
+    gap: 16px;
+  }
+
+  .workbench-top {
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+  }
+
+  .workbench-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--tt-gold-on-dark);
+  }
+
+  @media (max-width: 640px) {
+    .workbench-top .tt-tab-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .workbench-top .tt-tab {
+      border-bottom: 1px solid var(--tt-slate-rule);
+    }
+
+    .workbench-top .tt-tab:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .workbench-top .tt-tab:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
   }
 
   .workbench-grid {
@@ -141,7 +182,7 @@ const defaultArchetype = archetypes[0];
     align-items: start;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .workbench-grid {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -153,8 +194,24 @@ const defaultArchetype = archetypes[0];
     gap: 16px;
   }
 
+  .form-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--tt-rule);
+  }
+
   .form-title {
     margin: 0;
+    font-family: var(--tt-display);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--tt-carbon);
   }
 
   .field-group {
@@ -162,40 +219,44 @@ const defaultArchetype = archetypes[0];
     gap: 6px;
   }
 
+  .tt-textarea {
+    min-height: 68px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+
   .field-label {
     font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-ink);
+    font-weight: 700;
+    color: var(--tt-carbon);
   }
 
   .module-fieldset {
     border: 0;
-    margin: 4px 0 0;
-    padding: 0;
+    border-top: 1px solid var(--tt-rule);
+    margin: 2px 0 0;
+    padding: 14px 0 0;
     display: grid;
     gap: 10px;
   }
 
   .module-fieldset legend {
+    padding: 0;
     margin-bottom: 4px;
   }
 
-  .builder-output-col,
-  .tree-box,
-  .prompt-box {
-    min-width: 0;
-  }
-
   .builder-output-col {
+    min-width: 0;
     display: grid;
     gap: 16px;
   }
 
-  @media (min-width: 901px) {
-    .builder-output-col {
-      position: sticky;
-      top: 86px;
-    }
+  .tree-box,
+  .prompt-box {
+    min-width: 0;
+    padding: 16px 18px;
+    display: grid;
+    gap: 12px;
   }
 
   .output-head {
@@ -204,26 +265,39 @@ const defaultArchetype = archetypes[0];
     justify-content: space-between;
     align-items: center;
     gap: 8px 12px;
-    margin-bottom: 10px;
   }
 
   .output-title {
     margin: 0;
-    font-size: 1rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--tt-gold-on-dark);
+  }
+
+  .output-path {
+    font-size: 0.8125rem;
     font-weight: 600;
+    color: var(--tt-bottle-on-dark);
+  }
+
+  .tree-pre {
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   .prompt-pre {
     white-space: pre-wrap;
     word-break: break-word;
-    max-height: 440px;
   }
 
   .builder-summary {
-    margin: 12px 0 0;
+    margin: 0;
     padding-top: 10px;
-    border-top: 1px solid var(--ks-rule);
-    color: var(--ks-patina-deep);
+    border-top: 1px solid var(--tt-slate-rule);
+    font-size: 0.78rem;
+    color: var(--tt-bottle-on-dark);
+    font-weight: 600;
   }
 </style>
 
@@ -246,7 +320,7 @@ const defaultArchetype = archetypes[0];
   const archTablist = document.querySelector('[data-archetype-tablist]');
   const builderPanel = document.getElementById('builder-tabpanel');
   const nameInput = document.getElementById('builder-name') as HTMLInputElement | null;
-  const goalInput = document.getElementById('builder-goal') as HTMLInputElement | null;
+  const goalInput = document.getElementById('builder-goal') as HTMLTextAreaElement | null;
   const harnessSelect = document.getElementById('builder-harness') as HTMLSelectElement | null;
 
   const modPlaybooks = document.getElementById('mod-playbooks') as HTMLInputElement | null;
@@ -404,7 +478,7 @@ const defaultArchetype = archetypes[0];
   });
 
   if (copyBtn) {
-    bindCopyButton(copyBtn, () => promptCode?.textContent || '', 'Copy prompt');
+    bindCopyButton(copyBtn, () => promptCode?.textContent || '', 'Copy blueprint prompt');
   }
 
   renderWorkbench();

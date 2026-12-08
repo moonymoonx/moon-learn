@@ -1,0 +1,759 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T07:48:00Z",
+  "title": "Design System: Impeccable Field Guide",
+  "extensions": {
+    "colorMeta": {
+      "goldenrod": {
+        "role": "primary",
+        "displayName": "Lit Goldenrod",
+        "canonical": "oklch(76.5% 0.155 84)",
+        "tonalRamp": [
+          "oklch(15% 0.045 84)",
+          "oklch(27% 0.075 84)",
+          "oklch(39% 0.105 84)",
+          "oklch(51% 0.13 84)",
+          "oklch(63% 0.148 84)",
+          "oklch(76.5% 0.155 84)",
+          "oklch(86% 0.115 84)",
+          "oklch(95% 0.045 84)"
+        ]
+      },
+      "goldenrod-lit": {
+        "role": "primary",
+        "displayName": "Lit Highlight Goldenrod",
+        "canonical": "oklch(81.5% 0.152 86)",
+        "tonalRamp": [
+          "oklch(15% 0.045 86)",
+          "oklch(27% 0.075 86)",
+          "oklch(39% 0.105 86)",
+          "oklch(51% 0.13 86)",
+          "oklch(64% 0.146 86)",
+          "oklch(81.5% 0.152 86)",
+          "oklch(89% 0.105 86)",
+          "oklch(95% 0.042 86)"
+        ]
+      },
+      "goldenrod-deep": {
+        "role": "primary",
+        "displayName": "Deep Goldenrod",
+        "canonical": "oklch(67.5% 0.145 81)",
+        "tonalRamp": [
+          "oklch(15% 0.042 81)",
+          "oklch(27% 0.072 81)",
+          "oklch(39% 0.1 81)",
+          "oklch(52% 0.125 81)",
+          "oklch(67.5% 0.145 81)",
+          "oklch(76% 0.13 81)",
+          "oklch(86% 0.095 81)",
+          "oklch(95% 0.038 81)"
+        ]
+      },
+      "tick-rail": {
+        "role": "primary",
+        "displayName": "Tick-Rail Ochre",
+        "canonical": "oklch(73.2% 0.148 83)",
+        "tonalRamp": [
+          "oklch(15% 0.042 83)",
+          "oklch(27% 0.072 83)",
+          "oklch(39% 0.102 83)",
+          "oklch(52% 0.128 83)",
+          "oklch(64% 0.142 83)",
+          "oklch(73.2% 0.148 83)",
+          "oklch(86% 0.1 83)",
+          "oklch(95% 0.04 83)"
+        ]
+      },
+      "station-surface": {
+        "role": "primary",
+        "displayName": "Station Chip Gold",
+        "canonical": "oklch(78.5% 0.15 84)",
+        "tonalRamp": [
+          "oklch(15% 0.042 84)",
+          "oklch(27% 0.072 84)",
+          "oklch(39% 0.102 84)",
+          "oklch(52% 0.128 84)",
+          "oklch(65% 0.145 84)",
+          "oklch(78.5% 0.15 84)",
+          "oklch(87% 0.105 84)",
+          "oklch(95% 0.04 84)"
+        ]
+      },
+      "gold-on-dark": {
+        "role": "primary",
+        "displayName": "Gold on Dark",
+        "canonical": "oklch(83% 0.155 86)",
+        "tonalRamp": [
+          "oklch(15% 0.045 86)",
+          "oklch(27% 0.075 86)",
+          "oklch(39% 0.105 86)",
+          "oklch(51% 0.13 86)",
+          "oklch(65% 0.148 86)",
+          "oklch(83% 0.155 86)",
+          "oklch(89% 0.1 86)",
+          "oklch(95% 0.042 86)"
+        ]
+      },
+      "vermilion": {
+        "role": "secondary",
+        "displayName": "Vermilion Ink",
+        "canonical": "oklch(46% 0.17 29)",
+        "tonalRamp": [
+          "oklch(15% 0.055 29)",
+          "oklch(27% 0.095 29)",
+          "oklch(38% 0.14 29)",
+          "oklch(46% 0.17 29)",
+          "oklch(60% 0.17 29)",
+          "oklch(72% 0.15 29)",
+          "oklch(84% 0.09 29)",
+          "oklch(95% 0.03 29)"
+        ]
+      },
+      "vermilion-wash": {
+        "role": "secondary",
+        "displayName": "Vermilion Wash",
+        "canonical": "oklch(46% 0.17 29 / 0.11)",
+        "tonalRamp": [
+          "oklch(15% 0.055 29)",
+          "oklch(27% 0.095 29)",
+          "oklch(38% 0.14 29)",
+          "oklch(46% 0.17 29)",
+          "oklch(60% 0.17 29)",
+          "oklch(72% 0.15 29)",
+          "oklch(84% 0.09 29)",
+          "oklch(95% 0.03 29)"
+        ]
+      },
+      "vermilion-on-dark": {
+        "role": "secondary",
+        "displayName": "Vermilion on Dark",
+        "canonical": "oklch(71% 0.165 29)",
+        "tonalRamp": [
+          "oklch(15% 0.05 29)",
+          "oklch(27% 0.09 29)",
+          "oklch(39% 0.135 29)",
+          "oklch(50% 0.165 29)",
+          "oklch(61% 0.168 29)",
+          "oklch(71% 0.165 29)",
+          "oklch(83% 0.095 29)",
+          "oklch(95% 0.032 29)"
+        ]
+      },
+      "vermilion-fill": {
+        "role": "secondary",
+        "displayName": "Vermilion Fill",
+        "canonical": "oklch(44% 0.17 29)",
+        "tonalRamp": [
+          "oklch(15% 0.055 29)",
+          "oklch(27% 0.095 29)",
+          "oklch(36% 0.14 29)",
+          "oklch(44% 0.17 29)",
+          "oklch(58% 0.17 29)",
+          "oklch(71% 0.15 29)",
+          "oklch(83% 0.09 29)",
+          "oklch(95% 0.03 29)"
+        ]
+      },
+      "bottle": {
+        "role": "secondary",
+        "displayName": "Bottle Green Ink",
+        "canonical": "oklch(38% 0.08 152)",
+        "tonalRamp": [
+          "oklch(15% 0.032 152)",
+          "oklch(26% 0.055 152)",
+          "oklch(38% 0.08 152)",
+          "oklch(50% 0.1 152)",
+          "oklch(62% 0.115 152)",
+          "oklch(74% 0.115 152)",
+          "oklch(85% 0.07 152)",
+          "oklch(95% 0.025 152)"
+        ]
+      },
+      "bottle-wash": {
+        "role": "secondary",
+        "displayName": "Bottle Green Wash",
+        "canonical": "oklch(38% 0.08 152 / 0.12)",
+        "tonalRamp": [
+          "oklch(15% 0.032 152)",
+          "oklch(26% 0.055 152)",
+          "oklch(38% 0.08 152)",
+          "oklch(50% 0.1 152)",
+          "oklch(62% 0.115 152)",
+          "oklch(74% 0.115 152)",
+          "oklch(85% 0.07 152)",
+          "oklch(95% 0.025 152)"
+        ]
+      },
+      "bottle-on-dark": {
+        "role": "secondary",
+        "displayName": "Bottle Green on Dark",
+        "canonical": "oklch(74% 0.13 152)",
+        "tonalRamp": [
+          "oklch(15% 0.035 152)",
+          "oklch(27% 0.065 152)",
+          "oklch(39% 0.095 152)",
+          "oklch(51% 0.115 152)",
+          "oklch(63% 0.125 152)",
+          "oklch(74% 0.13 152)",
+          "oklch(85% 0.085 152)",
+          "oklch(95% 0.028 152)"
+        ]
+      },
+      "bottle-fill": {
+        "role": "secondary",
+        "displayName": "Bottle Green Fill",
+        "canonical": "oklch(37% 0.085 152)",
+        "tonalRamp": [
+          "oklch(15% 0.035 152)",
+          "oklch(26% 0.06 152)",
+          "oklch(37% 0.085 152)",
+          "oklch(50% 0.105 152)",
+          "oklch(62% 0.12 152)",
+          "oklch(74% 0.12 152)",
+          "oklch(85% 0.075 152)",
+          "oklch(95% 0.025 152)"
+        ]
+      },
+      "carbon": {
+        "role": "neutral",
+        "displayName": "Carbon Ink",
+        "canonical": "oklch(17.5% 0.015 215)",
+        "tonalRamp": [
+          "oklch(17.5% 0.015 215)",
+          "oklch(27% 0.017 215)",
+          "oklch(38% 0.017 215)",
+          "oklch(50% 0.016 215)",
+          "oklch(62% 0.015 215)",
+          "oklch(74% 0.012 215)",
+          "oklch(86% 0.008 215)",
+          "oklch(95% 0.005 215)"
+        ]
+      },
+      "slate": {
+        "role": "neutral",
+        "displayName": "Carbon Slate",
+        "canonical": "oklch(21.5% 0.02 215)",
+        "tonalRamp": [
+          "oklch(15% 0.015 215)",
+          "oklch(21.5% 0.02 215)",
+          "oklch(33% 0.021 215)",
+          "oklch(46% 0.019 215)",
+          "oklch(59% 0.017 215)",
+          "oklch(72% 0.014 215)",
+          "oklch(85% 0.01 215)",
+          "oklch(95% 0.006 215)"
+        ]
+      },
+      "slate-glass": {
+        "role": "neutral",
+        "displayName": "Tinted-Glass Slate",
+        "canonical": "oklch(21.5% 0.02 215 / 0.92)",
+        "tonalRamp": [
+          "oklch(15% 0.015 215)",
+          "oklch(21.5% 0.02 215)",
+          "oklch(33% 0.021 215)",
+          "oklch(46% 0.019 215)",
+          "oklch(59% 0.017 215)",
+          "oklch(72% 0.014 215)",
+          "oklch(85% 0.01 215)",
+          "oklch(95% 0.006 215)"
+        ]
+      },
+      "slate-ledge": {
+        "role": "neutral",
+        "displayName": "Slate Ledge",
+        "canonical": "oklch(14% 0.015 215)",
+        "tonalRamp": [
+          "oklch(14% 0.015 215)",
+          "oklch(25% 0.017 215)",
+          "oklch(37% 0.017 215)",
+          "oklch(49% 0.016 215)",
+          "oklch(62% 0.014 215)",
+          "oklch(74% 0.012 215)",
+          "oklch(86% 0.008 215)",
+          "oklch(95% 0.005 215)"
+        ]
+      },
+      "slate-raised": {
+        "role": "neutral",
+        "displayName": "Raised Slate",
+        "canonical": "oklch(28.5% 0.021 215)",
+        "tonalRamp": [
+          "oklch(15% 0.015 215)",
+          "oklch(28.5% 0.021 215)",
+          "oklch(40% 0.02 215)",
+          "oklch(52% 0.018 215)",
+          "oklch(64% 0.016 215)",
+          "oklch(76% 0.013 215)",
+          "oklch(86% 0.009 215)",
+          "oklch(95% 0.005 215)"
+        ]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "oklch(94.5% 0.015 88)",
+        "tonalRamp": [
+          "oklch(15% 0.008 88)",
+          "oklch(27% 0.012 88)",
+          "oklch(39% 0.015 88)",
+          "oklch(51% 0.018 88)",
+          "oklch(64% 0.02 88)",
+          "oklch(77% 0.02 88)",
+          "oklch(87% 0.018 88)",
+          "oklch(94.5% 0.015 88)"
+        ]
+      },
+      "slate-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "oklch(76% 0.018 88)",
+        "tonalRamp": [
+          "oklch(15% 0.008 88)",
+          "oklch(27% 0.012 88)",
+          "oklch(39% 0.015 88)",
+          "oklch(51% 0.017 88)",
+          "oklch(64% 0.018 88)",
+          "oklch(76% 0.018 88)",
+          "oklch(87% 0.015 88)",
+          "oklch(95% 0.01 88)"
+        ]
+      },
+      "slate-rule": {
+        "role": "neutral",
+        "displayName": "Slate Rule",
+        "canonical": "oklch(93% 0.025 88 / 0.16)",
+        "tonalRamp": [
+          "oklch(15% 0.009 88)",
+          "oklch(27% 0.014 88)",
+          "oklch(39% 0.018 88)",
+          "oklch(51% 0.022 88)",
+          "oklch(64% 0.024 88)",
+          "oklch(77% 0.025 88)",
+          "oklch(87% 0.025 88)",
+          "oklch(93% 0.025 88)"
+        ]
+      },
+      "slate-edge": {
+        "role": "neutral",
+        "displayName": "Slate Edge",
+        "canonical": "oklch(93% 0.025 88 / 0.3)",
+        "tonalRamp": [
+          "oklch(15% 0.009 88)",
+          "oklch(27% 0.014 88)",
+          "oklch(39% 0.018 88)",
+          "oklch(51% 0.022 88)",
+          "oklch(64% 0.024 88)",
+          "oklch(77% 0.025 88)",
+          "oklch(87% 0.025 88)",
+          "oklch(93% 0.025 88)"
+        ]
+      },
+      "ivory": {
+        "role": "neutral",
+        "displayName": "Bible Ivory",
+        "canonical": "oklch(93.2% 0.028 88)",
+        "tonalRamp": [
+          "oklch(15% 0.01 88)",
+          "oklch(27% 0.016 88)",
+          "oklch(39% 0.02 88)",
+          "oklch(51% 0.024 88)",
+          "oklch(64% 0.027 88)",
+          "oklch(77% 0.029 88)",
+          "oklch(87% 0.029 88)",
+          "oklch(93.2% 0.028 88)"
+        ]
+      },
+      "ivory-deep": {
+        "role": "neutral",
+        "displayName": "Deep Bible Ivory",
+        "canonical": "oklch(88.8% 0.032 86)",
+        "tonalRamp": [
+          "oklch(15% 0.01 86)",
+          "oklch(27% 0.016 86)",
+          "oklch(39% 0.022 86)",
+          "oklch(51% 0.026 86)",
+          "oklch(64% 0.03 86)",
+          "oklch(77% 0.032 86)",
+          "oklch(88.8% 0.032 86)",
+          "oklch(95% 0.018 86)"
+        ]
+      },
+      "ivory-hover": {
+        "role": "neutral",
+        "displayName": "Ivory Row Hover",
+        "canonical": "oklch(86% 0.038 86)",
+        "tonalRamp": [
+          "oklch(15% 0.012 86)",
+          "oklch(27% 0.018 86)",
+          "oklch(39% 0.024 86)",
+          "oklch(51% 0.03 86)",
+          "oklch(64% 0.034 86)",
+          "oklch(76% 0.037 86)",
+          "oklch(86% 0.038 86)",
+          "oklch(95% 0.02 86)"
+        ]
+      },
+      "ivory-ink": {
+        "role": "neutral",
+        "displayName": "Ivory Ink",
+        "canonical": "oklch(17.5% 0.015 215)",
+        "tonalRamp": [
+          "oklch(17.5% 0.015 215)",
+          "oklch(27% 0.017 215)",
+          "oklch(38% 0.017 215)",
+          "oklch(50% 0.016 215)",
+          "oklch(62% 0.015 215)",
+          "oklch(74% 0.012 215)",
+          "oklch(86% 0.008 215)",
+          "oklch(95% 0.005 215)"
+        ]
+      },
+      "ivory-muted": {
+        "role": "neutral",
+        "displayName": "Ivory Muted",
+        "canonical": "oklch(39% 0.016 215)",
+        "tonalRamp": [
+          "oklch(15% 0.012 215)",
+          "oklch(27% 0.015 215)",
+          "oklch(39% 0.016 215)",
+          "oklch(51% 0.015 215)",
+          "oklch(63% 0.014 215)",
+          "oklch(75% 0.011 215)",
+          "oklch(86% 0.008 215)",
+          "oklch(95% 0.005 215)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "oklch(17.5% 0.015 215 / 0.22)",
+        "tonalRamp": [
+          "oklch(17.5% 0.015 215)",
+          "oklch(27% 0.017 215)",
+          "oklch(38% 0.017 215)",
+          "oklch(50% 0.016 215)",
+          "oklch(62% 0.015 215)",
+          "oklch(74% 0.012 215)",
+          "oklch(86% 0.008 215)",
+          "oklch(95% 0.005 215)"
+        ]
+      },
+      "rule-heavy": {
+        "role": "neutral",
+        "displayName": "Heavy Carbon Rule",
+        "canonical": "oklch(17.5% 0.015 215)",
+        "tonalRamp": [
+          "oklch(17.5% 0.015 215)",
+          "oklch(27% 0.017 215)",
+          "oklch(38% 0.017 215)",
+          "oklch(50% 0.016 215)",
+          "oklch(62% 0.015 215)",
+          "oklch(74% 0.012 215)",
+          "oklch(86% 0.008 215)",
+          "oklch(95% 0.005 215)"
+        ]
+      },
+      "bed-grid-line": {
+        "role": "neutral",
+        "displayName": "Bed Grid Line",
+        "canonical": "oklch(17.5% 0.015 215 / 0.09)",
+        "tonalRamp": [
+          "oklch(17.5% 0.015 215)",
+          "oklch(27% 0.017 215)",
+          "oklch(38% 0.017 215)",
+          "oklch(50% 0.016 215)",
+          "oklch(62% 0.015 215)",
+          "oklch(74% 0.012 215)",
+          "oklch(86% 0.008 215)",
+          "oklch(95% 0.005 215)"
+        ]
+      },
+      "focus-light": {
+        "role": "neutral",
+        "displayName": "Focus Light Ring",
+        "canonical": "oklch(17.5% 0.015 215)",
+        "tonalRamp": [
+          "oklch(17.5% 0.015 215)",
+          "oklch(27% 0.017 215)",
+          "oklch(38% 0.017 215)",
+          "oklch(50% 0.016 215)",
+          "oklch(62% 0.015 215)",
+          "oklch(74% 0.012 215)",
+          "oklch(86% 0.008 215)",
+          "oklch(95% 0.005 215)"
+        ]
+      },
+      "focus-dark": {
+        "role": "primary",
+        "displayName": "Focus Dark Ring",
+        "canonical": "oklch(83% 0.155 86)",
+        "tonalRamp": [
+          "oklch(15% 0.045 86)",
+          "oklch(27% 0.075 86)",
+          "oklch(39% 0.105 86)",
+          "oklch(51% 0.13 86)",
+          "oklch(65% 0.148 86)",
+          "oklch(83% 0.155 86)",
+          "oklch(89% 0.1 86)",
+          "oklch(95% 0.042 86)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-hero": {
+        "displayName": "Display Hero",
+        "purpose": "Reserved exclusively for .tt-hero-title on /."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Chapter opener h1 headings across /anatomy, /playbook, and /craft-a-skill."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Major section h2 headings on the goldenrod bed and inside ivory panes."
+      },
+      "title-plate": {
+        "displayName": "Title Plate",
+        "purpose": "Condensed uppercase Alumni Sans titles for panel headers, brand stamp, and chapter pager links."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Albert Sans bold h3 subheadings inside path columns, glossary rows, and cadence steps."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "Chapter opener lead paragraphs set directly on the goldenrod bed."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Primary reading prose inside ivory panes and section introductions (66ch max)."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Compact descriptions, callouts, and table copy."
+      },
+      "mono-code": {
+        "displayName": "Mono Code",
+        "purpose": "Source code blocks, CLI commands, and line-by-line X-ray listings."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase JetBrains Mono labels for nav plates, tabs, buttons, status cells, and telemetry."
+      }
+    },
+    "shadows": [
+      {
+        "name": "slate-slide-tray",
+        "value": "inset 0 1px 0 oklch(96% 0.02 88 / 0.34), inset 0 -1px 0 oklch(96% 0.02 88 / 0.12), 0 10px 24px oklch(17.5% 0.015 215 / 0.3), 0 24px 48px oklch(17.5% 0.015 215 / 0.2)",
+        "purpose": "Applied to .tt-slate-slide interactive benches, schematics, and dark control bars with backdrop-filter: blur(8px) and a 4px bottom ledge."
+      },
+      {
+        "name": "--tt-shadow-slide",
+        "value": "inset 0 1px 0 oklch(95% 0.02 88 / 0.22), 0 8px 20px oklch(17.5% 0.015 215 / 0.26), 0 22px 44px oklch(17.5% 0.015 215 / 0.18)",
+        "purpose": "Base :root elevation token for dark glass slide components."
+      },
+      {
+        "name": "--tt-shadow-pane",
+        "value": "0 2px 6px oklch(17.5% 0.015 215 / 0.08), 0 10px 24px oklch(17.5% 0.015 215 / 0.1)",
+        "purpose": "Grounded ambient lift beneath opaque .tt-ivory-pane reading sheets."
+      }
+    ],
+    "motion": [
+      {
+        "name": "--tt-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Exponential ease-out curve across all interactive state and bar transitions."
+      },
+      {
+        "name": "--tt-fast",
+        "value": "140ms",
+        "purpose": "Snappy color, border, background, chevron, and button-press transitions."
+      },
+      {
+        "name": "--tt-slide",
+        "value": "260ms",
+        "purpose": "Width animation duration for progressive-disclosure budget segments."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-rake-collapse",
+        "value": "640px"
+      },
+      {
+        "name": "shell-gutter",
+        "value": "760px"
+      },
+      {
+        "name": "telemetry-wrap",
+        "value": "820px"
+      },
+      {
+        "name": "stack-workbench",
+        "value": "960px"
+      },
+      {
+        "name": "stack-hero-table",
+        "value": "1060px"
+      },
+      {
+        "name": "toc-inline",
+        "value": "1180px"
+      },
+      {
+        "name": "shell-max",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary -8deg raked carbon CTA plate with lit-goldenrod monospace label and inline arrow SVG.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary ds-rake\"><span class=\"ds-unrake\"><span>Start Anatomy</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M2 8h11M9 4l4 4-4 4\"/></svg></span></button>",
+      "css": ".ds-rake { transform: skewX(var(--rake, -8deg)); } .ds-unrake { display: inline-flex; align-items: center; gap: 7px; transform: skewX(var(--unrake, 8deg)); } .ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 18px; border: 1px solid var(--tt-carbon, oklch(17.5% 0.015 215)); border-radius: var(--tt-radius, 0px); background: var(--tt-carbon, oklch(17.5% 0.015 215)); color: var(--tt-goldenrod-lit, oklch(81.5% 0.152 86)); font-family: var(--tt-mono, \"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; transition: background-color var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)), color var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)), transform var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn-primary:hover { background: var(--tt-slate-raised, oklch(28.5% 0.021 215)); color: var(--tt-ivory, oklch(93.2% 0.028 88)); } .ds-btn-primary:active { transform: skewX(var(--rake, -8deg)) translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--tt-focus-light, oklch(17.5% 0.015 215)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary transparent -8deg raked action plate that fills with opaque bible ivory on hover.",
+      "html": "<button type=\"button\" class=\"ds-btn-outline ds-rake\"><span class=\"ds-unrake\">Explore 24 Verbs</span></button>",
+      "css": ".ds-rake { transform: skewX(var(--rake, -8deg)); } .ds-unrake { display: inline-flex; align-items: center; gap: 7px; transform: skewX(var(--unrake, 8deg)); } .ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 18px; border: 1px solid var(--tt-carbon, oklch(17.5% 0.015 215)); border-radius: var(--tt-radius, 0px); background: transparent; color: var(--tt-carbon, oklch(17.5% 0.015 215)); font-family: var(--tt-mono, \"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; transition: background-color var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)), transform var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn-outline:hover { background: var(--tt-ivory, oklch(93.2% 0.028 88)); } .ds-btn-outline:active { transform: skewX(var(--rake, -8deg)) translateY(1px); } .ds-btn-outline:focus-visible { outline: 2px solid var(--tt-focus-light, oklch(17.5% 0.015 215)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Gold Action Button",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "Compact high-contrast lit-goldenrod button for copy and commit actions inside dark slate slides.",
+      "html": "<button type=\"button\" class=\"ds-btn-gold ds-rake\"><span class=\"ds-unrake\"><span>Copy blueprint prompt</span><svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M2 8h11M9 4l4 4-4 4\"/></svg></span></button>",
+      "css": ".ds-rake { transform: skewX(var(--rake, -8deg)); } .ds-unrake { display: inline-flex; align-items: center; gap: 7px; transform: skewX(var(--unrake, 8deg)); } .ds-btn-gold { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 5px 12px; border: 1px solid var(--tt-carbon, oklch(17.5% 0.015 215)); border-radius: var(--tt-radius, 0px); background: var(--tt-goldenrod-lit, oklch(81.5% 0.152 86)); color: var(--tt-carbon, oklch(17.5% 0.015 215)); font-family: var(--tt-mono, \"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; transition: background-color var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)), transform var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn-gold:hover { background: var(--tt-ivory, oklch(93.2% 0.028 88)); } .ds-btn-gold:active { transform: skewX(var(--rake, -8deg)) translateY(1px); } .ds-btn-gold:focus-visible { outline: 2px solid var(--tt-focus-dark, oklch(83% 0.155 86)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Raked Tab Strip",
+      "kind": "nav",
+      "refersTo": "tab-strip",
+      "description": "Segmented -8deg tab switcher used on dark slate instruments, inverting active plates to solid bible ivory.",
+      "html": "<div class=\"ds-tab-strip ds-rake\" role=\"tablist\" aria-label=\"Specimen mode\"><button type=\"button\" class=\"ds-tab is-active\" role=\"tab\" aria-selected=\"true\"><span class=\"ds-unrake\">Default AI Slop</span></button><button type=\"button\" class=\"ds-tab\" role=\"tab\" aria-selected=\"false\"><span class=\"ds-unrake\">Impeccable Craft</span></button></div>",
+      "css": ".ds-rake { transform: skewX(var(--rake, -8deg)); } .ds-unrake { display: inline-flex; align-items: center; gap: 7px; transform: skewX(var(--unrake, 8deg)); } .ds-tab-strip { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--tt-slate-edge, oklch(93% 0.025 88 / 0.3)); background: var(--tt-carbon, oklch(17.5% 0.015 215)); } .ds-tab { appearance: none; border: 0; border-right: 1px solid var(--tt-slate-rule, oklch(93% 0.025 88 / 0.16)); background: transparent; color: var(--tt-slate-muted, oklch(76% 0.018 88)); min-height: 34px; padding: 6px 14px; font-family: var(--tt-mono, \"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; transition: background-color var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)), color var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-tab:last-child { border-right: 0; } .ds-tab:hover { background: var(--tt-slate-raised, oklch(28.5% 0.021 215)); color: var(--tt-slate-ink, oklch(94.5% 0.015 88)); } .ds-tab.is-active, .ds-tab[aria-selected=\"true\"] { background: var(--tt-ivory, oklch(93.2% 0.028 88)); color: var(--tt-carbon, oklch(17.5% 0.015 215)); } .ds-tab:focus-visible { outline: 2px solid var(--tt-focus-dark, oklch(83% 0.155 86)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chapter Station Chip",
+      "kind": "nav",
+      "refersTo": "nav-station",
+      "description": "Calibrated tick-rail chapter station plate with numbered tone badge and visited green checkmark.",
+      "html": "<div class=\"ds-station-group\"><a class=\"ds-station is-active\" href=\"#anatomy\" aria-current=\"page\"><span class=\"ds-station-code\">02</span><span>ANATOMY</span><span class=\"ds-station-check\" aria-hidden=\"true\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"square\"><path d=\"M3 8.5L6.5 12L13 4.5\"/></svg></span></a><span class=\"ds-station-wire\" aria-hidden=\"true\"></span><a class=\"ds-station\" href=\"#playbook\"><span class=\"ds-station-code ds-tone-vermilion\">03</span><span>PLAYBOOK</span></a></div>",
+      "css": ".ds-station-group { display: inline-flex; align-items: center; } .ds-station { display: inline-flex; align-items: center; gap: 7px; padding: 3px 9px 3px 3px; border: 1px solid var(--tt-rule, oklch(17.5% 0.015 215 / 0.22)); background: oklch(78.5% 0.15 84); color: var(--tt-carbon, oklch(17.5% 0.015 215)); text-decoration: none; font-family: var(--tt-mono, \"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; transition: border-color var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)), background-color var(--tt-fast, 140ms) var(--tt-ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-station:hover, .ds-station.is-active { border-color: var(--tt-carbon, oklch(17.5% 0.015 215)); background: var(--tt-ivory, oklch(93.2% 0.028 88)); } .ds-station:focus-visible { outline: 2px solid var(--tt-focus-light, oklch(17.5% 0.015 215)); outline-offset: 2px; } .ds-station-code { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 20px; padding: 0 5px; color: var(--tt-ivory, oklch(93.2% 0.028 88)); background: var(--tt-slate-raised, oklch(28.5% 0.021 215)); font-variant-numeric: tabular-nums; } .ds-tone-vermilion { background: var(--tt-vermilion-fill, oklch(44% 0.17 29)); } .ds-station-check { display: inline-flex; color: var(--tt-bottle, oklch(38% 0.08 152)); } .ds-station-wire { width: 28px; height: 1px; background: var(--tt-rule-heavy, oklch(17.5% 0.015 215)); opacity: 0.45; }"
+    },
+    {
+      "name": "Fail Status Cell",
+      "kind": "chip",
+      "refersTo": "cell-fail",
+      "description": "2px-radius vermilion-fill status cell marking failing checks, AI tells, or deprecated commands.",
+      "html": "<span class=\"ds-cell-fail\">FAIL</span>",
+      "css": ".ds-cell-fail { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 9px; background: var(--tt-vermilion-fill, oklch(44% 0.17 29)); color: var(--tt-ivory, oklch(93.2% 0.028 88)); border-radius: var(--tt-radius-xs, 2px); font-family: var(--tt-mono, \"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }"
+    },
+    {
+      "name": "Pass Status Cell",
+      "kind": "chip",
+      "refersTo": "cell-pass",
+      "description": "2px-radius bottle-green status cell marking passing checks, quality rules, and active layers.",
+      "html": "<span class=\"ds-cell-pass\">PASS</span>",
+      "css": ".ds-cell-pass { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 9px; background: var(--tt-bottle-fill, oklch(37% 0.085 152)); color: var(--tt-ivory, oklch(93.2% 0.028 88)); border-radius: var(--tt-radius-xs, 2px); font-family: var(--tt-mono, \"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }"
+    },
+    {
+      "name": "Sharp Text Input",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "0px-radius opaque bible-ivory search or configuration input with carbon border and muted placeholder.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-search\">Search rule ID or description</label><input id=\"ds-search\" class=\"ds-input\" type=\"search\" placeholder=\"Try: contrast, nested, font, heading, dash\" />",
+      "css": ".ds-field-label { display: block; margin-bottom: 6px; font-family: var(--tt-mono, \"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace); font-size: 0.75rem; font-weight: 700; color: var(--tt-carbon, oklch(17.5% 0.015 215)); } .ds-input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--tt-carbon, oklch(17.5% 0.015 215)); border-radius: var(--tt-radius, 0px); background: var(--tt-ivory, oklch(93.2% 0.028 88)); color: var(--tt-ivory-ink, oklch(17.5% 0.015 215)); font-family: var(--tt-body, \"Albert Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif); font-size: 0.9375rem; } .ds-input::placeholder { color: var(--tt-ivory-muted, oklch(39% 0.016 215)); opacity: 1; } .ds-input:focus-visible { outline: 2px solid var(--tt-focus-light, oklch(17.5% 0.015 215)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Bible Ivory Prose Pane",
+      "kind": "card",
+      "refersTo": "pane-ivory",
+      "description": "Opaque bible-ivory sheet with 3px carbon top bar and subtle lift for reading copy, contrast tables, and ledgers.",
+      "html": "<article class=\"ds-ivory-pane\"><h2 class=\"ds-pane-title\">WHAT GOES WRONG WITHOUT DESIGN GUARDRAILS</h2><p class=\"ds-pane-copy\">Impeccable breaks default habits across scoped verbs, native tool compilation, and deterministic checks.</p></article>",
+      "css": ".ds-ivory-pane { background: var(--tt-ivory, oklch(93.2% 0.028 88)); color: var(--tt-ivory-ink, oklch(17.5% 0.015 215)); border: 1px solid var(--tt-carbon, oklch(17.5% 0.015 215)); border-top: 3px solid var(--tt-carbon, oklch(17.5% 0.015 215)); border-radius: var(--tt-radius, 0px); box-shadow: var(--tt-shadow-pane, 0 2px 6px oklch(17.5% 0.015 215 / 0.08), 0 10px 24px oklch(17.5% 0.015 215 / 0.1)); padding: 24px 28px; } .ds-pane-title { margin: 0 0 10px; font-family: var(--tt-display, \"Alumni Sans\", \"Albert Sans\", Arial, sans-serif); font-size: 2rem; font-weight: 700; line-height: 0.94; letter-spacing: -0.01em; text-transform: uppercase; color: var(--tt-carbon, oklch(17.5% 0.015 215)); } .ds-pane-copy { margin: 0; max-width: 66ch; font-family: var(--tt-body, \"Albert Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif); font-size: 1rem; line-height: 1.6; }"
+    },
+    {
+      "name": "Tinted-Glass Carbon Slate Slide",
+      "kind": "custom",
+      "refersTo": "slide-slate",
+      "description": "Translucent carbon-slate instrument plate with specular inset highlights, 4px bottom ledge, and backdrop blur.",
+      "html": "<section class=\"ds-slate-slide\"><div class=\"ds-slide-head\"><span class=\"ds-slide-title\">SPECIMEN DISSECTION BOARD</span><span class=\"ds-slide-stat\">0 FAIL · 7 PASS</span></div><p class=\"ds-slide-note\">Interactive dissection stage, byte meter, and detector console.</p></section>",
+      "css": ".ds-slate-slide { background: oklch(21.5% 0.02 215 / 0.92); backdrop-filter: blur(8px); color: var(--tt-slate-ink, oklch(94.5% 0.015 88)); border: 1px solid var(--tt-slate-edge, oklch(93% 0.025 88 / 0.3)); border-bottom: 4px solid oklch(14% 0.015 215); border-radius: var(--tt-radius, 0px); box-shadow: inset 0 1px 0 oklch(96% 0.02 88 / 0.34), inset 0 -1px 0 oklch(96% 0.02 88 / 0.12), 0 10px 24px oklch(17.5% 0.015 215 / 0.3), 0 24px 48px oklch(17.5% 0.015 215 / 0.2); padding: 18px 20px; display: grid; gap: 10px; } .ds-slide-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--tt-slate-rule, oklch(93% 0.025 88 / 0.16)); font-family: var(--tt-mono, \"JetBrains Mono\", ui-monospace, Menlo, Consolas, monospace); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; } .ds-slide-title { color: var(--tt-gold-on-dark, oklch(83% 0.155 86)); } .ds-slide-stat { color: var(--tt-bottle-on-dark, oklch(74% 0.13 152)); font-variant-numeric: tabular-nums; } .ds-slide-note { margin: 0; font-family: var(--tt-body, \"Albert Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif); font-size: 0.875rem; line-height: 1.5; color: var(--tt-slate-muted, oklch(76% 0.018 88)); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Raked Timetable Slide-Rack",
+    "overview": "The Impeccable Field Guide renders software craft documentation as a physical dissection table rather than a neutral SaaS handbook. Every route rests on a lit goldenrod light-table bed scored by a 48px architectural hair-grid, establishing high ambient clarity where condensed carbon display lettering sits directly on the brass-gold surface. Interactive benches, X-rays, and prompt assemblers mount as dark tinted-glass carbon-slate slides with specular top highlights and a weighted bottom ledge, while long-form comparisons and ledgers open on opaque bible-ivory prose panes capped by heavy carbon headers.\n\nCompact controls—primary buttons, masthead navigation plates, and segmented instrument tabs—shear at `-8deg` with `+8deg` counter-sheared labels (`--rake` / `--unrake`), giving interactive triggers the unmistakable geometry of mechanical timetable plates while keeping reading panes strictly rectangular. Every color value uses perceptual OKLCH tuned for high contrast across light beds, ivory sheets, and dark slate instruments, with zero external CDN requests or runtime dependencies so online Astro routes and the standalone offline `impeccable-field-guide.html` export share identical fidelity.\n\n**Split Visual Authority:** This design system governs only the Impeccable Field Guide surfaces: `/`, `/anatomy`, `/playbook`, `/craft-a-skill`, and `impeccable-field-guide.html`, implemented in `src/styles/timetable-tokens.css`, `src/styles/timetable.css`, and `src/layouts/TimetableLayout.astro`. The sibling `pstack` guide (`/pstack/*` and `pstack-field-guide.html`) remains strictly isolated on the **Paper & Instruments** system (`src/styles/tokens.css`, `src/styles/global.css`, `src/layouts/BaseLayout.astro`). Never import `tokens.css`, `global.css`, `BaseLayout.astro`, or `.ks-thumb` into Impeccable routes, and never bleed `--tt-*` tokens or `.tt-*` classes into `/pstack/*`.",
+    "keyCharacteristics": [
+      "Lit goldenrod light-table bed (`oklch(76.5% 0.155 84)`) paired with a fixed 48px hairline SVG grid (`oklch(17.5% 0.015 215 / 0.09)`).",
+      "Three-material plane separation: goldenrod bed for section framing, opaque bible-ivory panes for reading and ledgers, and translucent carbon-slate slides (`backdrop-filter: blur(8px)`) for interactive instruments.",
+      "Raked `-8deg` compact action plates and segmented tab strips with `+8deg` upright text labels above `640px`, flattening cleanly to `0deg` grids on mobile.",
+      "Knife-sharp `0px` corners across buttons, containers, and inputs (`2px` strictly on semantic status cells).",
+      "Self-hosted OFL typography pairing condensed `Alumni Sans` uppercase display headings with neutral `Albert Sans` prose and tabular `JetBrains Mono` telemetry."
+    ],
+    "rules": [
+      {
+        "name": "The Surface-Separated Semantic Contrast Rule",
+        "body": "Semantic vermilion and bottle-green tokens never cross brightness planes: light ivory panes strictly pair with dark-ink tokens (`--tt-vermilion` and `--tt-bottle`) or solid ivory-text badges (`--tt-vermilion-fill` and `--tt-bottle-fill`), while dark slate slides strictly pair with high-luminance tokens (`--tt-vermilion-on-dark`, `--tt-bottle-on-dark`, and `--tt-gold-on-dark`) to guarantee AA `>= 4.5:1` legibility.",
+        "section": "colors"
+      },
+      {
+        "name": "The Chromatic Restraint Rule",
+        "body": "The goldenrod hue owns only the light-table bed, masthead navigation plates, and high-visibility dark-mode accents (`--tt-gold-on-dark`); never wash large ivory reading panes in yellow or introduce purple/indigo accents outside the synthetic slop-specimen demo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Condensed-Uppercase Display Rule",
+        "body": "Every `Alumni Sans` heading (`h1`, `h2`, and title plates) renders uppercase with tight line-height (`0.86`–`1.0`) and never drops below `-0.015em` tracking; body copy and dense multi-sentence descriptions stay strictly in `Albert Sans`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Instrument Mono Rule",
+        "body": "Use `JetBrains Mono` with `font-variant-numeric: tabular-nums` (`.tt-tabular`) strictly for measurements, line numbers, rule IDs, CLI syntax, and compact plate labels—never as decorative prose body text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bed-Anchored Opener Rule",
+        "body": "Chapter titles, hero theses, and 4-column telemetry strips sit directly on the lit goldenrod bed rather than inside enclosing ivory cards; cards are reserved for structured reading sheets and multi-control instrument slides.",
+        "section": "layout"
+      },
+      {
+        "name": "The Specular-Ledge Slide Rule",
+        "body": "Only `.tt-slate-slide` interactive instruments carry tinted-glass `backdrop-filter: blur(8px)`, dual inset specular hairlines, and a `4px` bottom ledge; ivory panes, buttons, and table rows stay opaque and crisp without blur or heavy drop shadows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Compact-Only Rake Rule",
+        "body": "Apply `--rake` (`-8deg`) exclusively to compact single-line triggers—action buttons (`.tt-btn`), masthead `.tt-nav-strip`, segmented `.tt-tab-strip`, and drill option plates—and always wrap inner text in `.tt-unrake` (`+8deg`) so labels stay upright; never shear multi-line prose panes, tables, inputs, or full-width slides.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Zero-Pill Corner Rule",
+        "body": "Keep `--tt-radius: 0px` across every button, input, tab strip, slide, and reading pane (`2px` `--tt-radius-xs` maximum on `.tt-cell-*` badges); rounded pills and `8px`+ rounded boxes belong solely to the synthetic slop simulation inside `SlopCraftBench`.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep all Impeccable Field Guide routes (`/`, `/anatomy`, `/playbook`, `/craft-a-skill`, `impeccable-field-guide.html`) strictly on `TimetableLayout.astro`, `src/styles/timetable-tokens.css`, and `src/styles/timetable.css`.",
+      "Do author every design token in OKLCH from `timetable-tokens.css` (`--tt-*`) and pair foreground/background tokens from matching brightness planes (`--tt-vermilion` / `--tt-bottle` on ivory; `--tt-vermilion-on-dark` / `--tt-bottle-on-dark` / `--tt-gold-on-dark` on slate).",
+      "Do frame compact action plates, nav strips, and tab strips with `.tt-rake` (`-8deg`) + `.tt-unrake` (`+8deg`) above `640px`, and drop `--rake`/`--unrake` to `0deg` on small screens.",
+      "Do keep corners sharp at `0px` (`--tt-radius: 0px`) across panes, buttons, and inputs, reserving `2px` (`--tt-radius-xs`) solely for `.tt-cell-fail`, `.tt-cell-pass`, and `.tt-cell-tag` status cells.",
+      "Do theme browser surfaces (`::selection`, `caret-color`, custom scrollbars, `:focus-visible`, `.tt-tabular` numerals) from the `--tt-*` palette and rely solely on bundled OFL fonts (`Alumni Sans`, `Albert Sans`, `JetBrains Mono`) and inline square-cap `<svg>` icons."
+    ],
+    "donts": [
+      "Don't import `src/styles/tokens.css`, `src/styles/global.css`, `src/layouts/BaseLayout.astro`, or `.ks-thumb` instrument strips into Impeccable pages—keep `pstack` (`/pstack/*`, `pstack-field-guide.html`) strictly isolated on Paper & Instruments.",
+      "Don't place multi-line prose, tables, inputs, `.tt-ivory-pane` sheets, or `.tt-slate-slide` containers inside `.tt-rake` skew transforms.",
+      "Don't introduce kickers or eyebrows above headings, rounded `8px`+ cards, pill buttons, purple/indigo accents, or hard offset neobrutalist shadows (`4px 4px 0`) into production UI surfaces (save slop patterns strictly for the synthetic specimen inside `SlopCraftBench`).",
+      "Don't load external Google Fonts, icon libraries, or CDN scripts that break `file://` standalone HTML parity.",
+      "Don't replace semantic SVG icons with Unicode glyph arrows/checkmarks or use `JetBrains Mono` as long-form reading copy."
+    ]
+  }
+}
