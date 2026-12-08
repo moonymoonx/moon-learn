@@ -1,0 +1,97 @@
+---
+export interface Props {
+  filePath: string;
+  note: string;
+  code: string;
+  open?: boolean;
+}
+
+const { filePath, note, code, open = false } = Astro.props;
+---
+
+<details class="tt-file-peek" open={open}>
+  <summary class="tt-peek-summary">
+    <span class="tt-peek-chevron" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <path d="M6 3L11 8L6 13" />
+      </svg>
+    </span>
+    <span class="tt-peek-label tt-mono">SOURCE</span>
+    <code class="tt-peek-path">{filePath}</code>
+  </summary>
+  <div class="tt-peek-body">
+    <p class="tt-small tt-peek-note">{note}</p>
+    <pre class="tt-code-plate"><code>{code}</code></pre>
+  </div>
+</details>
+
+<style>
+  .tt-file-peek {
+    margin-top: 14px;
+    border: 1px solid var(--tt-carbon);
+    background: var(--tt-ivory);
+  }
+
+  .tt-peek-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 42px;
+    padding: 8px 14px;
+    cursor: pointer;
+    list-style: none;
+    background: var(--tt-ivory-deep);
+    transition: background-color var(--tt-fast) var(--tt-ease);
+  }
+
+  .tt-peek-summary:hover {
+    background: var(--tt-ivory);
+  }
+
+  .tt-peek-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tt-peek-chevron {
+    display: inline-flex;
+    color: var(--tt-carbon);
+    transition: transform var(--tt-fast) var(--tt-ease);
+  }
+
+  .tt-file-peek[open] .tt-peek-chevron {
+    transform: rotate(90deg);
+  }
+
+  .tt-peek-label {
+    font-size: 0.69rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    background: var(--tt-carbon);
+    color: var(--tt-goldenrod-lit);
+  }
+
+  .tt-peek-path {
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .tt-peek-body {
+    padding: 14px;
+    background: var(--tt-slate);
+    color: var(--tt-slate-ink);
+    border-top: 1px solid var(--tt-carbon);
+  }
+
+  .tt-peek-note {
+    margin: 0 0 12px;
+    color: var(--tt-slate-muted);
+    max-width: 72ch;
+  }
+
+  .tt-code-plate {
+    max-height: 360px;
+    overflow: auto;
+  }
+</style>

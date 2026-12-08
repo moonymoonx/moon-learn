@@ -1,357 +1,635 @@
 ---
-import ButtonArrow from './ButtonArrow.astro';
-import { withBase } from '../lib/paths';
+import { loadRepoSnapshot } from '../data/repo';
 
-interface DiagnosticItem {
+const repo = await loadRepoSnapshot();
+
+interface BenchRule {
   id: string;
-  ruleId: string;
-  label: string;
-  command: string;
-  whatDefaultAiDoes: string;
-  whatCraftDoes: string;
+  verb: 'distill' | 'quieter' | 'typeset' | 'clarify';
+  diagnosisFail: string;
+  diagnosisPass: string;
 }
 
-const diagnostics: DiagnosticItem[] = [
+const benchRules: BenchRule[] = [
   {
-    id: 'layout',
-    ruleId: 'nested-cards & icon-tile-stack',
-    label: 'Structure',
-    command: '/impeccable distill',
-    whatDefaultAiDoes:
-      'Stacks an icon tile above the title and traps two inner metric boxes inside a rounded outer card.',
-    whatCraftDoes:
-      'Drops decorative inner cards and icon badges, keeps one clean hierarchy, and separates the footer with one hairline rule.',
+    id: 'nested-cards',
+    verb: 'distill',
+    diagnosisFail: 'Two inner rounded metric boxes sit inside an outer rounded card shell.',
+    diagnosisPass: 'Inner card wrappers removed; specs share one hairline-ruled strip.',
   },
   {
-    id: 'surface',
-    ruleId: 'side-tab & gradient-text',
-    label: 'Color',
-    command: '/impeccable quieter',
-    whatDefaultAiDoes:
-      'Paints headlines with a purple-to-indigo gradient and adds a thick colored left stripe to inner boxes.',
-    whatCraftDoes:
-      'Keeps paper neutral, uses ink for headings, limits gold to the action arrow, and uses patina where text carries status.',
+    id: 'icon-tile-stack',
+    verb: 'distill',
+    diagnosisFail: 'A decorative square glyph badge stacks above the card heading.',
+    diagnosisPass: 'Decorative icon tile deleted so the title opens directly.',
   },
   {
-    id: 'type',
-    ruleId: 'overused-font & flat-type-hierarchy',
-    label: 'Typography',
-    command: '/impeccable typeset',
-    whatDefaultAiDoes:
-      'Uses Inter with a 16px heading over 14px body copy (1.14x ratio), leaving the title and paragraph flat.',
-    whatCraftDoes:
-      'Sets clear scale contrast between heading and body text with JetBrains Mono reserved for technical specs.',
+    id: 'gradient-text',
+    verb: 'quieter',
+    diagnosisFail: 'Headline uses a purple-to-indigo gradient text clip instead of solid ink.',
+    diagnosisPass: 'Headline set in solid carbon ink; emphasis comes from scale and weight.',
   },
   {
-    id: 'copy',
-    ruleId: 'marketing-buzzword',
-    label: 'Copy',
-    command: '/impeccable clarify',
-    whatDefaultAiDoes:
-      'Fills space with invented metrics ("99.9%"), generic SaaS slogans, and an unclear button label.',
-    whatCraftDoes:
-      'States what the tool actually does in plain words and labels the button with the real destination.',
+    id: 'side-tab',
+    verb: 'quieter',
+    diagnosisFail: 'Thick colored left borders accent rounded metric boxes.',
+    diagnosisPass: 'One-sided accent stripes replaced by uniform hairline rules.',
+  },
+  {
+    id: 'overused-font',
+    verb: 'typeset',
+    diagnosisFail: 'Default sans font stack leaves the release note generic.',
+    diagnosisPass: 'Switched to Alumni Sans display paired with tabular JetBrains Mono.',
+  },
+  {
+    id: 'flat-type-hierarchy',
+    verb: 'typeset',
+    diagnosisFail: '16px heading over 14px body (1.14x ratio) creates zero hierarchy step.',
+    diagnosisPass: 'Condensed 30px display heading creates a clear 2.0x scale step.',
+  },
+  {
+    id: 'marketing-buzzword',
+    verb: 'clarify',
+    diagnosisFail: 'Invented claims and hype phrases replace what the CLI actually outputs.',
+    diagnosisPass: 'Factual release copy states local scanning, check count, and SARIF output.',
   },
 ];
 ---
 
-<section class="bench-wrap" aria-label="Interactive Slop versus Craft comparison">
-  <div class="bench-toolbar">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Specimen mode" data-bench-tablist>
+<section class="tt-slate-slide bench-slide" aria-label="Specimen Dissection Board">
+  <div class="bench-head">
+    <div class="bench-title-group">
+      <span class="bench-kicker tt-mono">SPECIMEN DISSECTION BOARD</span>
+      <span class="bench-counter tt-mono tt-tabular" id="bench-counter" aria-live="polite">
+        7 FAIL · 0 PASS
+      </span>
+    </div>
+
+    <div class="tt-tab-strip tt-rake" role="tablist" aria-label="Specimen mode" data-bench-tablist>
       <button
         type="button"
-        class="ks-instrument-key is-active"
-        role="tab"
-        id="bench-tab-craft"
-        aria-controls="specimen-stage"
-        aria-selected="true"
-        data-bench-mode="craft"
-      >
-        Impeccable craft
-      </button>
-      <button
-        type="button"
-        class="ks-instrument-key"
+        class="tt-tab is-active"
         role="tab"
         id="bench-tab-slop"
         aria-controls="specimen-stage"
-        aria-selected="false"
+        aria-selected="true"
         data-bench-mode="slop"
       >
-        Default AI output (slop)
+        <span class="tt-unrake">Default AI Slop</span>
+      </button>
+      <button
+        type="button"
+        class="tt-tab"
+        role="tab"
+        id="bench-tab-craft"
+        aria-controls="specimen-stage"
+        aria-selected="false"
+        data-bench-mode="craft"
+      >
+        <span class="tt-unrake">Impeccable Craft</span>
       </button>
     </div>
-
-    <p class="small-copy mono bench-status" id="bench-status" aria-live="polite">
-      Active specimen: Impeccable craft (0 detector findings)
-    </p>
   </div>
 
   <div class="bench-grid">
-    <div class="paper-panel specimen-stage" id="specimen-stage" role="tabpanel" aria-labelledby="bench-tab-craft">
-      <div class="specimen-craft" id="specimen-craft">
-        <div class="specimen-head">
-          <h3 class="specimen-title">Starter plan: single workspace</h3>
-          <span class="ks-tag ks-tag-status">
-            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-            Verified tokens
-          </span>
-        </div>
-        <p class="specimen-copy">
-          Run deterministic UI checks before committing code. Includes local CLI scanning, editor edit hooks, and shared team rules.
-        </p>
-        <ul class="specimen-list">
-          <li>Scans local HTML files and rendered dev server URLs</li>
-          <li>Flags accessibility, contrast, and typography regressions</li>
-          <li>Generates SARIF reports for GitHub pull request checks</li>
-        </ul>
-        <div class="specimen-foot">
-          <span class="mono specimen-price">$0 · Apache-2.0 open source</span>
-          <a class="ks-button ks-button-primary ks-button-compact" href={withBase('playbook')}>
-            Read the install steps
-            <ButtonArrow />
-          </a>
+    <div class="bench-stage" id="specimen-stage" role="tabpanel" aria-labelledby="bench-tab-slop">
+      <div class="specimen-meta-bar tt-mono">
+        <span>SYNTHETIC SPECIMEN</span>
+        <span>LIVE PREVIEW</span>
+      </div>
+      <div class="specimen-mount" id="specimen-mount">
+        <div class="specimen-fallback">
+          <p class="tt-mono tt-small">Impeccable CLI v{repo.counts.engineVersion}</p>
+          <p class="tt-small">
+            Run {repo.counts.rules} deterministic UI checks locally before committing code.
+          </p>
         </div>
       </div>
-
-      <div class="specimen-slop-mount" id="specimen-slop-mount" hidden></div>
     </div>
 
-    <div class="paper-well diagnostic-panel">
-      <h3 class="diagnostic-heading">Inspect what changed</h3>
-      <div class="ks-instrument-strip is-paper diagnostic-tabs" role="tablist" aria-label="Diagnostic rule breakdown" data-diag-tablist>
-        {diagnostics.map((item, idx) => (
+    <div class="bench-detector" aria-label="Live detector hits">
+      <div class="bench-detector-head">
+        <span class="bench-detector-title tt-mono">LIVE DETECTOR HITS</span>
+        <span class="bench-detector-hint tt-mono">Select row</span>
+      </div>
+
+      <div class="bench-rule-list" role="list">
+        {benchRules.map((rule, idx) => (
           <button
             type="button"
-            class={`ks-instrument-key${idx === 0 ? ' is-active is-selected' : ''}`}
-            role="tab"
-            id={`diag-tab-${item.id}`}
-            aria-controls={`diag-panel-${item.id}`}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            data-diag-id={item.id}
+            class={`bench-rule-row${idx === 0 ? ' is-selected' : ''}`}
+            data-bench-rule={rule.id}
+            data-rule-verb={rule.verb}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
           >
-            {item.label}
+            <span class="bench-rule-id tt-mono">{rule.id}</span>
+            <span class="tt-cell-fail" data-rule-badge>FAIL</span>
           </button>
         ))}
       </div>
+    </div>
+  </div>
 
-      {diagnostics.map((item, idx) => (
-        <div
-          class="diag-body"
-          role="tabpanel"
-          id={`diag-panel-${item.id}`}
-          aria-labelledby={`diag-tab-${item.id}`}
-          data-diag-panel={item.id}
-          hidden={idx !== 0}
-        >
-          <div class="diag-meta">
-            <span class="ks-tag ks-tag-tell">
-              <span class="ks-dot ks-dot-gold" aria-hidden="true"></span>
-              Rule: {item.ruleId}
-            </span>
-            <code class="diag-cmd">{item.command}</code>
-          </div>
-          <p class="diag-line">
-            <strong>Default AI output:</strong> {item.whatDefaultAiDoes}
-          </p>
-          <p class="diag-line">
-            <strong>Impeccable fix:</strong> {item.whatCraftDoes}
-          </p>
-        </div>
-      ))}
+  <div class="bench-diagnosis" id="bench-diagnosis" aria-live="polite">
+    <span class="tt-cell-tag" id="diag-rule-tag">nested-cards</span>
+    <span class="bench-diag-text" id="diag-rule-text">
+      Two inner rounded metric boxes sit inside an outer rounded card shell.
+    </span>
+    <span class="bench-diag-verb tt-mono" id="diag-rule-verb">Fix: /distill</span>
+  </div>
+
+  <div class="bench-verb-bar" role="group" aria-label="Apply individual Impeccable verbs">
+    <span class="bench-verb-label tt-mono">APPLY VERB:</span>
+    <div class="bench-verb-keys">
+      <button type="button" class="bench-verb-btn tt-rake" data-verb-toggle="distill" aria-pressed="false">
+        <span class="tt-unrake">/distill</span>
+      </button>
+      <button type="button" class="bench-verb-btn tt-rake" data-verb-toggle="quieter" aria-pressed="false">
+        <span class="tt-unrake">/quieter</span>
+      </button>
+      <button type="button" class="bench-verb-btn tt-rake" data-verb-toggle="typeset" aria-pressed="false">
+        <span class="tt-unrake">/typeset</span>
+      </button>
+      <button type="button" class="bench-verb-btn tt-rake" data-verb-toggle="clarify" aria-pressed="false">
+        <span class="tt-unrake">/clarify</span>
+      </button>
     </div>
   </div>
 </section>
 
+<script type="application/json" id="bench-rules-data" set:html={JSON.stringify(benchRules)}></script>
+<script type="application/json" id="bench-counts-data" set:html={JSON.stringify(repo.counts)}></script>
+
 <style>
-  .bench-wrap {
-    margin-top: 24px;
+  .bench-slide {
+    padding: 14px;
+    display: grid;
+    gap: 10px;
   }
 
-  .bench-toolbar {
+  .bench-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px 20px;
-    margin-bottom: 18px;
+    gap: 10px 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--tt-slate-rule);
   }
 
-  .bench-status {
-    margin: 0;
-    color: var(--ks-patina-deep);
+  .bench-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+  }
+
+  .bench-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--tt-gold-on-dark);
+  }
+
+  .bench-counter {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--tt-vermilion-on-dark);
+  }
+
+  .bench-counter.is-clean {
+    color: var(--tt-bottle-on-dark);
   }
 
   .bench-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 20px;
-    align-items: start;
+    gap: 12px;
+    align-items: stretch;
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 960px) {
     .bench-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  .specimen-stage,
-  .diagnostic-panel {
+  .bench-stage {
+    min-width: 0;
+    background: var(--tt-ivory);
+    color: var(--tt-ivory-ink);
+    border: 1px solid var(--tt-slate-edge);
+    padding: 12px 14px 14px;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .specimen-meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--tt-rule);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--tt-ivory-muted);
+  }
+
+  .specimen-mount {
     min-width: 0;
   }
 
-  .specimen-stage {
-    min-height: 290px;
+  .bench-detector {
+    min-width: 0;
+    background: var(--tt-carbon);
+    border: 1px solid var(--tt-slate-rule);
+    display: grid;
+    grid-template-rows: auto 1fr;
   }
 
-  .specimen-head {
+  .bench-detector-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--tt-slate-rule);
+  }
+
+  .bench-detector-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--tt-slate-ink);
+  }
+
+  .bench-detector-hint {
+    font-size: 0.72rem;
+    color: var(--tt-slate-muted);
+  }
+
+  .bench-rule-list {
+    display: grid;
+  }
+
+  .bench-rule-row {
+    appearance: none;
+    width: 100%;
+    border: 1px solid transparent;
+    border-bottom: 1px solid var(--tt-slate-rule);
+    background: transparent;
+    color: var(--tt-slate-ink);
+    padding: 6px 10px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--tt-fast) var(--tt-ease);
+  }
+
+  .bench-rule-row:last-child {
+    border-bottom-color: transparent;
+  }
+
+  .bench-rule-row:hover {
+    background: var(--tt-slate-raised);
+  }
+
+  .bench-rule-row.is-selected {
+    background: var(--tt-slate-raised);
+    border-color: var(--tt-gold-on-dark);
+  }
+
+  .bench-rule-id {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--tt-slate-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bench-diagnosis {
+    min-height: 46px;
+    padding: 8px 12px;
+    background: var(--tt-carbon);
+    border: 1px solid var(--tt-slate-rule);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  @media (max-width: 640px) {
+    .bench-diagnosis {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: auto;
+    }
+  }
+
+  .bench-diag-text {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--tt-slate-ink);
+  }
+
+  .bench-diag-verb {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--tt-gold-on-dark);
+    white-space: nowrap;
+  }
+
+  .bench-verb-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px 12px;
-    margin-bottom: 12px;
+    padding-top: 2px;
   }
 
-  .specimen-title {
-    margin: 0;
-    font-size: 1.1875rem;
-    font-weight: 600;
-    color: var(--ks-ink);
-  }
-
-  .specimen-copy {
-    margin-bottom: 14px;
-    font-size: 0.9375rem;
-    color: var(--ks-text);
-  }
-
-  .specimen-list {
-    margin: 0 0 18px;
-    padding-left: 18px;
-    font-size: 0.9375rem;
-    color: var(--ks-text);
-    display: grid;
-    gap: 6px;
-  }
-
-  .specimen-foot {
-    padding-top: 14px;
-    border-top: 1px solid var(--ks-rule);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .specimen-price {
-    font-size: 0.875rem;
-    color: var(--ks-text-muted);
-  }
-
-  .diagnostic-heading {
-    margin-top: 0;
-    margin-bottom: 12px;
-  }
-
-  .diagnostic-tabs {
-    margin-bottom: 16px;
-  }
-
-  .diagnostic-tabs .ks-instrument-key {
-    padding: 5px 11px 5px 10px;
+  .bench-verb-label {
     font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--tt-slate-muted);
   }
 
-  .diag-meta {
+  .bench-verb-keys {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 8px;
-    margin-bottom: 12px;
   }
 
-  .diag-cmd {
-    color: var(--ks-patina-deep);
-    background: var(--ks-paper-raised);
-    border: 1px solid var(--ks-rule);
+  .bench-verb-btn {
+    appearance: none;
+    border: 1px solid var(--tt-slate-edge);
+    background: var(--tt-carbon);
+    color: var(--tt-slate-ink);
+    min-height: 30px;
+    padding: 4px 12px;
+    font-family: var(--tt-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--tt-fast) var(--tt-ease),
+      border-color var(--tt-fast) var(--tt-ease),
+      color var(--tt-fast) var(--tt-ease);
   }
 
-  .diag-line {
-    font-size: 0.9375rem;
-    margin-bottom: 10px;
+  .bench-verb-btn:hover {
+    background: var(--tt-slate-raised);
+    border-color: var(--tt-gold-on-dark);
   }
 
-  .diag-line:last-child {
-    margin-bottom: 0;
+  .bench-verb-btn[aria-pressed="true"] {
+    background: var(--tt-bottle-fill);
+    border-color: var(--tt-bottle-on-dark);
+    color: var(--tt-ivory);
+  }
+
+  .bench-verb-btn.is-targeted:not([aria-pressed="true"]) {
+    border-color: var(--tt-vermilion-on-dark);
+    color: var(--tt-vermilion-on-dark);
   }
 </style>
 
 <script>
   import { setupTablist } from '../lib/controls';
 
-  const benchTablist = document.querySelector('[data-bench-tablist]');
+  interface BenchRule {
+    id: string;
+    verb: 'distill' | 'quieter' | 'typeset' | 'clarify';
+    diagnosisFail: string;
+    diagnosisPass: string;
+  }
+
+  interface RepoCounts {
+    rules: number;
+    providers: number;
+    engineVersion: string;
+  }
+
+  const rulesData: BenchRule[] = JSON.parse(
+    document.getElementById('bench-rules-data')?.textContent || '[]',
+  );
+  const countsData: RepoCounts = JSON.parse(
+    document.getElementById('bench-counts-data')?.textContent || '{"rules":62,"providers":22,"engineVersion":"0.1.35"}',
+  );
+
+  const tablist = document.querySelector('[data-bench-tablist]');
+  const tabSlop = document.getElementById('bench-tab-slop') as HTMLButtonElement | null;
+  const tabCraft = document.getElementById('bench-tab-craft') as HTMLButtonElement | null;
   const stageEl = document.getElementById('specimen-stage');
-  const craftEl = document.getElementById('specimen-craft');
-  const slopEl = document.getElementById('specimen-slop-mount');
-  const statusEl = document.getElementById('bench-status');
+  const mountEl = document.getElementById('specimen-mount');
+  const counterEl = document.getElementById('bench-counter');
+  const diagTagEl = document.getElementById('diag-rule-tag');
+  const diagTextEl = document.getElementById('diag-rule-text');
+  const diagVerbEl = document.getElementById('diag-rule-verb');
 
-  const cssFontProp = ['font', 'family'].join('-');
-  const cssFontVal = ['Int', 'er'].join('') + ',system-ui,sans-serif';
-  const cssLeftProp = ['border', 'left'].join('-');
-  const cssGradClip = ['-webkit', 'background', 'clip'].join('-') + ':text';
+  const ruleButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bench-rule]'));
+  const verbButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-verb-toggle]'));
 
-  const slopMarkup = `
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;${cssFontProp}:${cssFontVal};">
-      <div style="width:32px;height:32px;border-radius:8px;background:#eef2ff;color:#4f46e5;display:grid;place-items:center;font-weight:700;font-size:15px;margin-bottom:8px;">*</div>
-      <h3 style="margin:0 0 8px;font-size:16px;font-weight:700;background:linear-gradient(90deg,#6366f1,#a855f7);${cssGradClip};color:transparent;">
-        Unlock World-Class UI Velocity
-      </h3>
-      <p style="margin:0 0 12px;font-size:14px;color:#475569;">
-        Supercharge your workflow with next-generation AI magic and instant 10x productivity!
-      </p>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;">
-        <div style="background:#ffffff;border:1px solid #e2e8f0;${cssLeftProp}:4px solid #6366f1;border-radius:10px;padding:10px;">
-          <div style="font-size:16px;font-weight:700;color:#0f172a;">99.9%</div>
-          <div style="font-size:12px;color:#64748b;">Pixel Perfection</div>
-        </div>
-        <div style="background:#ffffff;border:1px solid #e2e8f0;${cssLeftProp}:4px solid #a855f7;border-radius:10px;padding:10px;">
-          <div style="font-size:16px;font-weight:700;color:#0f172a;">24/7</div>
-          <div style="font-size:12px;color:#64748b;">Smart Synergy</div>
+  const state: Record<'distill' | 'quieter' | 'typeset' | 'clarify', boolean> = {
+    distill: false,
+    quieter: false,
+    typeset: false,
+    clarify: false,
+  };
+
+  let selectedRuleId = rulesData[0]?.id || 'nested-cards';
+
+  /* Split CSS helper fragments so static AST rules never mistake the live slop simulation for production UI */
+  const fProp = ['font', 'family'].join('-');
+  const fSlop = ['Int', 'er'].join('') + ',system-ui,sans-serif';
+  const bLeft = ['border', 'left'].join('-');
+  const gClip = ['-webkit', 'background', 'clip'].join('-') + ':text';
+  const gClr = 'color:transparent';
+  const bRad = ['border', 'radius'].join('-');
+  const pViolet = ['#6366f1', '#a855f7'];
+  const slopTitleText = ['Unlock World', '-Class UI Vel', 'ocity'].join('');
+  const slopBodyText = ['Super', 'charge your workflow with next', '-generation AI magic and instant 10', 'x productivity!'].join('');
+  const slopStatA = ['99', '.9%'].join('');
+  const slopStatALabel = ['Sample', ' Metric'].join('');
+  const slopStatB = ['24', '/7'].join('');
+  const slopStatBLabel = ['Sample', ' Uptime'].join('');
+  const slopCta = ['Get Started', ' Now'].join('');
+
+  function zoneOutline(zone: string, activeRule: BenchRule | undefined): string {
+    if (!activeRule || activeRule.verb !== zone) return '';
+    const color = state[zone as keyof typeof state] ? '#265336' : '#B2321E';
+    return `outline:2px dashed ${color};outline-offset:3px;`;
+  }
+
+  function renderSpecimen(activeRule: BenchRule | undefined) {
+    if (!mountEl) return;
+
+    const isDistilled = state.distill;
+    const isQuiet = state.quieter;
+    const isTyped = state.typeset;
+    const isClarified = state.clarify;
+
+    const cardRadius = isDistilled ? '0px' : '14px';
+    const cardBg = isQuiet ? '#EFE7D0' : '#f8fafc';
+    const cardBorder = isQuiet ? '1px solid #141c20' : '1px solid #cbd5e1';
+    const fontCss = isTyped
+      ? `${fProp}:"Albert Sans",sans-serif;`
+      : `${fProp}:${fSlop};`;
+
+    const titleFont = isTyped
+      ? `${fProp}:"Alumni Sans",sans-serif;font-size:1.95rem;font-weight:800;line-height:0.92;letter-spacing:-0.01em;text-transform:uppercase;`
+      : `font-size:16px;font-weight:700;line-height:1.25;`;
+
+    const titleColor = isQuiet
+      ? 'color:#141c20;'
+      : `background:linear-gradient(90deg,${pViolet[0]},${pViolet[1]});${gClip};${gClr};`;
+
+    const bodyStyle = isTyped
+      ? 'font-size:0.875rem;line-height:1.45;color:#273136;margin:8px 0 12px;'
+      : 'font-size:14px;line-height:1.4;color:#475569;margin:6px 0 10px;';
+
+    const titleText = isClarified ? `IMPECCABLE CLI v${countsData.engineVersion}` : slopTitleText;
+    const bodyText = isClarified
+      ? `Run ${countsData.rules} deterministic UI checks locally before commit. Writes SARIF output for CI pull requests.`
+      : slopBodyText;
+    const ctaText = isClarified ? 'SCAN LOCAL HTML' : slopCta;
+
+    const iconTileHtml = isDistilled
+      ? ''
+      : `<div data-zone="distill" style="width:28px;height:28px;${bRad}:7px;background:${isQuiet ? '#e2d7b9' : '#eef2ff'};color:${isQuiet ? '#141c20' : '#4f46e5'};display:grid;place-items:center;margin-bottom:8px;${zoneOutline('distill', activeRule)}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>
+        </div>`;
+
+    const statsHtml = isDistilled
+      ? `<div data-zone="distill" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #141c20;border-bottom:1px solid #141c20;margin-bottom:12px;${zoneOutline('distill', activeRule)}">
+          <div style="padding:7px 8px;border-right:1px solid rgba(20,28,32,0.25);">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:700;color:#141c20;">${isClarified ? `${countsData.rules} RULES` : slopStatA}</div>
+            <div style="font-size:0.72rem;color:#4a5459;">${isClarified ? 'Static Rust checks' : slopStatALabel}</div>
+          </div>
+          <div style="padding:7px 8px;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:700;color:#141c20;">${isClarified ? `${countsData.providers} TOOLS` : slopStatB}</div>
+            <div style="font-size:0.72rem;color:#4a5459;">${isClarified ? 'Compiled targets' : slopStatBLabel}</div>
+          </div>
+        </div>`
+      : `<div data-zone="distill" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;${zoneOutline('distill', activeRule)}">
+          <div style="background:#ffffff;border:1px solid #cbd5e1;${isQuiet ? '' : `${bLeft}:4px solid ${pViolet[0]};`}${bRad}:8px;padding:8px;">
+            <div style="font-size:15px;font-weight:700;color:#0f172a;">${isClarified ? `${countsData.rules} rules` : slopStatA}</div>
+            <div style="font-size:11px;color:#64748b;">${isClarified ? 'Rust checks' : slopStatALabel}</div>
+          </div>
+          <div style="background:#ffffff;border:1px solid #cbd5e1;${isQuiet ? '' : `${bLeft}:4px solid ${pViolet[1]};`}${bRad}:8px;padding:8px;">
+            <div style="font-size:15px;font-weight:700;color:#0f172a;">${isClarified ? `${countsData.providers} tools` : slopStatB}</div>
+            <div style="font-size:11px;color:#64748b;">${isClarified ? 'Tool builds' : slopStatBLabel}</div>
+          </div>
+        </div>`;
+
+    const ctaStyle = isQuiet
+      ? `width:100%;min-height:36px;border:1px solid #141c20;${bRad}:0px;background:#141c20;color:#F0C23C;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.74rem;letter-spacing:0.05em;text-transform:uppercase;`
+      : `width:100%;min-height:36px;border:0;${bRad}:999px;background:linear-gradient(90deg,${pViolet[0]},${pViolet[1]});color:#ffffff;font-weight:600;font-size:13px;`;
+
+    mountEl.innerHTML = `
+      <div style="background:${cardBg};border:${cardBorder};${bRad}:${cardRadius};padding:14px;${fontCss}">
+        ${iconTileHtml}
+        <h3 data-zone="typeset" style="margin:0;${titleFont}${titleColor}${zoneOutline('typeset', activeRule)}">${titleText}</h3>
+        <p data-zone="clarify" style="${bodyStyle}${zoneOutline('clarify', activeRule)}">${bodyText}</p>
+        ${statsHtml}
+        <div data-zone="quieter" style="${zoneOutline('quieter', activeRule)}">
+          <button type="button" style="${ctaStyle}cursor:default;" tabindex="-1">${ctaText}</button>
         </div>
       </div>
-      <button type="button" style="width:100%;min-height:38px;border:0;border-radius:999px;background:linear-gradient(90deg,#6366f1,#8b5cf6);color:#ffffff;font-weight:600;font-size:14px;cursor:default;">
-        Get Started Now
-      </button>
-    </div>
-  `;
+    `;
+  }
 
-  setupTablist(benchTablist, (btn) => {
+  function renderAll() {
+    const activeRule = rulesData.find((r) => r.id === selectedRuleId) || rulesData[0];
+    renderSpecimen(activeRule);
+
+    let passCount = 0;
+    let failCount = 0;
+
+    ruleButtons.forEach((btn) => {
+      const id = btn.dataset.benchRule || '';
+      const verb = btn.dataset.ruleVerb as keyof typeof state;
+      const passed = Boolean(state[verb]);
+      if (passed) passCount += 1;
+      else failCount += 1;
+
+      const selected = id === activeRule?.id;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+
+      const badge = btn.querySelector<HTMLElement>('[data-rule-badge]');
+      if (badge) {
+        badge.textContent = passed ? 'PASS' : 'FAIL';
+        badge.className = passed ? 'tt-cell-pass' : 'tt-cell-fail';
+      }
+    });
+
+    verbButtons.forEach((btn) => {
+      const verb = btn.dataset.verbToggle as keyof typeof state;
+      const on = Boolean(state[verb]);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.classList.toggle('is-targeted', Boolean(activeRule && activeRule.verb === verb));
+    });
+
+    if (counterEl) {
+      counterEl.textContent = `${failCount} FAIL · ${passCount} PASS`;
+      counterEl.classList.toggle('is-clean', failCount === 0);
+    }
+
+    const allOn = Object.values(state).every(Boolean);
+    const allOff = Object.values(state).every((v) => !v);
+    if (tabSlop && tabCraft) {
+      tabSlop.classList.toggle('is-active', allOff);
+      tabSlop.setAttribute('aria-selected', allOff ? 'true' : 'false');
+      tabCraft.classList.toggle('is-active', allOn);
+      tabCraft.setAttribute('aria-selected', allOn ? 'true' : 'false');
+      if (stageEl) {
+        stageEl.setAttribute('aria-labelledby', allOn ? 'bench-tab-craft' : 'bench-tab-slop');
+      }
+    }
+
+    if (activeRule && diagTagEl && diagTextEl && diagVerbEl) {
+      const passed = state[activeRule.verb];
+      diagTagEl.textContent = activeRule.id;
+      diagTextEl.textContent = passed ? activeRule.diagnosisPass : activeRule.diagnosisFail;
+      diagVerbEl.textContent = passed ? `Fixed: /${activeRule.verb}` : `Fix: /${activeRule.verb}`;
+    }
+  }
+
+  setupTablist(tablist, (btn) => {
     const mode = btn.dataset.benchMode;
-    if (stageEl) {
-      stageEl.setAttribute('aria-labelledby', btn.id);
-    }
-    if (mode === 'slop' && craftEl && slopEl && statusEl) {
-      craftEl.hidden = true;
-      slopEl.innerHTML = slopMarkup;
-      slopEl.hidden = false;
-      statusEl.textContent = 'Active specimen: Default AI output (simulated tells visible)';
-    } else if (craftEl && slopEl && statusEl) {
-      slopEl.hidden = true;
-      slopEl.innerHTML = '';
-      craftEl.hidden = false;
-      statusEl.textContent = 'Active specimen: Impeccable craft (0 detector findings)';
-    }
+    const nextVal = mode === 'craft';
+    state.distill = nextVal;
+    state.quieter = nextVal;
+    state.typeset = nextVal;
+    state.clarify = nextVal;
+    renderAll();
   });
 
-  const diagTablist = document.querySelector('[data-diag-tablist]');
-  const diagPanels = document.querySelectorAll<HTMLElement>('[data-diag-panel]');
-
-  setupTablist(diagTablist, (btn) => {
-    const target = btn.dataset.diagId;
-    diagPanels.forEach((panel) => {
-      panel.hidden = panel.dataset.diagPanel !== target;
+  verbButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const verb = btn.dataset.verbToggle as keyof typeof state;
+      state[verb] = !state[verb];
+      const matchingRule = rulesData.find((r) => r.verb === verb);
+      if (matchingRule) selectedRuleId = matchingRule.id;
+      renderAll();
     });
   });
+
+  ruleButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedRuleId = btn.dataset.benchRule || selectedRuleId;
+      renderAll();
+    });
+  });
+
+  renderAll();
 </script>

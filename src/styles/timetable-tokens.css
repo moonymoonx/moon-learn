@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light;
+
+  /* Lit Goldenrod Bed */
+  --tt-goldenrod: oklch(76.5% 0.155 84);
+  --tt-goldenrod-lit: oklch(81.5% 0.152 86);
+  --tt-goldenrod-deep: oklch(67.5% 0.145 81);
+
+  /* Tinted Glass Slate Slides & Carbon Ink */
+  --tt-carbon: oklch(17.5% 0.015 215);
+  --tt-slate: oklch(21.5% 0.02 215);
+  --tt-slate-raised: oklch(28.5% 0.021 215);
+  --tt-slate-ink: oklch(94.5% 0.015 88);
+  --tt-slate-muted: oklch(76% 0.018 88);
+  --tt-slate-rule: oklch(93% 0.025 88 / 0.16);
+  --tt-slate-edge: oklch(93% 0.025 88 / 0.3);
+
+  /* Opaque Bible Ivory Prose Panes */
+  --tt-ivory: oklch(93.2% 0.028 88);
+  --tt-ivory-deep: oklch(88.8% 0.032 86);
+  --tt-ivory-ink: oklch(17.5% 0.015 215);
+  --tt-ivory-muted: oklch(39% 0.016 215);
+
+  /* Semantic State Tokens (Light Surface AA >= 4.5:1) */
+  --tt-vermilion: oklch(46% 0.17 29);
+  --tt-vermilion-wash: oklch(46% 0.17 29 / 0.11);
+  --tt-bottle: oklch(38% 0.08 152);
+  --tt-bottle-wash: oklch(38% 0.08 152 / 0.12);
+
+  /* Semantic State Tokens (Dark Slate AA >= 4.5:1) */
+  --tt-vermilion-on-dark: oklch(71% 0.165 29);
+  --tt-bottle-on-dark: oklch(74% 0.13 152);
+  --tt-gold-on-dark: oklch(83% 0.155 86);
+
+  /* Solid Badge Fills (Ivory text AA >= 4.5:1) */
+  --tt-vermilion-fill: oklch(44% 0.17 29);
+  --tt-bottle-fill: oklch(37% 0.085 152);
+
+  /* Raked Geometry & Architectural Rules */
+  --rake: -8deg;
+  --unrake: 8deg;
+  --tt-radius: 0px;
+  --tt-radius-xs: 2px;
+  --tt-rule: oklch(17.5% 0.015 215 / 0.22);
+  --tt-rule-heavy: oklch(17.5% 0.015 215);
+  --tt-focus-light: oklch(17.5% 0.015 215);
+  --tt-focus-dark: oklch(83% 0.155 86);
+
+  /* Soft Architectural Elevation */
+  --tt-shadow-slide:
+    inset 0 1px 0 oklch(95% 0.02 88 / 0.22),
+    0 8px 20px oklch(17.5% 0.015 215 / 0.26),
+    0 22px 44px oklch(17.5% 0.015 215 / 0.18);
+  --tt-shadow-pane:
+    0 2px 6px oklch(17.5% 0.015 215 / 0.08),
+    0 10px 24px oklch(17.5% 0.015 215 / 0.1);
+
+  /* Typography (Bundled OFL Fonts) */
+  --tt-display: "Alumni Sans", "Albert Sans", Arial, sans-serif;
+  --tt-body: "Albert Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --tt-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* Motion */
+  --tt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tt-fast: 140ms;
+  --tt-slide: 260ms;
+}
