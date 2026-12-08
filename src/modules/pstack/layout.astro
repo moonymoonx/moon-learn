@@ -266,6 +266,14 @@ const fontCss = buildFontFaceCss(config.fonts, (file) => withBase(`fonts/${file}
         );
         observedTargets.forEach((target) => observer.observe(target));
       }
+
+      document.querySelectorAll('details[data-guide-mobile-toc]').forEach((detailsEl) => {
+        detailsEl.querySelectorAll('a[href^="#"]').forEach((link) => {
+          link.addEventListener('click', () => {
+            detailsEl.removeAttribute('open');
+          });
+        });
+      });
     </script>
   </body>
 </html>

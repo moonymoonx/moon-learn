@@ -168,18 +168,21 @@ const plainOverrides: Partial<Record<PstackLayer['id'], { title: string; analogy
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-arch-panel]'));
     const stepTag = root.querySelector<HTMLElement>('[data-arch-step-tag]');
 
+    let tabCtrl: ReturnType<typeof setupTablist> = null;
+
     function selectLayer(id: string) {
       const activeIdx = tabs.findIndex((t) => t.dataset.archTab === id);
       const safeIdx = activeIdx >= 0 ? activeIdx : 0;
-      const targetId = tabs[safeIdx]?.dataset.archTab || id;
+      const targetTab = tabs[safeIdx];
+      const targetId = targetTab?.dataset.archTab || id;
 
       if (stepTag) {
         stepTag.textContent = `BRICK 0${safeIdx + 1} OF 0${tabs.length}`;
       }
 
-      tabs.forEach((tab, idx) => {
-        tab.setAttribute('aria-selected', String(idx === safeIdx));
-      });
+      if (targetTab) {
+        tabCtrl?.setActive(targetTab);
+      }
 
       nodes.forEach((node, idx) => {
         const isActive = idx === safeIdx;
@@ -194,7 +197,7 @@ const plainOverrides: Partial<Record<PstackLayer['id'], { title: string; analogy
     }
 
     if (tablist) {
-      setupTablist(tablist, (tab) => {
+      tabCtrl = setupTablist(tablist, (tab) => {
         if (tab.dataset.archTab) selectLayer(tab.dataset.archTab);
       });
     }
@@ -456,6 +459,30 @@ const plainOverrides: Partial<Record<PstackLayer['id'], { title: string; analogy
       padding-top: 12px;
       border-left: 0;
       border-top: 1px solid var(--bm-line);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .bm-arch-top .bm-seg-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .bm-arch-top .bm-seg-btn {
+      justify-content: center;
+      padding: 8px 8px;
+      font-size: 0.8125rem;
+      border-right: 1px solid var(--bm-line-strong);
+      border-bottom: 1px solid var(--bm-line-strong);
+    }
+
+    .bm-arch-top .bm-seg-btn:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .bm-arch-top .bm-seg-btn:nth-last-child(-n + 2) {
+      border-bottom: 0;
     }
   }
 </style>

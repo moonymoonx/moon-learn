@@ -138,18 +138,28 @@ const friendlyPresets: Record<PstackBudgetPreset['id'], { short: string; plain: 
     const copyBtn = root.querySelector<HTMLButtonElement>('[data-sim-copy]');
     const roleRowsEl = root.querySelector<HTMLElement>('[data-sim-role-rows]');
 
+    const EFFORT_LADDER = ['xhigh', 'high', 'medium', 'low'] as const;
+
+    function stepEffortToken(slug: string, dropSteps: number): string {
+      if (dropSteps <= 0 || slug === 'inherit-parent' || slug === 'auto') return slug;
+      return slug.replace(/-(xhigh|high|medium|low)(-fast)?$/, (_m, level: string, fast = '') => {
+        const idx = EFFORT_LADDER.indexOf(level as (typeof EFFORT_LADDER)[number]);
+        if (idx < 0) return _m;
+        const nextLevel = EFFORT_LADDER[Math.min(EFFORT_LADDER.length - 1, idx + dropSteps)];
+        return `-${nextLevel}${fast}`;
+      });
+    }
+
     function resolveModel(role: typeof roles[number], budget: typeof activeBudget): string {
       if (budget === 'inherit') {
-        if (role.isCrossJudge) return 'inherit-parent (single-vendor fallback)';
         return 'inherit-parent';
       }
-      if (budget === 'large') return role.largeValue;
-      if (budget === 'medium') {
-        if (role.isPanel) return role.largeValue.replace('-xhigh', '-high');
-        return role.largeValue.replace('-xhigh-fast', '-high-fast');
-      }
-      if (role.isPanel) return role.largeValue.replace('-xhigh', '-medium').replace('-high', '-medium');
-      return role.largeValue.replace('-xhigh-fast', '-medium-fast').replace('-high-fast', '-medium-fast');
+      const dropSteps = budget === 'large' ? 0 : budget === 'medium' ? 1 : 2;
+      if (dropSteps === 0) return role.largeValue;
+      return role.largeValue
+        .split(',')
+        .map((part) => stepEffortToken(part.trim(), dropSteps))
+        .join(', ');
     }
 
     let latestText = '';
@@ -170,7 +180,7 @@ const friendlyPresets: Record<PstackBudgetPreset['id'], { short: string; plain: 
       lines.push(preset.effortHeader);
       lines.push('');
       for (const r of roles) {
-        lines.push(`- ${r.role}: ${resolveModel(r, activeBudget)}`);
+        lines.push(`${r.role}: ${resolveModel(r, activeBudget)}`);
       }
       latestText = lines.join('\n');
       if (outputCode) outputCode.textContent = latestText;

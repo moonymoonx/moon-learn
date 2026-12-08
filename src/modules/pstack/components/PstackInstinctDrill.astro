@@ -27,7 +27,7 @@ const beginnerDrills = drills.map((d) => ({
 <div class="bm-drill" data-instinct-drill>
   <div class="bm-drill-top">
     <div class="bm-drill-tabs" role="tablist" aria-label="Choose a practice scenario" data-drill-tablist>
-      {beginnerDrills.map((drill, idx) => (
+      {beginnerDrills.map((_drill, idx) => (
         <button
           type="button"
           class={`bm-drill-tab${idx === 0 ? ' is-active' : ''}`}
@@ -94,10 +94,16 @@ const beginnerDrills = drills.map((d) => ({
     }>;
 
     const STORAGE_KEY = 'pstack-drill-solved-v2';
+    const validIds = new Set(drills.map((d) => d.id));
     const solved = new Set<string>();
     try {
       const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
-      if (Array.isArray(saved)) saved.forEach((s) => solved.add(String(s)));
+      if (Array.isArray(saved)) {
+        saved.forEach((s) => {
+          const id = String(s);
+          if (validIds.has(id)) solved.add(id);
+        });
+      }
     } catch {
       // Ignore storage errors
     }
@@ -116,6 +122,8 @@ const beginnerDrills = drills.map((d) => ({
     const promptWrap = root.querySelector<HTMLElement>('[data-drill-prompt-wrap]');
     const promptCode = root.querySelector<HTMLElement>('[data-drill-prompt]');
     const copyBtn = root.querySelector<HTMLButtonElement>('[data-drill-copy]');
+
+    let tabCtrl: ReturnType<typeof setupTablist> = null;
 
     function saveSolved() {
       try {
@@ -139,11 +147,10 @@ const beginnerDrills = drills.map((d) => ({
       if (!drill) return;
       currentPrompt = drill.examplePrompt;
 
-      tabs.forEach((tab, i) => {
-        const active = i === idx;
-        tab.classList.toggle('is-active', active);
-        tab.setAttribute('aria-selected', String(active));
-      });
+      const activeTab = tabs[idx];
+      if (activeTab) {
+        tabCtrl?.setActive(activeTab);
+      }
 
       if (scenarioEl) scenarioEl.textContent = drill.scenario;
       if (feedbackEl) {
@@ -210,7 +217,7 @@ const beginnerDrills = drills.map((d) => ({
     }
 
     if (tablist) {
-      setupTablist(tablist, (tab) => {
+      tabCtrl = setupTablist(tablist, (tab) => {
         renderScenario(Number(tab.dataset.drillIdx || '0'));
       });
     }

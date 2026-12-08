@@ -69,6 +69,10 @@ const { playbooks, principles } = Astro.props;
       ))}
     </div>
   </div>
+
+  <p class="bm-dual-empty" data-dual-empty hidden>
+    No safety rules or checklists match that filter. Clear the search box or switch tabs.
+  </p>
 </div>
 
 <script>
@@ -78,19 +82,24 @@ const { playbooks, principles } = Astro.props;
     const tablist = root.querySelector<HTMLElement>('[data-dual-tabs]');
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-dual-panel]'));
     const search = root.querySelector<HTMLInputElement>('[data-dual-search]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-dual-empty]');
     let activeTab = 'principles';
 
     function render() {
       const q = (search?.value || '').trim().toLowerCase();
+      let visible = 0;
       panels.forEach((panel) => {
         const isCurrent = panel.dataset.dualPanel === activeTab;
         panel.hidden = !isCurrent;
         if (isCurrent) {
           panel.querySelectorAll<HTMLElement>('[data-dual-item]').forEach((item) => {
-            item.hidden = Boolean(q && !(item.dataset.text || '').includes(q));
+            const hide = Boolean(q && !(item.dataset.text || '').includes(q));
+            item.hidden = hide;
+            if (!hide) visible += 1;
           });
         }
       });
+      if (emptyEl) emptyEl.hidden = visible > 0;
     }
 
     if (tablist) {
@@ -194,5 +203,16 @@ const { playbooks, principles } = Astro.props;
     .bm-dual-row {
       border-right: 0;
     }
+  }
+  .bm-dual-empty {
+    margin: 0;
+    padding: 20px 18px;
+    font-size: 0.9rem;
+    color: var(--bm-muted);
+    background: var(--bm-sheet);
+  }
+
+  .bm-dual-empty[hidden] {
+    display: none;
   }
 </style>

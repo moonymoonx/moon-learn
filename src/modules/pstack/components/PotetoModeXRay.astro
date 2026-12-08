@@ -145,15 +145,16 @@ function sliceExcerpt(startLine: number, endLine: number): PstackModeLine[] {
       end: Number(btn.dataset.end || '1'),
     }));
 
+    let tabCtrl: ReturnType<typeof setupTablist> = null;
+
     function selectZone(id: string, scrollFullLine = false) {
       activeZone = id;
       const range = zoneRanges.find((z) => z.id === id) || zoneRanges[0];
 
-      zoneBtns.forEach((btn) => {
-        const isCurrent = btn.dataset.xrayZone === id;
-        btn.classList.toggle('is-active', isCurrent);
-        btn.setAttribute('aria-selected', String(isCurrent));
-      });
+      const activeBtn = zoneBtns.find((btn) => btn.dataset.xrayZone === id);
+      if (activeBtn) {
+        tabCtrl?.setActive(activeBtn);
+      }
 
       notes.forEach((note) => {
         note.hidden = note.dataset.xrayNote !== id;
@@ -169,9 +170,12 @@ function sliceExcerpt(startLine: number, endLine: number): PstackModeLine[] {
         lineBtn.classList.toggle('is-highlighted', Boolean(inRange));
       });
 
-      if (scrollFullLine && showFull && range) {
+      if (scrollFullLine && showFull && range && fullPane) {
         const firstLine = fullLineBtns.find((b) => Number(b.dataset.lineNumber) === range.start);
-        firstLine?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (firstLine) {
+          const targetTop = Math.max(0, firstLine.offsetTop - fullPane.offsetTop - 48);
+          fullPane.scrollTo({ top: targetTop, behavior: 'smooth' });
+        }
       }
     }
 
@@ -191,7 +195,7 @@ function sliceExcerpt(startLine: number, endLine: number): PstackModeLine[] {
     }
 
     if (tablist) {
-      setupTablist(tablist, (tab) => {
+      tabCtrl = setupTablist(tablist, (tab) => {
         if (tab.dataset.xrayZone) selectZone(tab.dataset.xrayZone, showFull);
       });
     }

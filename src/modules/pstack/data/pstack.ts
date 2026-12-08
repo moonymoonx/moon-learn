@@ -748,9 +748,9 @@ export function buildLivePstackSnapshot(explicitSkillsDir?: string): PstackSnaps
     },
     {
       id: 'non-negotiables',
-      label: 'Non-negotiables, lines 13 to 29',
+      label: 'Non-negotiables, lines 13 to 30',
       startLine: 13,
-      endLine: 29,
+      endLine: 30,
       summary:
         'Sets the non-negotiable routing rules: restate the user goal first, inject worker.md line 1 into every subagent brief, model data before coding, and unslop all prose.',
       whyPotetoDoesIt:
@@ -1003,7 +1003,7 @@ export function buildLivePstackSnapshot(explicitSkillsDir?: string): PstackSnaps
       tool: 'Antigravity',
       settingsPath: '~/.agents/pstack-models.md',
       subagentCall: 'invoke_subagent (self / research)',
-      skillsFolder: '.agent/skills/',
+      skillsFolder: '.agents/skills/',
       askTool: 'ask_question',
       asyncNote: 'Scheduled loops use create_trigger; maps paths in docs/harness/antigravity.md.',
     },
