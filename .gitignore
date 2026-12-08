@@ -3,3 +3,8 @@ dist/
 .astro/
 .DS_Store
 *.log
+
+# Skill packs fetched at session start (not committed)
+.agents/skills/
+.agents/.skill-packs-stamp
+skills-lock.json
