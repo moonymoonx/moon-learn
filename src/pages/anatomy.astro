@@ -161,12 +161,9 @@ function describeEmittedFrontmatter(provider: ProviderEntry): string {
       </div>
 
       <dl class="tt-ivory-pane glossary-grid">
-        {repo.glossary.map((item, idx) => (
+        {repo.glossary.map((item) => (
           <div class="glossary-row">
-            <div class="glossary-term-head">
-              <span class="tt-cell-tag">0{idx + 1}</span>
-              <dt class="glossary-term">{item.term}</dt>
-            </div>
+            <dt class="glossary-term">{item.term}</dt>
             <dd class="glossary-def">
               <p>{item.plainMeaning}</p>
               <p class="tt-small tt-mono glossary-where">IN THIS REPO: {item.inImpeccable}</p>
@@ -193,7 +190,7 @@ function describeEmittedFrontmatter(provider: ProviderEntry): string {
     text-align: left;
     font-size: 0.875rem;
     background: var(--tt-ivory);
-    border: 1px solid var(--tt-carbon);
+    border-bottom: 1px solid var(--tt-carbon);
   }
 
   .provider-table th,
@@ -310,12 +307,6 @@ function describeEmittedFrontmatter(provider: ProviderEntry): string {
     .glossary-row:last-child {
       border-bottom: 0;
     }
-  }
-
-  .glossary-term-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
   }
 
   .glossary-term {

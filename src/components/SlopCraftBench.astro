@@ -463,9 +463,9 @@ const benchRules: BenchRule[] = [
   const slopStatBLabel = ['Sample', ' Uptime'].join('');
   const slopCta = ['Get Started', ' Now'].join('');
 
-  function zoneOutline(zone: string, activeRule: BenchRule | undefined): string {
-    if (!activeRule || activeRule.verb !== zone) return '';
-    const color = state[zone as keyof typeof state] ? '#265336' : '#B2321E';
+  function ruleOutline(ruleIds: string[], activeRule: BenchRule | undefined): string {
+    if (!activeRule || !ruleIds.includes(activeRule.id)) return '';
+    const color = state[activeRule.verb] ? '#265336' : '#B2321E';
     return `outline:2px dashed ${color};outline-offset:3px;`;
   }
 
@@ -504,12 +504,12 @@ const benchRules: BenchRule[] = [
 
     const iconTileHtml = isDistilled
       ? ''
-      : `<div data-zone="distill" style="width:28px;height:28px;${bRad}:7px;background:${isQuiet ? '#e2d7b9' : '#eef2ff'};color:${isQuiet ? '#141c20' : '#4f46e5'};display:grid;place-items:center;margin-bottom:8px;${zoneOutline('distill', activeRule)}">
+      : `<div style="width:28px;height:28px;${bRad}:7px;background:${isQuiet ? '#e2d7b9' : '#eef2ff'};color:${isQuiet ? '#141c20' : '#4f46e5'};display:grid;place-items:center;margin-bottom:8px;${ruleOutline(['icon-tile-stack'], activeRule)}">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>
         </div>`;
 
     const statsHtml = isDistilled
-      ? `<div data-zone="distill" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #141c20;border-bottom:1px solid #141c20;margin-bottom:12px;${zoneOutline('distill', activeRule)}">
+      ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #141c20;border-bottom:1px solid #141c20;margin-bottom:12px;${ruleOutline(['nested-cards', 'side-tab'], activeRule)}">
           <div style="padding:7px 8px;border-right:1px solid rgba(20,28,32,0.25);">
             <div style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:700;color:#141c20;">${isClarified ? `${countsData.rules} RULES` : slopStatA}</div>
             <div style="font-size:0.72rem;color:#4a5459;">${isClarified ? 'Static Rust checks' : slopStatALabel}</div>
@@ -519,7 +519,7 @@ const benchRules: BenchRule[] = [
             <div style="font-size:0.72rem;color:#4a5459;">${isClarified ? 'Compiled targets' : slopStatBLabel}</div>
           </div>
         </div>`
-      : `<div data-zone="distill" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;${zoneOutline('distill', activeRule)}">
+      : `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;${ruleOutline(['nested-cards', 'side-tab'], activeRule)}">
           <div style="background:#ffffff;border:1px solid #cbd5e1;${isQuiet ? '' : `${bLeft}:4px solid ${pViolet[0]};`}${bRad}:8px;padding:8px;">
             <div style="font-size:15px;font-weight:700;color:#0f172a;">${isClarified ? `${countsData.rules} rules` : slopStatA}</div>
             <div style="font-size:11px;color:#64748b;">${isClarified ? 'Rust checks' : slopStatALabel}</div>
@@ -535,12 +535,12 @@ const benchRules: BenchRule[] = [
       : `width:100%;min-height:36px;border:0;${bRad}:999px;background:linear-gradient(90deg,${pViolet[0]},${pViolet[1]});color:#ffffff;font-weight:600;font-size:13px;`;
 
     mountEl.innerHTML = `
-      <div style="background:${cardBg};border:${cardBorder};${bRad}:${cardRadius};padding:14px;${fontCss}">
+      <div style="background:${cardBg};border:${cardBorder};${bRad}:${cardRadius};padding:14px;${fontCss}${ruleOutline(['nested-cards'], activeRule)}">
         ${iconTileHtml}
-        <h3 data-zone="typeset" style="margin:0;${titleFont}${titleColor}${zoneOutline('typeset', activeRule)}">${titleText}</h3>
-        <p data-zone="clarify" style="${bodyStyle}${zoneOutline('clarify', activeRule)}">${bodyText}</p>
+        <h3 style="margin:0;${titleFont}${titleColor}${ruleOutline(['gradient-text', 'overused-font', 'flat-type-hierarchy'], activeRule)}">${titleText}</h3>
+        <p style="${bodyStyle}${ruleOutline(['overused-font', 'flat-type-hierarchy', 'marketing-buzzword'], activeRule)}">${bodyText}</p>
         ${statsHtml}
-        <div data-zone="quieter" style="${zoneOutline('quieter', activeRule)}">
+        <div style="${ruleOutline(['marketing-buzzword'], activeRule)}">
           <button type="button" style="${ctaStyle}cursor:default;" tabindex="-1">${ctaText}</button>
         </div>
       </div>

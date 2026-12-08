@@ -100,7 +100,16 @@ const fontCss = `
     data-guide-id={config.id}
     data-storage-key={config.storageKey}
   >
-    <div class="tt-bed-grid" aria-hidden="true"></div>
+    <div class="tt-bed-grid" aria-hidden="true">
+      <svg class="tt-bed-grid-svg" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="tt-hair-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M48 0V48M0 48H48" fill="none" stroke="oklch(17.5% 0.015 215 / 0.09)" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#tt-hair-grid)" />
+      </svg>
+    </div>
     <a class="tt-skip-link" href="#main">Skip to main content</a>
 
     <div class="tt-top-chrome">
@@ -238,7 +247,7 @@ const fontCss = `
 
     <footer class="tt-footer">
       <div class="tt-shell tt-footer-inner">
-        <p>Built from moonymoonx/impeccable-moon metadata and rules. Styled in Raked Timetable Slide-Rack.</p>
+        <p>{config.footerSource}</p>
         <p class="tt-footer-meta">OFL bundled fonts · Zero runtime dependencies</p>
       </div>
     </footer>
@@ -259,12 +268,12 @@ const fontCss = `
       const STORAGE_KEY = document.body.dataset.storageKey || 'impeccable-learn-visited';
       try {
         const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
-        const visited = new Set<string>(Array.isArray(stored) ? stored : []);
+        const visited = new Set(Array.isArray(stored) ? stored : []);
         if (chapterKey) {
           visited.add(chapterKey);
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...visited]));
         }
-        document.querySelectorAll<HTMLElement>('[data-chapter-link]').forEach((el) => {
+        document.querySelectorAll('[data-chapter-link]').forEach((el) => {
           const slug = el.dataset.chapterLink || '';
           if (visited.has(slug)) {
             el.classList.add('is-visited');
@@ -274,16 +283,16 @@ const fontCss = `
         // Ignore storage errors in private contexts
       }
 
-      const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
       const observedTargets = tocLinks
         .map((link) => {
           const id = link.dataset.tocLink;
           return id ? document.getElementById(id) : null;
         })
-        .filter((el): el is HTMLElement => Boolean(el));
+        .filter((el) => Boolean(el));
 
       if (observedTargets.length > 0 && 'IntersectionObserver' in window) {
-        const setActiveToc = (activeId: string) => {
+        const setActiveToc = (activeId) => {
           tocLinks.forEach((link) => {
             link.classList.toggle('is-active', link.dataset.tocLink === activeId);
           });
@@ -292,7 +301,7 @@ const fontCss = `
         const observer = new IntersectionObserver(
           (entries) => {
             const visible = entries.find((entry) => entry.isIntersecting);
-            if (visible?.target.id) {
+            if (visible && visible.target && visible.target.id) {
               setActiveToc(visible.target.id);
             }
           },

@@ -24,7 +24,7 @@ const sections = [
   <section class="tt-hero-fold" aria-label="Overview and live dissection bench">
     <div class="tt-shell tt-hero-stage">
       <div class="tt-hero-copy">
-        <h1>KILL AI SLOP BY DESIGN</h1>
+        <h1 class="tt-hero-title">KILL AI SLOP<br />BY DESIGN</h1>
         <p class="tt-hero-thesis">
           Ask an AI assistant for a UI with no guardrails and it defaults to purple gradients, nested cards, and vague slogans. Toggle the {repo.counts.commands} named commands on the right to see {repo.counts.rules} deterministic checks fix the code live.
         </p>
@@ -116,42 +116,42 @@ const sections = [
 
       <div class="tt-ivory-pane tt-path-board">
         <article class="tt-path-col">
-          <div class="tt-path-head">
+          <h3 class="tt-path-title">
             <span class="tt-path-num tt-mono" data-tone="slate">01</span>
-            <span class="tt-mono tt-small">Markdown + compiler + Rust</span>
-          </div>
-          <h3>Anatomy of the repository</h3>
+            <span>Anatomy of the repository</span>
+          </h3>
           <p>
             Trace the three layers, compare progressive disclosure byte counts across commands, inspect all {repo.counts.skillLines} lines of <code>skill/SKILL.src.md</code>, and check the {repo.counts.providers}-tool output matrix.
           </p>
+          <p class="tt-mono tt-small tt-path-spec">Markdown + compiler + Rust</p>
           <a class="tt-btn tt-btn-outline tt-btn-compact tt-rake" href={withBase('anatomy')}>
             <span class="tt-unrake">Open Anatomy</span>
           </a>
         </article>
 
         <article class="tt-path-col">
-          <div class="tt-path-head">
+          <h3 class="tt-path-title">
             <span class="tt-path-num tt-mono" data-tone="vermilion">02</span>
-            <span class="tt-mono tt-small">{repo.counts.commands} commands · {repo.counts.rules} rules</span>
-          </div>
-          <h3>Playbook and detector</h3>
+            <span>Playbook and detector</span>
+          </h3>
           <p>
             Walk the five-step project cadence, test your instinct on real UI failures, filter all {repo.counts.commands} verbs by symptom, and search all {repo.counts.rules} automated rules.
           </p>
+          <p class="tt-mono tt-small tt-path-spec">{repo.counts.commands} commands · {repo.counts.rules} rules</p>
           <a class="tt-btn tt-btn-outline tt-btn-compact tt-rake" href={withBase('playbook')}>
             <span class="tt-unrake">Open Playbook</span>
           </a>
         </article>
 
         <article class="tt-path-col">
-          <div class="tt-path-head">
+          <h3 class="tt-path-title">
             <span class="tt-path-num tt-mono" data-tone="bottle">03</span>
-            <span class="tt-mono tt-small">6 lessons + prompt desk</span>
-          </div>
-          <h3>Skill craft workbench</h3>
+            <span>Skill craft workbench</span>
+          </h3>
           <p>
             Compare six engineering patterns against beginner habits and assemble a modular skill folder tree and starter prompt for Claude, Gemini, Grok, or Antigravity.
           </p>
+          <p class="tt-mono tt-small tt-path-spec">6 lessons + prompt desk</p>
           <a class="tt-btn tt-btn-outline tt-btn-compact tt-rake" href={withBase('craft-a-skill')}>
             <span class="tt-unrake">Open Craft a Skill</span>
           </a>
@@ -193,8 +193,13 @@ const sections = [
 
   .tt-hero-copy {
     display: grid;
-    gap: 14px;
+    gap: 16px;
     min-width: 0;
+  }
+
+  .tt-hero-title {
+    font-size: clamp(3.6rem, 6vw, 5.85rem);
+    line-height: 0.86;
   }
 
   .tt-hero-thesis {
@@ -225,7 +230,7 @@ const sections = [
 
   .tt-fold-cell {
     padding: 4px 16px;
-    border-right: 1px solid var(--tt-slate-rule);
+    border-right: 1px solid oklch(93% 0.025 88 / 0.24);
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -334,7 +339,7 @@ const sections = [
     padding: 22px 24px;
     border-right: 1px solid var(--tt-carbon);
     display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto 1fr auto auto;
     gap: 10px;
     align-items: start;
   }
@@ -358,20 +363,27 @@ const sections = [
     }
   }
 
-  .tt-path-head {
+  .tt-path-title {
     display: flex;
     align-items: center;
     gap: 10px;
+    margin: 0;
+  }
+
+  .tt-path-spec {
+    margin: 0;
     color: var(--tt-ivory-muted);
+    font-weight: 600;
   }
 
   .tt-path-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: none;
     width: 28px;
     height: 24px;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--tt-ivory);
     background: var(--tt-slate-raised);

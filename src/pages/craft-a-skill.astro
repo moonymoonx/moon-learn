@@ -59,38 +59,36 @@ const sections = [
       </div>
 
       <div class="tt-ivory-pane folio-sheet">
-        <div class="folio-list">
-          {repo.principles.map((item, idx) => (
-            <article class="folio-row">
-              <div class="folio-head">
-                <span class="tt-cell-tag">0{idx + 1}</span>
-                <h3 class="folio-title">{item.title.replace(/^\d+\.\s*/, '')}</h3>
+        {repo.principles.map((item, idx) => (
+          <article class="folio-row">
+            <div class="folio-head">
+              <span class="tt-cell-tag">0{idx + 1}</span>
+              <h3 class="folio-title">{item.title.replace(/^\d+\.\s*/, '')}</h3>
+            </div>
+
+            <div class="folio-pair">
+              <div class="folio-col folio-col-bad">
+                <div class="folio-col-head">
+                  <span class="tt-cell-fail">Beginner habit</span>
+                </div>
+                <p class="tt-small">{item.beginnerHabit}</p>
               </div>
 
-              <div class="folio-pair">
-                <div class="folio-col folio-col-bad">
-                  <div class="folio-col-head">
-                    <span class="tt-cell-fail">Beginner habit</span>
-                  </div>
-                  <p class="tt-small">{item.beginnerHabit}</p>
+              <div class="folio-col folio-col-good">
+                <div class="folio-col-head">
+                  <span class="tt-cell-pass">Impeccable architecture</span>
                 </div>
-
-                <div class="folio-col folio-col-good">
-                  <div class="folio-col-head">
-                    <span class="tt-cell-pass">Impeccable architecture</span>
-                  </div>
-                  <p class="tt-small">{item.impeccableWay}</p>
-                </div>
+                <p class="tt-small">{item.impeccableWay}</p>
               </div>
+            </div>
 
-              <TimetableFilePeek
-                filePath={item.repoExamplePath}
-                note={item.repoExampleSummary}
-                code={item.repoExcerpt}
-              />
-            </article>
-          ))}
-        </div>
+            <TimetableFilePeek
+              filePath={item.repoExamplePath}
+              note={item.repoExampleSummary}
+              code={item.repoExcerpt}
+            />
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -110,43 +108,31 @@ const sections = [
 
 <style>
   .folio-sheet {
-    padding: 18px 20px;
-    min-width: 0;
-  }
-
-  .folio-list {
-    border: 1px solid var(--tt-carbon);
-    background: var(--tt-ivory);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    padding: 0 24px;
     min-width: 0;
   }
 
   .folio-row {
     min-width: 0;
-    padding: 20px 22px;
+    padding: 22px 0;
     border-bottom: 1px solid var(--tt-carbon);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 
+  .folio-row:last-child {
+    border-bottom: 0;
+  }
+
   @media (max-width: 640px) {
     .folio-sheet {
-      padding: 14px 12px;
+      padding: 0 14px;
     }
 
     .folio-row {
-      padding: 16px 14px;
+      padding: 18px 0;
     }
-  }
-
-  .folio-row:nth-child(even) {
-    background: var(--tt-ivory-deep);
-  }
-
-  .folio-row:last-child {
-    border-bottom: 0;
   }
 
   .folio-head {
@@ -166,8 +152,8 @@ const sections = [
   .folio-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid var(--tt-rule-heavy);
-    background: var(--tt-ivory);
+    border-top: 1px solid var(--tt-rule);
+    border-bottom: 1px solid var(--tt-rule);
   }
 
   @media (max-width: 820px) {
@@ -178,20 +164,25 @@ const sections = [
 
   .folio-col {
     min-width: 0;
-    padding: 14px 16px;
+    padding: 12px 16px;
     display: grid;
     gap: 8px;
     align-content: start;
   }
 
   .folio-col-bad {
-    border-right: 1px solid var(--tt-rule-heavy);
+    border-right: 1px solid var(--tt-rule);
+    background: var(--tt-vermilion-wash);
+  }
+
+  .folio-col-good {
+    background: var(--tt-bottle-wash);
   }
 
   @media (max-width: 820px) {
     .folio-col-bad {
       border-right: 0;
-      border-bottom: 1px solid var(--tt-rule-heavy);
+      border-bottom: 1px solid var(--tt-rule);
     }
   }
 
