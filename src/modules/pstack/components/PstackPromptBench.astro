@@ -1,957 +1,864 @@
 ---
-import ButtonArrow from './ButtonArrow.astro';
-import { withBase } from '../../../platform/paths';
-
-interface PstackDiagItem {
+interface StepSpec {
   id: string;
-  label: string;
-  tag: string;
-  mechanism: string;
-  unguided: string;
-  guided: string;
-}
-
-interface TraceTurn {
-  fuelPct: number;
-  fuelLabel: string;
-  title: string;
-  tag: string;
-  action: string;
-  log: string;
-  verdict: string;
-}
-
-interface TraceModeData {
-  status: string;
-  fuelNote: string;
-  ctaLabel: string;
-  ctaHref: string;
-  turns: TraceTurn[];
-}
-
-const playbookHref = withBase('pstack/playbook');
-const recoveryHref = withBase('pstack/make-it-yours');
-
-const beats = [
-  { index: 0, label: '01 Intent' },
-  { index: 1, label: '02 Worker' },
-  { index: 2, label: '03 Proof' },
-  { index: 3, label: '04 Reply' },
-];
-
-const traceData: Record<'guided' | 'unguided', TraceModeData> = {
+  num: string;
+  brick: string;
+  role: string;
   guided: {
-    status: 'Guided /poteto-mode trace on the webhook retry bug.',
-    fuelNote:
-      'Fresh poteto-agent opens worker.md on line 1. Parent thread keeps only summaries and test output.',
-    ctaLabel: 'Read the playbook',
-    ctaHref: playbookHref,
-    turns: [
-      {
-        fuelPct: 12,
-        fuelLabel: '12%',
-        title: 'Restate the goal and reproduce on main',
-        tag: 'bug-fix.md',
-        action:
-          'Routes the prompt to the Bug fix playbook and runs the 2-second retry check against untouched main first.',
-        log: `$ git rev-parse --short HEAD
-8a41f0c (main)
-$ bun test tests/webhook-retry.test.ts
-FAIL expected 1 delivery, got 2 (idempotencyKey ignored)`,
-        verdict: 'Bug proved on base before any file edits start.',
-      },
-      {
-        fuelPct: 18,
-        fuelLabel: '18%',
-        title: 'Delegate the fix to a fresh poteto-agent',
-        tag: 'worker.md + file paths',
-        action:
-          'Spawns an isolated worker with worker.md on line 1 and passes file paths instead of whole directory dumps.',
-        log: `kickoff line 1: Read /skills/poteto-mode/worker.md before anything else.
-files: src/webhooks/dispatch.ts, tests/webhook-retry.test.ts
-parent chat receives: 12-line diff summary + commit 3c92b1d`,
-        verdict: 'Parent thread stays at 18% because raw logs stay in the worker.',
-      },
-      {
-        fuelPct: 24,
-        fuelLabel: '24%',
-        title: 'Verify the exact retry path on head',
-        tag: 'principle-prove-it-works',
-        action:
-          'Re-runs the failing webhook retry suite against head and confirms duplicate delivery is blocked.',
-        log: `$ bun test tests/webhook-retry.test.ts
-main@8a41f0c -> FAIL expected 1 delivery, got 2
-head@3c92b1d -> PASS 4 passed, 1 idempotent replay verified [18ms]`,
-        verdict: 'Runtime behavior is checked on the real handler, not a build proxy.',
-      },
-      {
-        fuelPct: 29,
-        fuelLabel: '29%',
-        title: 'Report the result in plain declarative prose',
-        tag: '/unslop + evidence',
-        action:
-          'Opens with what changed for the caller and cites the exact commit and passing test command.',
-        log: `Duplicate 2-second webhook retries now return the cached receipt.
-Commit: 3c92b1d (src/webhooks/dispatch.ts)
-Verified: bun test tests/webhook-retry.test.ts (4 passed, 18ms)`,
-        verdict: 'Short factual reply with measured proof and 71% context left.',
-      },
-    ],
-  },
-  unguided: {
-    status: 'Unguided single-chat trace on the same webhook retry bug.',
-    fuelNote:
-      'Raw logs and whole files pile into one chat. Early constraints drop out during compaction.',
-    ctaLabel: 'See recovery fixes',
-    ctaHref: recoveryHref,
-    turns: [
-      {
-        fuelPct: 18,
-        fuelLabel: '18%',
-        title: 'Skip reproduction and edit from a guess',
-        tag: 'No repro on base',
-        action:
-          'Reads one error snippet and edits three webhook files with no baseline failure check.',
-        log: `read: src/webhooks/dispatch.ts (410 lines)
-edit: src/webhooks/dispatch.ts, queue.ts, retry.ts
-baseline test run: skipped`,
-        verdict: 'Three files changed before the real bug was confirmed.',
-      },
-      {
-        fuelPct: 54,
-        fuelLabel: '54%',
-        title: 'Load whole directories into one chat',
-        tag: 'Single-thread bloat',
-        action:
-          'Pastes full modules and raw npm install logs into the main thread with no subagent boundary.',
-        log: `inlined: src/webhooks/*.ts (2,840 lines)
-inlined: full test runner stack traces (1,920 lines)
-context window: 54% used after turn 2`,
-        verdict: 'One thread now carries thousands of lines of noise.',
-      },
-      {
-        fuelPct: 89,
-        fuelLabel: '89%',
-        title: 'Run a build and treat compilation as proof',
-        tag: 'Build proxy only',
-        action:
-          'Runs bun run build after the third edit loop and skips the 2-second retry test completely.',
-        log: `$ bun run build
-dist/server.js built in 420ms
-retry test: not run (duplicate delivery still triggers)`,
-        verdict: 'Code compiled, yet duplicate webhook retries still fire.',
-      },
-      {
-        fuelPct: 96,
-        fuelLabel: '96% COMPACTION RISK',
-        title: 'Compact early rules and send a padded closer',
-        tag: 'Compaction risk',
-        action:
-          'Auto-compaction drops the original idempotency requirement and the reply ends with vague filler.',
-        log: `context: 96% full -> earlier prompt constraints compacted
-reply: Updated retry handling across 3 files.
-reply: Let me know if you want me to add tests next!`,
-        verdict: 'Build passed, bug stayed live, and early constraints dropped out.',
-      },
-    ],
-  },
-};
+    pct: number;
+    pctLabel: string;
+    heading: string;
+    summary: string;
+    verdict: string;
+    skillSnippet: string;
+    rawLog: string;
+  };
+  loose: {
+    pct: number;
+    pctLabel: string;
+    heading: string;
+    summary: string;
+    trap: string;
+    skillSnippet: string;
+    rawLog: string;
+  };
+}
 
-const diagnostics: PstackDiagItem[] = [
+const steps: StepSpec[] = [
   {
-    id: 'intent',
-    label: 'Intent',
-    tag: 'Non-negotiables + bug-fix.md',
-    mechanism: 'Restate goal and prove failure on base',
-    unguided:
-      'Skips restating the goal, skips reproduction on untouched main, and edits three files from a single stack trace.',
-    guided:
-      'Restates the goal in one line, matches the Bug fix playbook, and runs the failing retry repro on main before it edits code.',
+    id: 'router',
+    num: '01',
+    brick: 'Router',
+    role: 'Front desk',
+    guided: {
+      pct: 12,
+      pctLabel: '12% clean context',
+      heading: 'Restates the goal and picks one checklist',
+      summary:
+        'You ask to fix a broken signup form without breaking mobile. The short router file reads your goal, picks the Bug Fix checklist, and checks what is actually broken before touching a file.',
+      verdict: 'Root cause confirmed before any edits start.',
+      skillSnippet: `# SKILL.md (front desk router)
+- First: restate the goal in one sentence.
+- Match the task to one playbook checklist.
+- Reproduce the problem before changing files.`,
+      rawLog: `$ check-signup --viewport 390x844
+FAIL submit button overlaps email input on mobile
+Route selected: playbooks/bug-fix.md`,
+    },
+    loose: {
+      pct: 36,
+      pctLabel: '36% crowded chat',
+      heading: 'Starts editing files immediately from a guess',
+      summary:
+        'Without a skill, the AI reads your loose message and immediately rewrites CSS padding on a hunch. It never checked why the signup button actually failed.',
+      trap: 'Trap: AI guesses and edits before reproducing the real issue.',
+      skillSnippet: `# No skill loaded
+User: "Fix my signup form, it looks broken."
+AI: "Sure! Updating 4 stylesheets right away..."`,
+      rawLog: `Editing styles.css, form.css, header.css...
+(No check run before editing — 3 unrelated rules changed)`,
+    },
   },
   {
-    id: 'delegation',
-    label: 'Delegation',
-    tag: 'worker.md + Guard the Context Window',
-    mechanism: 'Line 1 kickoff contract and file pointers',
-    unguided:
-      'Pastes entire modules and npm logs into the parent chat until context fills and earlier constraints drop out.',
-    guided:
-      'Spawns a fresh poteto-agent with worker.md on line 1 and passes file paths instead of inlined directories.',
+    id: 'recipe',
+    num: '02',
+    brick: 'Recipe',
+    role: 'Step checklist',
+    guided: {
+      pct: 18,
+      pctLabel: '18% clean context',
+      heading: 'Hands heavy reading to a fresh helper',
+      summary:
+        'Following the checklist, the main chat sends a fresh helper to inspect the form files. Only a 5-line summary comes back, so your main thread stays crisp and focused.',
+      verdict: 'Main thread stays light; rules never get forgotten.',
+      skillSnippet: `# playbooks/bug-fix.md (step checklist)
+1. Send file paths, not pasted logs, to a fresh worker.
+2. Worker opens worker.md on line 1.
+3. Return only the root cause and small diff.`,
+      rawLog: `worker kickoff: Read poteto-mode/worker.md first.
+files: signup-form.html, form.css
+summary returned: fixed flex-wrap on .signup-row (4 lines)`,
+    },
+    loose: {
+      pct: 68,
+      pctLabel: '68% crowded chat',
+      heading: 'Dumps entire files into one growing chat',
+      summary:
+        'The AI pastes full stylesheets and error traces into the same conversation. Your earlier rule ("do not break mobile") gets pushed out of memory.',
+      trap: 'Trap: Long chat pushes your constraints out of focus.',
+      skillSnippet: `# No handoff rule
+Chat history now holds 1,400 lines of pasted code.
+Earlier mobile constraint is buried 40 turns up.`,
+      rawLog: `Context warning: summarizing earlier conversation...
+Dropped instruction: "keep 390px mobile layout intact"`,
+    },
   },
   {
-    id: 'proof',
-    label: 'Proof',
-    tag: 'principle-prove-it-works + /interrogate',
-    mechanism: 'Verify on the matching runtime path',
-    unguided:
-      'Runs bun run build, treats compilation as proof, and asks whether to write tests next.',
-    guided:
-      'Runs the failing-then-passing webhook retry test directly and quotes the exact pass output before it reports done.',
+    id: 'tool',
+    num: '03',
+    brick: 'Tool',
+    role: 'Specialist skill',
+    guided: {
+      pct: 22,
+      pctLabel: '22% clean context',
+      heading: 'Pulls one specialist check off the pegboard',
+      summary:
+        'Because this change touches layout, the recipe pulls in one targeted check to inspect desktop and phone widths — then puts the tool away when done.',
+      verdict: 'Loads expert checks only for the step that needs them.',
+      skillSnippet: `# Loaded on demand for this step only
+skill: blast-radius
+- Check neighboring layouts on desktop + 390px phone.
+- Report only what actually broke or passed.`,
+      rawLog: `$ check-layout /signup --viewports 1440,390
+1440x900: PASS (0 overflow)
+390x844:  PASS (submit visible, 0 overlap)`,
+    },
+    loose: {
+      pct: 81,
+      pctLabel: '81% crowded chat',
+      heading: 'Applies generic fixes with zero side-effect checks',
+      summary:
+        'The AI adds a quick fixed pixel width that looks okay on desktop, never noticing it pushed the submit button off-screen on phones.',
+      trap: 'Trap: Fixing one spot silently breaks the phone screen.',
+      skillSnippet: `# No specialist check
+AI adds: .signup-row { width: 520px; }
+Mobile screen (390px) now scrolls horizontally.`,
+      rawLog: `Desktop: looks fine in code
+Mobile:  never checked (horizontal overflow +130px)`,
+    },
   },
   {
-    id: 'prose',
-    label: 'Prose',
-    tag: '/unslop + Writing the reply',
-    mechanism: 'Plain declarative reporting with evidence labels',
-    unguided:
-      'Pads the final answer with chatty closers, long dashes, and vague claims and never names what actually ran.',
-    guided:
-      'Opens with what changed for the user, gives short declarative sentences, and cites the exact commit and test output.',
+    id: 'check',
+    num: '04',
+    brick: 'Check',
+    role: 'Proof rule',
+    guided: {
+      pct: 24,
+      pctLabel: '24% clean context',
+      heading: 'Proves the fix works before replying done',
+      summary:
+        'The safety rule forbids claiming success from memory. The AI submits the form on desktop and mobile, verifies the real result, and gives you a short plain reply.',
+      verdict: 'Verified working on real screens, ready to ship.',
+      skillSnippet: `# principle-prove-it-works/SKILL.md
+- Never say "done" just because code compiles.
+- Run the real check and report observed output.`,
+      rawLog: `$ test-signup-submit
+PASS desktop 1440x900: form submitted, confirmation shown
+PASS mobile  390x844:  form submitted, 0 overflow`,
+    },
+    loose: {
+      pct: 89,
+      pctLabel: '89% crowded chat',
+      heading: 'Says "All fixed!" without running the form',
+      summary:
+        'The build succeeds, so the AI confidently reports victory. You open the site on your phone and discover the signup button is still clipped.',
+      trap: 'Trap: Passing build treated as proof while the page is broken.',
+      skillSnippet: `# No proof rule
+AI: "Everything builds cleanly! Your signup form is fixed."
+Reality: Submit button is off-screen on mobile.`,
+      rawLog: `$ build -> exited 0
+(Form never opened or submitted — bug ships to users)`,
+    },
   },
 ];
-
-const initialMode = traceData.guided;
-const initialTurn = initialMode.turns[0];
 ---
 
-<section class="pstack-bench-wrap" aria-label="Interactive comparison of poteto-mode run versus unguided prompt">
-  <div class="pstack-bench-toolbar">
-    <div class="ks-instrument-strip" role="tablist" aria-label="Select run mode" data-pstack-bench-tablist>
-      <button
-        type="button"
-        class="ks-instrument-key is-active"
-        role="tab"
-        id="pstack-bench-tab-guided"
-        aria-controls="pstack-bench-stage"
-        aria-selected="true"
-        data-pstack-bench-mode="guided"
-      >
-        With /poteto-mode
-      </button>
-      <button
-        type="button"
-        class="ks-instrument-key"
-        role="tab"
-        id="pstack-bench-tab-unguided"
-        aria-controls="pstack-bench-stage"
-        aria-selected="false"
-        tabindex="-1"
-        data-pstack-bench-mode="unguided"
-      >
-        Unguided prompt
-      </button>
+<div class="bm-bench" data-assembly-bench>
+  <div class="bm-bench-top">
+    <div class="bm-bench-title-row">
+      <span class="bm-step-num bm-mono bm-tabular" data-bench-step-label>STEP 01</span>
+      <span class="bm-parts-box">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="2" y="5" width="12" height="8" rx="1.5" fill="var(--bm-sheet)" stroke="var(--bm-keyline)" stroke-width="1.4" />
+          <rect x="4" y="2.5" width="3.5" height="2.5" fill="var(--bm-red)" stroke="var(--bm-keyline)" stroke-width="1.2" />
+          <rect x="8.5" y="2.5" width="3.5" height="2.5" fill="var(--bm-sheet)" stroke="var(--bm-keyline)" stroke-width="1.2" />
+        </svg>
+        <span>1:1 PARTS · 4 BRICKS</span>
+      </span>
     </div>
 
-    <p class="mono pstack-bench-status" id="pstack-bench-status" aria-live="polite">
-      {initialMode.status}
-    </p>
+    <div class="bm-seg-bar" role="tablist" aria-label="Compare guided skill vs loose prompt" data-bench-mode-tabs>
+      <button
+        type="button"
+        class="bm-seg-btn bm-seg-btn-red"
+        role="tab"
+        aria-selected="true"
+        data-bench-mode="guided"
+      >
+        Guided Skill
+      </button>
+      <button
+        type="button"
+        class="bm-seg-btn"
+        role="tab"
+        aria-selected="false"
+        data-bench-mode="loose"
+      >
+        Loose Prompt
+      </button>
+    </div>
   </div>
 
-  <div class="pstack-bench-grid">
-    <div
-      class="paper-panel pstack-bench-stage"
-      id="pstack-bench-stage"
-      role="tabpanel"
-      aria-labelledby="pstack-bench-tab-guided"
-    >
-      <div class="pstack-stepper-row">
-        <div
-          class="ks-instrument-strip is-paper pstack-beat-tabs"
-          role="tablist"
-          aria-label="Execution trace beat"
-          data-pstack-beat-tablist
+  <div class="bm-bench-body">
+    <div class="bm-brick-col" role="tablist" aria-label="Assembly steps" data-bench-step-tabs>
+      {steps.map((step, idx) => (
+        <button
+          type="button"
+          class={`bm-brick-btn${idx === 0 ? ' is-active' : ''}`}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-bench-step={idx}
         >
-          {beats.map((beat, idx) => (
-            <button
-              type="button"
-              class={`ks-instrument-key${idx === 0 ? ' is-active is-selected' : ''}`}
-              role="tab"
-              id={`pstack-trace-beat-${beat.index}`}
-              aria-controls="pstack-trace-card"
-              aria-selected={idx === 0 ? 'true' : 'false'}
-              tabindex={idx === 0 ? 0 : -1}
-              data-pstack-beat={String(beat.index)}
-            >
-              {beat.label}
-            </button>
-          ))}
-        </div>
-
-        <div class="pstack-trace-actions">
-          <button
-            type="button"
-            class="ks-button ks-button-secondary ks-button-compact pstack-trace-btn"
-            id="pstack-trace-next-btn"
-          >
-            Step next
-          </button>
-          <button
-            type="button"
-            class="ks-button ks-button-secondary ks-button-compact pstack-trace-btn"
-            id="pstack-trace-play-btn"
-            aria-pressed="false"
-          >
-            Play trace
-          </button>
-        </div>
-      </div>
-
-      <div class="pstack-fuel-band">
-        <div class="pstack-fuel-head">
-          <span class="pstack-fuel-label">Parent thread context</span>
-          <span class="mono tabular pstack-fuel-pct" id="pstack-trace-fuel-pct">
-            {initialTurn.fuelLabel}
+          <span class="bm-brick-studs" aria-hidden="true">
+            <span></span>
+            <span></span>
           </span>
-        </div>
-        <div
-          class="pstack-fuel-track"
-          id="pstack-trace-fuel-track"
-          role="meter"
-          aria-label="Parent thread context"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={String(initialTurn.fuelPct)}
-        >
-          <div
-            class="pstack-fuel-fill"
-            id="pstack-trace-fuel-fill"
-            style={`width: ${initialTurn.fuelPct}%;`}
-          ></div>
-        </div>
-        <p class="pstack-fuel-note" id="pstack-trace-fuel-note">
-          {initialMode.fuelNote}
-        </p>
-      </div>
-
-      <div
-        class="pstack-trace-card"
-        id="pstack-trace-card"
-        role="tabpanel"
-        aria-labelledby="pstack-trace-beat-0"
-        aria-live="polite"
-      >
-        <div class="pstack-bench-head">
-          <h3 class="pstack-bench-title" id="pstack-trace-title">
-            {initialTurn.title}
-          </h3>
-          <span class="ks-tag ks-tag-status pstack-trace-tag" id="pstack-trace-tag">
-            <span class="ks-dot ks-dot-patina" id="pstack-trace-tag-dot" aria-hidden="true"></span>
-            {initialTurn.tag}
+          <span class="bm-brick-face">
+            <span class="bm-brick-code bm-mono bm-tabular">{step.num}</span>
+            <span class="bm-brick-name">{step.brick}</span>
+            <span class="bm-brick-role">{step.role}</span>
           </span>
-        </div>
-
-        <p class="pstack-trace-action" id="pstack-trace-action">
-          {initialTurn.action}
-        </p>
-
-        <pre class="pstack-bench-log"><code id="pstack-trace-log">{initialTurn.log}</code></pre>
-
-        <div class="pstack-bench-foot">
-          <span class="mono pstack-trace-verdict" id="pstack-trace-verdict">
-            {initialTurn.verdict}
-          </span>
-          <a
-            class="ks-button ks-button-primary ks-button-compact pstack-trace-cta"
-            id="pstack-trace-cta"
-            href={initialMode.ctaHref}
-            data-guided-href={playbookHref}
-            data-unguided-href={recoveryHref}
-          >
-            <span id="pstack-trace-cta-label">{initialMode.ctaLabel}</span>
-            <ButtonArrow />
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="paper-well pstack-diag-panel">
-      <h3 class="pstack-diag-heading">Inspect what changed</h3>
-      <div
-        class="ks-instrument-strip is-paper pstack-diag-tabs"
-        role="tablist"
-        aria-label="Diagnostic rule breakdown"
-        data-pstack-diag-tablist
-      >
-        {diagnostics.map((item, idx) => (
-          <button
-            type="button"
-            class={`ks-instrument-key${idx === 0 ? ' is-active is-selected' : ''}`}
-            role="tab"
-            id={`pstack-bench-diag-tab-${item.id}`}
-            aria-controls={`pstack-bench-diag-panel-${item.id}`}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            tabindex={idx === 0 ? 0 : -1}
-            data-pstack-diag-id={item.id}
-            data-pstack-diag-index={String(idx)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {diagnostics.map((item, idx) => (
-        <div
-          class="pstack-diag-body"
-          role="tabpanel"
-          id={`pstack-bench-diag-panel-${item.id}`}
-          aria-labelledby={`pstack-bench-diag-tab-${item.id}`}
-          data-pstack-diag-panel={item.id}
-          hidden={idx !== 0}
-        >
-          <div class="pstack-diag-meta">
-            <span class="ks-tag ks-tag-status pstack-diag-tag">
-              <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
-              {item.tag}
-            </span>
-          </div>
-          <p class="mono pstack-diag-mech">{item.mechanism}</p>
-          <p class="pstack-diag-line">
-            <strong>Unguided run.</strong> {item.unguided}
-          </p>
-          <p class="pstack-diag-line">
-            <strong>Guided run.</strong> {item.guided}
-          </p>
-        </div>
+        </button>
       ))}
     </div>
+
+    <div class="bm-connector-col" aria-hidden="true">
+      <svg class="bm-arrow-svg" viewBox="0 0 40 220" fill="none">
+        <path
+          data-bench-arrow
+          d="M2 28 C20 28, 16 110, 34 110"
+          stroke="var(--bm-red)"
+          stroke-width="2"
+          stroke-dasharray="4 4"
+        />
+        <path
+          d="M28 104 L36 110 L28 116"
+          stroke="var(--bm-red)"
+          stroke-width="2"
+          stroke-linecap="square"
+          fill="none"
+        />
+      </svg>
+    </div>
+
+    <div class="bm-stage-col">
+      <div class="bm-stage-scenario">
+        <span class="bm-pill bm-pill-sky">TASK</span>
+        <span class="bm-stage-task-text">Fix a broken signup form without breaking mobile</span>
+      </div>
+
+      <div class="bm-stage-card">
+        <p class="bm-stage-heading" data-bench-heading>{steps[0].guided.heading}</p>
+        <p class="bm-stage-summary" data-bench-summary>{steps[0].guided.summary}</p>
+
+        <div class="bm-stage-callout is-pass" data-bench-callout>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+            <path data-bench-callout-icon d="M3 8.5L6.5 12L13 4.5" />
+          </svg>
+          <span data-bench-verdict>{steps[0].guided.verdict}</span>
+        </div>
+
+        <div class="bm-meter-block">
+          <div class="bm-meter-head">
+            <span class="bm-mono bm-meter-label">Sample chat memory</span>
+            <span class="bm-mono bm-tabular bm-meter-val" data-bench-pct-label>{steps[0].guided.pctLabel} (sample)</span>
+          </div>
+          <div class="bm-meter-track">
+            <div class="bm-meter-fill is-clean" data-bench-meter style={`width: ${steps[0].guided.pct}%`}></div>
+          </div>
+        </div>
+
+        <div class="bm-snippet-wrap">
+          <div class="bm-snippet-head">
+            <span class="bm-mono bm-snippet-label" data-bench-snippet-label>Plain SKILL.md rule</span>
+            <button type="button" class="bm-snippet-toggle" data-bench-raw-toggle aria-pressed="false">
+              Show raw log
+            </button>
+          </div>
+          <pre class="bm-code-plate bm-bench-code" data-bench-code><code>{steps[0].guided.skillSnippet}</code></pre>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script type="application/json" id="pstack-trace-data" set:html={JSON.stringify(traceData)}></script>
-</section>
+  <div class="bm-bench-foot">
+    <div class="bm-bench-foot-left">
+      <button type="button" class="bm-btn bm-btn-secondary bm-btn-sm" data-bench-prev>
+        Prev
+      </button>
+      <button type="button" class="bm-btn bm-btn-secondary bm-btn-sm" data-bench-next>
+        Next step
+      </button>
+      <button type="button" class="bm-btn bm-btn-dark bm-btn-sm" data-bench-play aria-pressed="false">
+        Play all 4 steps
+      </button>
+    </div>
+    <span class="bm-mono bm-tabular bm-small" data-bench-counter>Step 1 of 4</span>
+  </div>
 
-<style>
-  .pstack-bench-wrap {
-    margin-top: 24px;
-  }
-
-  .pstack-bench-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 20px;
-    margin-bottom: 18px;
-  }
-
-  .pstack-bench-toolbar .ks-instrument-key {
-    font-size: 0.875rem;
-  }
-
-  .pstack-bench-status {
-    margin: 0;
-    font-size: 0.875rem;
-    color: var(--ks-patina-deep);
-  }
-
-  .pstack-bench-status.is-unguided {
-    color: var(--ks-kinpaku-deep);
-  }
-
-  .pstack-bench-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
-    gap: 20px;
-    align-items: start;
-  }
-
-  @media (max-width: 900px) {
-    .pstack-bench-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .pstack-bench-stage,
-  .pstack-diag-panel {
-    min-width: 0;
-  }
-
-  .pstack-stepper-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 12px;
-  }
-
-  .pstack-beat-tabs,
-  .pstack-diag-tabs {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
-  .pstack-beat-tabs .ks-instrument-key,
-  .pstack-diag-tabs .ks-instrument-key {
-    padding: 6px 10px;
-    font-size: 0.875rem;
-    white-space: nowrap;
-  }
-
-  .pstack-trace-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .pstack-trace-btn {
-    font-size: 0.875rem;
-  }
-
-  .pstack-trace-btn[aria-pressed='true'] {
-    border-color: var(--ks-patina-deep);
-    color: var(--ks-patina-deep);
-  }
-
-  .pstack-fuel-band {
-    margin: 14px 0;
-    padding: 14px 0;
-    border-top: 1px solid var(--ks-rule);
-    border-bottom: 1px solid var(--ks-rule);
-  }
-
-  .pstack-fuel-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 12px;
-  }
-
-  .pstack-fuel-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-ink);
-  }
-
-  .pstack-fuel-pct {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ks-patina-deep);
-  }
-
-  .pstack-fuel-pct.is-unguided {
-    color: var(--ks-kinpaku-deep);
-  }
-
-  .pstack-fuel-track {
-    height: 10px;
-    margin: 8px 0 10px;
-    background: var(--ks-paper-deep);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .pstack-fuel-fill {
-    height: 100%;
-    background: var(--ks-patina-deep);
-    border-radius: 999px;
-    transition:
-      width var(--ks-quick) var(--ks-ease),
-      background-color var(--ks-quick) var(--ks-ease);
-  }
-
-  .pstack-fuel-fill.is-unguided {
-    background: var(--ks-kinpaku-deep);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pstack-fuel-fill {
-      transition: none;
-    }
-  }
-
-  .pstack-fuel-note {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--ks-text-muted);
-  }
-
-  .pstack-trace-card {
-    min-width: 0;
-  }
-
-  .pstack-bench-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 12px;
-    margin-bottom: 10px;
-  }
-
-  .pstack-bench-title {
-    margin: 0;
-    font-size: 1.1875rem;
-    font-weight: 600;
-    color: var(--ks-ink);
-  }
-
-  .pstack-trace-tag,
-  .pstack-diag-tag {
-    font-size: 0.875rem;
-  }
-
-  .pstack-trace-action {
-    margin: 0 0 12px;
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    color: var(--ks-text);
-  }
-
-  .pstack-bench-log {
-    margin: 0 0 14px;
-    padding: 12px 14px;
-    background: var(--ks-paper-deep);
-    border: 0;
-    border-top: 1px solid var(--ks-rule);
-    border-bottom: 1px solid var(--ks-rule);
-    border-radius: 0;
-    font-family: var(--ks-mono);
-    font-size: 0.875rem;
-    line-height: 1.55;
-    color: var(--ks-ink);
-    white-space: pre-wrap;
-    word-break: break-word;
-    overflow-x: auto;
-  }
-
-  .pstack-bench-foot {
-    padding-top: 12px;
-    border-top: 1px solid var(--ks-rule);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .pstack-trace-verdict {
-    font-size: 0.875rem;
-    color: var(--ks-text-muted);
-  }
-
-  .pstack-trace-verdict.pstack-warn-text {
-    color: var(--ks-kinpaku-deep);
-    font-weight: 600;
-  }
-
-  .pstack-trace-cta {
-    font-size: 0.875rem;
-  }
-
-  .pstack-diag-heading {
-    margin-top: 0;
-    margin-bottom: 12px;
-    font-size: 1.125rem;
-  }
-
-  .pstack-diag-tabs {
-    margin-bottom: 16px;
-  }
-
-  .pstack-diag-meta {
-    margin-bottom: 10px;
-  }
-
-  .pstack-diag-mech {
-    margin: 0 0 10px;
-    font-size: 0.875rem;
-    color: var(--ks-patina-deep);
-    font-weight: 600;
-  }
-
-  .pstack-diag-line {
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    margin: 0 0 10px;
-  }
-
-  .pstack-diag-line:last-child {
-    margin-bottom: 0;
-  }
-</style>
+  <script type="application/json" data-bench-payload set:html={JSON.stringify(steps)} />
+</div>
 
 <script>
   import { setupTablist } from '../../../platform/controls';
 
-  type TraceMode = 'guided' | 'unguided';
+  document.querySelectorAll<HTMLElement>('[data-assembly-bench]').forEach((root) => {
+    const payloadEl = root.querySelector<HTMLScriptElement>('[data-bench-payload]');
+    if (!payloadEl?.textContent) return;
 
-  interface TraceTurn {
-    fuelPct: number;
-    fuelLabel: string;
-    title: string;
-    tag: string;
-    action: string;
-    log: string;
-    verdict: string;
-  }
+    type ModeKey = 'guided' | 'loose';
+    const steps = JSON.parse(payloadEl.textContent) as Array<{
+      num: string;
+      brick: string;
+      guided: { pct: number; pctLabel: string; heading: string; summary: string; verdict: string; skillSnippet: string; rawLog: string };
+      loose: { pct: number; pctLabel: string; heading: string; summary: string; trap: string; skillSnippet: string; rawLog: string };
+    }>;
 
-  interface TraceModeData {
-    status: string;
-    fuelNote: string;
-    ctaLabel: string;
-    ctaHref: string;
-    turns: TraceTurn[];
-  }
+    let mode: ModeKey = 'guided';
+    let stepIndex = 0;
+    let showRaw = false;
+    let timer: number | null = null;
 
-  const dataEl = document.getElementById('pstack-trace-data');
-  const traceData: Record<TraceMode, TraceModeData> | null = dataEl?.textContent
-    ? JSON.parse(dataEl.textContent)
-    : null;
+    const modeTabs = root.querySelector<HTMLElement>('[data-bench-mode-tabs]');
+    const stepTabs = root.querySelector<HTMLElement>('[data-bench-step-tabs]');
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bench-mode]'));
+    const brickBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bench-step]'));
 
-  const benchTablist = document.querySelector('[data-pstack-bench-tablist]');
-  const beatTablist = document.querySelector('[data-pstack-beat-tablist]');
-  const diagTablist = document.querySelector('[data-pstack-diag-tablist]');
+    const stepLabelEl = root.querySelector<HTMLElement>('[data-bench-step-label]');
+    const arrowPath = root.querySelector<SVGPathElement>('[data-bench-arrow]');
+    const headingEl = root.querySelector<HTMLElement>('[data-bench-heading]');
+    const summaryEl = root.querySelector<HTMLElement>('[data-bench-summary]');
+    const calloutEl = root.querySelector<HTMLElement>('[data-bench-callout]');
+    const calloutIcon = root.querySelector<SVGPathElement>('[data-bench-callout-icon]');
+    const verdictEl = root.querySelector<HTMLElement>('[data-bench-verdict]');
+    const pctLabelEl = root.querySelector<HTMLElement>('[data-bench-pct-label]');
+    const meterEl = root.querySelector<HTMLElement>('[data-bench-meter]');
+    const snippetLabelEl = root.querySelector<HTMLElement>('[data-bench-snippet-label]');
+    const codeEl = root.querySelector<HTMLElement>('[data-bench-code] code');
+    const rawToggleBtn = root.querySelector<HTMLButtonElement>('[data-bench-raw-toggle]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-bench-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-bench-next]');
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-bench-play]');
+    const counterEl = root.querySelector<HTMLElement>('[data-bench-counter]');
 
-  const stageEl = document.getElementById('pstack-bench-stage');
-  const statusEl = document.getElementById('pstack-bench-status');
-  const nextBtn = document.getElementById('pstack-trace-next-btn') as HTMLButtonElement | null;
-  const playBtn = document.getElementById('pstack-trace-play-btn') as HTMLButtonElement | null;
+    const brickY = [28, 84, 140, 194];
 
-  const fuelPctEl = document.getElementById('pstack-trace-fuel-pct');
-  const fuelTrackEl = document.getElementById('pstack-trace-fuel-track');
-  const fuelFillEl = document.getElementById('pstack-trace-fuel-fill');
-  const fuelNoteEl = document.getElementById('pstack-trace-fuel-note');
-
-  const traceCardEl = document.getElementById('pstack-trace-card');
-  const titleEl = document.getElementById('pstack-trace-title');
-  const tagEl = document.getElementById('pstack-trace-tag');
-  const tagDotEl = document.getElementById('pstack-trace-tag-dot');
-  const actionEl = document.getElementById('pstack-trace-action');
-  const logEl = document.getElementById('pstack-trace-log');
-  const verdictEl = document.getElementById('pstack-trace-verdict');
-  const ctaEl = document.getElementById('pstack-trace-cta') as HTMLAnchorElement | null;
-  const ctaLabelEl = document.getElementById('pstack-trace-cta-label');
-
-  const beatTabs = Array.from(
-    beatTablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []
-  );
-  const diagTabs = Array.from(
-    diagTablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []
-  );
-  const diagPanels = Array.from(
-    document.querySelectorAll<HTMLElement>('[data-pstack-diag-panel]')
-  );
-
-  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  let currentMode: TraceMode = 'guided';
-  let currentBeat = 0;
-  let syncing = false;
-  let playTimer: number | null = null;
-
-  function applyTabState(tabs: HTMLButtonElement[], activeIndex: number) {
-    tabs.forEach((tab, idx) => {
-      const isActive = idx === activeIndex;
-      tab.classList.toggle('is-active', isActive);
-      tab.classList.toggle('is-selected', isActive);
-      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
-      tab.tabIndex = isActive ? 0 : -1;
-    });
-  }
-
-  function syncTablistSelection(tabs: HTMLButtonElement[], targetIndex: number) {
-    const target = tabs[targetIndex];
-    if (!target) return;
-
-    const prevFocus = document.activeElement as HTMLElement | null;
-    if (
-      !target.classList.contains('is-active') ||
-      target.getAttribute('aria-selected') !== 'true'
-    ) {
-      target.click();
-    }
-    applyTabState(tabs, targetIndex);
-
-    if (prevFocus && document.activeElement !== prevFocus) {
-      if (prevFocus === document.body) {
-        (document.activeElement as HTMLElement | null)?.blur();
-      } else {
-        prevFocus.focus({ preventScroll: true });
+    function stopPlayback() {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      if (playBtn) {
+        playBtn.setAttribute('aria-pressed', 'false');
+        playBtn.textContent = 'Play all 4 steps';
       }
     }
-  }
 
-  function stopPlayback() {
-    if (playTimer !== null) {
-      window.clearInterval(playTimer);
-      playTimer = null;
-    }
-    if (playBtn) {
-      playBtn.setAttribute('aria-pressed', 'false');
-      playBtn.textContent = 'Play trace';
-    }
-  }
+    function render() {
+      const step = steps[stepIndex];
+      const data = mode === 'guided' ? step.guided : step.loose;
 
-  function renderTrace() {
-    if (!traceData) return;
-    const modeData = traceData[currentMode];
-    const turn = modeData.turns[currentBeat];
-    if (!turn) return;
+      if (stepLabelEl) stepLabelEl.textContent = `STEP ${step.num}`;
+      if (counterEl) counterEl.textContent = `Step ${stepIndex + 1} of ${steps.length}`;
+      if (headingEl) headingEl.textContent = data.heading;
+      if (summaryEl) summaryEl.textContent = data.summary;
+      if (pctLabelEl) pctLabelEl.textContent = `${data.pctLabel} (sample)`;
 
-    const isUnguided = currentMode === 'unguided';
-
-    if (statusEl) {
-      statusEl.textContent = modeData.status;
-      statusEl.classList.toggle('is-unguided', isUnguided);
-    }
-
-    if (fuelPctEl) {
-      fuelPctEl.textContent = turn.fuelLabel;
-      fuelPctEl.classList.toggle('is-unguided', isUnguided);
-    }
-
-    if (fuelTrackEl) {
-      fuelTrackEl.setAttribute('aria-valuenow', String(turn.fuelPct));
-    }
-
-    if (fuelFillEl) {
-      fuelFillEl.style.width = `${turn.fuelPct}%`;
-      fuelFillEl.classList.toggle('is-unguided', isUnguided);
-    }
-
-    if (fuelNoteEl) {
-      fuelNoteEl.textContent = modeData.fuelNote;
-    }
-
-    if (traceCardEl && beatTabs[currentBeat]) {
-      traceCardEl.setAttribute('aria-labelledby', beatTabs[currentBeat].id);
-    }
-
-    if (titleEl) {
-      titleEl.textContent = turn.title;
-    }
-
-    if (tagEl && tagDotEl) {
-      tagEl.classList.toggle('ks-tag-status', !isUnguided);
-      tagEl.classList.toggle('ks-tag-tell', isUnguided);
-      tagDotEl.classList.toggle('ks-dot-patina', !isUnguided);
-      tagDotEl.classList.toggle('ks-dot-gold', isUnguided);
-      tagEl.textContent = '';
-      tagEl.appendChild(tagDotEl);
-      tagEl.append(` ${turn.tag}`);
-    }
-
-    if (actionEl) {
-      actionEl.textContent = turn.action;
-    }
-
-    if (logEl) {
-      logEl.textContent = turn.log;
-    }
-
-    if (verdictEl) {
-      verdictEl.textContent = turn.verdict;
-      verdictEl.classList.toggle('pstack-warn-text', isUnguided);
-    }
-
-    if (ctaEl && ctaLabelEl) {
-      const nextHref = isUnguided ? ctaEl.dataset.unguidedHref : ctaEl.dataset.guidedHref;
-      if (nextHref) {
-        ctaEl.setAttribute('href', nextHref);
-      }
-      ctaLabelEl.textContent = modeData.ctaLabel;
-      ctaEl.classList.toggle('ks-button-primary', !isUnguided);
-      ctaEl.classList.toggle('ks-button-secondary', isUnguided);
-    }
-  }
-
-  function setBeat(
-    index: number,
-    source: 'beat' | 'diag' | 'next' | 'timer' | 'init' = 'init'
-  ) {
-    if (syncing) return;
-    const total = Math.max(beatTabs.length, 1);
-    const nextIndex = ((index % total) + total) % total;
-
-    syncing = true;
-    try {
-      currentBeat = nextIndex;
-
-      if (source !== 'beat') {
-        syncTablistSelection(beatTabs, nextIndex);
-      } else {
-        applyTabState(beatTabs, nextIndex);
+      if (meterEl) {
+        meterEl.style.width = `${data.pct}%`;
+        meterEl.classList.toggle('is-clean', mode === 'guided');
+        meterEl.classList.toggle('is-crowded', mode === 'loose');
       }
 
-      if (source !== 'diag') {
-        syncTablistSelection(diagTabs, nextIndex);
-      } else {
-        applyTabState(diagTabs, nextIndex);
+      if (calloutEl && verdictEl) {
+        calloutEl.classList.toggle('is-pass', mode === 'guided');
+        calloutEl.classList.toggle('is-trap', mode === 'loose');
+        verdictEl.textContent = mode === 'guided' ? step.guided.verdict : step.loose.trap;
       }
 
-      const activeDiagId = diagTabs[nextIndex]?.dataset.pstackDiagId;
-      diagPanels.forEach((panel) => {
-        panel.hidden = panel.dataset.pstackDiagPanel !== activeDiagId;
+      if (calloutIcon) {
+        calloutIcon.setAttribute(
+          'd',
+          mode === 'guided' ? 'M3 8.5L6.5 12L13 4.5' : 'M8 3.5V9.5M8 12.2V12.6',
+        );
+      }
+
+      if (snippetLabelEl) {
+        snippetLabelEl.textContent = showRaw ? 'Observed terminal log' : 'Plain SKILL.md rule';
+      }
+      if (rawToggleBtn) {
+        rawToggleBtn.setAttribute('aria-pressed', String(showRaw));
+        rawToggleBtn.textContent = showRaw ? 'Show plain SKILL.md' : 'Show raw log';
+      }
+      if (codeEl) {
+        codeEl.textContent = showRaw ? data.rawLog : data.skillSnippet;
+      }
+
+      modeBtns.forEach((btn) => {
+        const isSelected = btn.dataset.benchMode === mode;
+        btn.setAttribute('aria-selected', String(isSelected));
       });
 
-      renderTrace();
-    } finally {
-      syncing = false;
-    }
-  }
+      brickBtns.forEach((btn, idx) => {
+        const isActive = idx === stepIndex;
+        const isPast = idx < stepIndex;
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.classList.toggle('is-active', isActive);
+        btn.classList.toggle('is-past', isPast);
+        btn.classList.toggle('is-loose', mode === 'loose');
+      });
 
-  setupTablist(benchTablist, (btn) => {
-    stopPlayback();
-    currentMode = btn.dataset.pstackBenchMode === 'unguided' ? 'unguided' : 'guided';
-    if (stageEl) {
-      stageEl.setAttribute('aria-labelledby', btn.id);
-    }
-    renderTrace();
-  });
-
-  setupTablist(beatTablist, (btn) => {
-    if (syncing) return;
-    stopPlayback();
-    const beatIndex = Number(btn.dataset.pstackBeat ?? '0');
-    setBeat(Number.isNaN(beatIndex) ? 0 : beatIndex, 'beat');
-  });
-
-  setupTablist(diagTablist, (btn) => {
-    if (syncing) return;
-    stopPlayback();
-    const diagIndex = Number(btn.dataset.pstackDiagIndex ?? '0');
-    setBeat(Number.isNaN(diagIndex) ? 0 : diagIndex, 'diag');
-  });
-
-  [benchTablist, beatTablist, diagTablist].forEach((list) => {
-    list?.addEventListener('click', () => {
-      if (!syncing) {
-        stopPlayback();
+      if (arrowPath) {
+        const startY = brickY[stepIndex] ?? 28;
+        arrowPath.setAttribute('d', `M2 ${startY} C20 ${startY}, 16 110, 34 110`);
       }
+
+      if (prevBtn) prevBtn.disabled = stepIndex === 0;
+      if (nextBtn) nextBtn.disabled = stepIndex === steps.length - 1;
+    }
+
+    if (modeTabs) {
+      setupTablist(modeTabs, (tab) => {
+        stopPlayback();
+        mode = tab.dataset.benchMode === 'loose' ? 'loose' : 'guided';
+        render();
+      });
+    }
+
+    if (stepTabs) {
+      setupTablist(stepTabs, (tab) => {
+        stopPlayback();
+        stepIndex = Number(tab.dataset.benchStep || '0');
+        render();
+      });
+    }
+
+    rawToggleBtn?.addEventListener('click', () => {
+      showRaw = !showRaw;
+      render();
     });
-  });
 
-  nextBtn?.addEventListener('click', () => {
-    stopPlayback();
-    setBeat(currentBeat + 1, 'next');
-  });
-
-  playBtn?.addEventListener('click', () => {
-    if (playTimer !== null) {
+    prevBtn?.addEventListener('click', () => {
       stopPlayback();
-      return;
-    }
-    if (reducedMotionQuery.matches) {
-      stopPlayback();
-      return;
-    }
+      stepIndex = Math.max(0, stepIndex - 1);
+      render();
+    });
 
-    playBtn.setAttribute('aria-pressed', 'true');
-    playBtn.textContent = 'Pause';
-    playTimer = window.setInterval(() => {
-      if (reducedMotionQuery.matches) {
+    nextBtn?.addEventListener('click', () => {
+      stopPlayback();
+      stepIndex = Math.min(steps.length - 1, stepIndex + 1);
+      render();
+    });
+
+    playBtn?.addEventListener('click', () => {
+      if (timer !== null) {
         stopPlayback();
         return;
       }
-      setBeat(currentBeat + 1, 'timer');
-    }, 1800);
+      if (stepIndex === steps.length - 1) {
+        stepIndex = 0;
+        render();
+      }
+      playBtn.setAttribute('aria-pressed', 'true');
+      playBtn.textContent = 'Pause';
+      timer = window.setInterval(() => {
+        if (stepIndex < steps.length - 1) {
+          stepIndex += 1;
+          render();
+        } else {
+          stopPlayback();
+        }
+      }, 2200);
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-try-step-trigger]').forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        stopPlayback();
+        stepIndex = (stepIndex + 1) % steps.length;
+        render();
+        root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+
+    render();
   });
-
-  reducedMotionQuery.addEventListener('change', (event) => {
-    if (event.matches) {
-      stopPlayback();
-    }
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      stopPlayback();
-    }
-  });
-
-  window.addEventListener('pagehide', stopPlayback);
-
-  renderTrace();
 </script>
+
+<style>
+  .bm-bench {
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-lg);
+    overflow: hidden;
+  }
+
+  .bm-bench-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    background: var(--bm-sky-soft);
+    border-bottom: 1.5px solid var(--bm-keyline);
+  }
+
+  .bm-bench-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bm-step-num {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--bm-ink);
+    letter-spacing: 0.02em;
+  }
+
+  .bm-bench-body {
+    display: grid;
+    grid-template-columns: 158px 36px minmax(0, 1fr);
+    align-items: stretch;
+    padding: 16px;
+    gap: 4px;
+  }
+
+  .bm-brick-col {
+    display: grid;
+    gap: 10px;
+    align-content: center;
+  }
+
+  .bm-brick-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+    transition: transform var(--bm-fast) var(--bm-ease), opacity var(--bm-fast) var(--bm-ease);
+  }
+
+  .bm-brick-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .bm-brick-studs {
+    display: flex;
+    gap: 12px;
+    padding-left: 14px;
+    height: 6px;
+  }
+
+  .bm-brick-studs span {
+    width: 22px;
+    height: 6px;
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-bottom: 0;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+  }
+
+  .bm-brick-face {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1px 7px;
+    align-items: baseline;
+    padding: 8px 10px;
+    background: var(--bm-sheet);
+    border: 1.5px solid var(--bm-keyline);
+    border-radius: var(--bm-radius-xs);
+    color: var(--bm-ink);
+  }
+
+  .bm-brick-code {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--bm-muted);
+  }
+
+  .bm-brick-name {
+    font-size: 0.9rem;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .bm-brick-role {
+    grid-column: 2;
+    font-size: 0.74rem;
+    color: var(--bm-muted);
+    line-height: 1.2;
+  }
+
+  /* Prior bricks ghosted like assembly booklet steps */
+  .bm-brick-btn.is-past .bm-brick-studs span,
+  .bm-brick-btn.is-past .bm-brick-face {
+    background: var(--bm-sheet-tint);
+    border-color: var(--bm-ghost);
+    color: var(--bm-ghost-ink);
+  }
+
+  .bm-brick-btn.is-past .bm-brick-code,
+  .bm-brick-btn.is-past .bm-brick-role {
+    color: var(--bm-ghost-ink);
+  }
+
+  /* Active brick snaps in bright brick-red */
+  .bm-brick-btn.is-active .bm-brick-studs span,
+  .bm-brick-btn.is-active .bm-brick-face {
+    background: var(--bm-red);
+    border-color: var(--bm-keyline);
+    color: var(--bm-sheet);
+  }
+
+  .bm-brick-btn.is-active .bm-brick-code,
+  .bm-brick-btn.is-active .bm-brick-role {
+    color: oklch(96% 0.015 30);
+  }
+
+  /* Loose prompt mode turns active brick into warning outline */
+  .bm-brick-btn.is-active.is-loose .bm-brick-studs span,
+  .bm-brick-btn.is-active.is-loose .bm-brick-face {
+    background: var(--bm-yellow);
+    color: var(--bm-ink);
+  }
+
+  .bm-brick-btn.is-active.is-loose .bm-brick-code,
+  .bm-brick-btn.is-active.is-loose .bm-brick-role {
+    color: var(--bm-body);
+  }
+
+  .bm-connector-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bm-arrow-svg {
+    width: 36px;
+    height: 220px;
+  }
+
+  .bm-stage-col {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .bm-stage-scenario {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--bm-ink);
+  }
+
+  .bm-stage-card {
+    display: grid;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--bm-line);
+    min-width: 0;
+  }
+
+  .bm-stage-heading {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--bm-ink);
+  }
+
+  .bm-stage-summary {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.52;
+    color: var(--bm-body);
+  }
+
+  .bm-stage-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: var(--bm-radius-xs);
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .bm-stage-callout svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .bm-stage-callout.is-pass {
+    background: var(--bm-green-wash);
+    color: var(--bm-green);
+    border: 1px solid oklch(40.5% 0.105 152 / 0.35);
+  }
+
+  .bm-stage-callout.is-trap {
+    background: var(--bm-red-wash);
+    color: var(--bm-red);
+    border: 1px solid oklch(47.5% 0.175 27 / 0.35);
+  }
+
+  .bm-meter-block {
+    display: grid;
+    gap: 5px;
+  }
+
+  .bm-meter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.76rem;
+  }
+
+  .bm-meter-label {
+    color: var(--bm-muted);
+  }
+
+  .bm-meter-val {
+    font-weight: 700;
+    color: var(--bm-ink);
+  }
+
+  .bm-meter-track {
+    width: 100%;
+    height: 8px;
+    background: var(--bm-sheet-tint);
+    border: 1px solid var(--bm-line-strong);
+    border-radius: var(--bm-radius-xs);
+    overflow: hidden;
+  }
+
+  .bm-meter-fill {
+    height: 100%;
+    transition: width 220ms var(--bm-ease), background-color 220ms var(--bm-ease);
+  }
+
+  .bm-meter-fill.is-clean {
+    background: var(--bm-green);
+  }
+
+  .bm-meter-fill.is-crowded {
+    background: var(--bm-red);
+  }
+
+  .bm-snippet-wrap {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .bm-snippet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .bm-snippet-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--bm-muted);
+  }
+
+  .bm-snippet-toggle {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--bm-line-strong);
+    border-radius: var(--bm-radius-xs);
+    padding: 2px 8px;
+    font-family: var(--bm-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--bm-sky-ink);
+    cursor: pointer;
+  }
+
+  .bm-snippet-toggle:hover {
+    background: var(--bm-sky-soft);
+  }
+
+  .bm-bench-code {
+    padding: 10px 12px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+
+  .bm-bench-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    background: var(--bm-sheet-tint);
+    border-top: 1px solid var(--bm-line);
+  }
+
+  .bm-bench-foot-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bm-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 820px) {
+    .bm-bench-top {
+      padding: 8px 12px;
+      gap: 8px;
+    }
+
+    .bm-bench-body {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .bm-brick-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .bm-brick-face {
+      padding: 6px 8px;
+    }
+
+    .bm-connector-col {
+      display: none;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .bm-brick-role {
+      display: none;
+    }
+
+    .bm-brick-studs {
+      height: 4px;
+    }
+
+    .bm-brick-studs span {
+      height: 4px;
+    }
+  }
+</style>

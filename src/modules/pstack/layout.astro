@@ -30,8 +30,8 @@ const {
   title,
   description,
   currentPath,
-  chapterLabel = 'Field guide',
-  readingTime = '4 min read',
+  chapterLabel = 'Bag 1 of 4',
+  readingTime = '4 min',
   sections = [],
   prev,
   next,
@@ -46,7 +46,6 @@ function isActive(itemHref: string): boolean {
 
 const currentNavItem = config.chapters.find((item) => item.href === cleanCurrent);
 const currentSlug = currentNavItem?.slug || 'overview';
-
 const fontCss = buildFontFaceCss(config.fonts, (file) => withBase(`fonts/${file}`));
 ---
 
@@ -68,140 +67,145 @@ const fontCss = buildFontFaceCss(config.fonts, (file) => withBase(`fonts/${file}
     <style is:inline set:html={fontCss}></style>
   </head>
   <body
+    class="bm-body"
     data-current-chapter={currentSlug}
     data-guide-id={config.id}
     data-storage-key={config.storageKey}
     data-toc-margin={config.tocRootMargin}
   >
-    <a class="skip-link" href="#main">Skip to main content</a>
+    <a class="bm-skip-link" href="#main">Skip to main content</a>
 
-    <header class="site-header" data-guide-chrome>
-      <div class="site-shell header-inner">
-        <a class="brand-lockup" href={withBase(config.homeHref)}>
-          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M8 12h8m-4-4v8" stroke="var(--ks-kinpaku-rich)" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <span class="brand-wordmark">{config.wordmark}</span>
-          <span class="brand-subtitle">{config.subtitle}</span>
-        </a>
+    <div class="bm-top-chrome" data-guide-chrome>
+      <header class="bm-masthead">
+        <svg class="bm-stud-strip" aria-hidden="true" width="100%" height="14" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="bm-stud-pattern" width="24" height="14" patternUnits="userSpaceOnUse">
+              <rect x="4" y="3" width="16" height="8" rx="2" fill="none" stroke="oklch(16.5% 0.014 240 / 0.16)" stroke-width="1" />
+              <line x1="0" y1="13.5" x2="24" y2="13.5" stroke="oklch(16.5% 0.014 240 / 0.08)" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="14" fill="url(#bm-stud-pattern)" />
+        </svg>
 
-        <nav class="primary-nav" aria-label="Primary">
-          {config.chapters.map((item) => {
-            const active = isActive(item.href);
-            return (
-              <a
-                class={`nav-link${active ? ' is-active' : ''}`}
-                href={withBase(item.href)}
-                aria-current={active ? 'page' : undefined}
-                data-guide-nav={item.slug}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-          <a class="nav-link nav-switch" href={withBase('')} data-guide-hub>
-            All guides
+        <div class="bm-shell bm-masthead-inner">
+          <a class="bm-brand" href={withBase(config.homeHref)}>
+            <svg class="bm-brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="8" width="18" height="12" rx="2" fill="var(--bm-sheet)" stroke="var(--bm-keyline)" stroke-width="1.8" />
+              <rect x="6" y="4" width="5" height="4" rx="1" fill="var(--bm-red)" stroke="var(--bm-keyline)" stroke-width="1.6" />
+              <rect x="13" y="4" width="5" height="4" rx="1" fill="var(--bm-yellow)" stroke="var(--bm-keyline)" stroke-width="1.6" />
+            </svg>
+            <span class="bm-brand-wordmark">PSTACK FIELD GUIDE</span>
           </a>
-        </nav>
-      </div>
-      <div class="read-progress-track" aria-hidden="true">
-        <div class="read-progress-bar" id="read-progress-bar"></div>
-      </div>
-    </header>
 
-    <div class="site-shell docs-shell">
-      <aside class="docs-rail" aria-label="Guide navigation">
-        <div class="rail-group">
-          <p class="rail-heading">Chapters</p>
-          <ul class="rail-list">
-            {config.chapters.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <li>
-                  <a
-                    class={`rail-link${active ? ' is-active' : ''}`}
-                    href={withBase(item.href)}
-                    aria-current={active ? 'page' : undefined}
-                    data-chapter-link={item.slug}
-                  >
-                    <span>{item.railLabel}</span>
-                    <span class="rail-visited-dot" aria-hidden="true" title="Visited"></span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-          <p class="rail-meta" data-guide-rail-meta>{chapterLabel} · {readingTime}</p>
+          <a class="bm-hub-link" href={withBase('')} data-guide-hub>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+              <rect x="2" y="2" width="4.5" height="4.5" />
+              <rect x="9.5" y="2" width="4.5" height="4.5" />
+              <rect x="2" y="9.5" width="4.5" height="4.5" />
+              <rect x="9.5" y="9.5" width="4.5" height="4.5" />
+            </svg>
+            <span>All guides</span>
+          </a>
         </div>
 
-        {sections.length > 0 && (
-          <div class="rail-group">
-            <p class="rail-heading">On this page</p>
-            <ul class="rail-list" data-guide-toc>
-              {sections.map((sec, idx) => (
-                <li>
+        <nav class="bm-tabs-bar" aria-label="Chapters">
+          <div class="bm-shell">
+            <div class="bm-folder-tabs">
+              {config.chapters.map((item, idx) => {
+                const active = isActive(item.href);
+                const code = String(idx + 1).padStart(2, '0');
+                return (
                   <a
-                    class={`rail-link${idx === 0 ? ' is-active' : ''}`}
-                    href={`#${sec.id}`}
-                    data-toc-link={sec.id}
+                    class={`bm-folder-tab${active ? ' is-active' : ''}`}
+                    href={withBase(item.href)}
+                    aria-current={active ? 'page' : undefined}
+                    data-guide-nav={item.slug}
+                    data-chapter-link={item.slug}
                   >
-                    <span>{sec.label}</span>
+                    <span class="bm-tab-num">{code}</span>
+                    <span>{item.label}</span>
+                    <span class="bm-tab-check" aria-hidden="true" title="Visited">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+                        <path d="M3 8.5L6.5 12L13 4.5" />
+                      </svg>
+                    </span>
                   </a>
-                </li>
-              ))}
-            </ul>
+                );
+              })}
+            </div>
           </div>
-        )}
-      </aside>
+        </nav>
+      </header>
 
-      <main id="main" class="docs-main" data-guide-main>
-        {sections.length > 0 && (
-          <details class="mobile-toc" data-guide-mobile-toc>
-            <summary class="mobile-toc-summary">
-              <span>On this page</span>
-              <span class="mono muted">{chapterLabel} · {readingTime}</span>
+      <div class="bm-subrail">
+        <div class="bm-shell bm-subrail-inner">
+          <p class="bm-rail-meta" data-guide-rail-meta>{chapterLabel} · {readingTime}</p>
+          <ul class="bm-toc-list" data-guide-toc>
+            {sections.map((sec, idx) => (
+              <li>
+                <a
+                  class={`bm-toc-link${idx === 0 ? ' is-active' : ''}`}
+                  href={`#${sec.id}`}
+                  data-toc-link={sec.id}
+                >
+                  {sec.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="bm-progress-track" aria-hidden="true">
+          <div class="bm-progress-bar" id="read-progress-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <main id="main" class="bm-main" data-guide-main>
+      {sections.length > 0 && (
+        <div class="bm-shell">
+          <details class="bm-mobile-toc" data-guide-mobile-toc>
+            <summary class="bm-mobile-toc-summary">
+              <span>Jump to section</span>
+              <span class="bm-mono">{chapterLabel} · {readingTime}</span>
             </summary>
-            <nav class="mobile-toc-links" aria-label="Page sections">
+            <nav class="bm-mobile-toc-links" aria-label="Page sections">
               {sections.map((sec) => (
                 <a href={`#${sec.id}`}>{sec.label}</a>
               ))}
             </nav>
           </details>
-        )}
+        </div>
+      )}
 
-        <slot />
+      <slot />
 
-        {(prev || next) && (
-          <nav class="chapter-pager" aria-label="Chapter navigation">
+      {(prev || next) && (
+        <div class="bm-shell bm-pager-wrap">
+          <nav class="bm-pager" aria-label="Chapter navigation">
             {prev ? (
-              <a class="pager-link" href={withBase(prev.href)}>
-                <span class="pager-dir">Previous chapter</span>
-                <span class="pager-title">{prev.label}</span>
+              <a class="bm-pager-link" href={withBase(prev.href)}>
+                <span class="bm-pager-dir">Previous bag</span>
+                <span class="bm-pager-title">{prev.label}</span>
               </a>
             ) : (
               <div />
             )}
 
             {next && (
-              <a class="pager-link pager-link-next" href={withBase(next.href)}>
-                <span class="pager-dir">Next chapter</span>
-                <span class="pager-title">{next.label}</span>
+              <a class="bm-pager-link bm-pager-link-next" href={withBase(next.href)}>
+                <span class="bm-pager-dir">Next bag</span>
+                <span class="bm-pager-title">{next.label}</span>
               </a>
             )}
           </nav>
-        )}
-      </main>
-    </div>
+        </div>
+      )}
+    </main>
 
-    <footer class="site-footer" data-guide-footer>
-      <div class="site-shell footer-inner">
-        <p class="small-copy">
-          {config.footerSource}
-        </p>
-        <p class="small-copy mono">
-          OFL bundled fonts · Zero runtime dependencies
-        </p>
+    <footer class="bm-footer" data-guide-footer>
+      <div class="bm-shell bm-footer-inner">
+        <p>{config.footerSource}</p>
+        <p class="bm-footer-meta">OFL bundled fonts · Works offline</p>
       </div>
     </footer>
 
@@ -258,7 +262,7 @@ const fontCss = buildFontFaceCss(config.fonts, (file) => withBase(`fonts/${file}
               setActiveToc(visible.target.id);
             }
           },
-          { rootMargin: document.body.dataset.tocMargin || '-90px 0px -65% 0px', threshold: 0 },
+          { rootMargin: document.body.dataset.tocMargin || '-120px 0px -60% 0px', threshold: 0 },
         );
         observedTargets.forEach((target) => observer.observe(target));
       }
