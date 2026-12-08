@@ -303,6 +303,13 @@ def run_suite() -> int:
 
             # Copy button honors custom copiedLabel ('Copied SKILL.md')
             page.click("[data-sb-copy]")
+            try:
+                page.wait_for_function(
+                    "() => document.querySelector('[data-sb-copy]')?.textContent?.trim() !== 'Copy SKILL.md'",
+                    timeout=1000,
+                )
+            except Exception:
+                pass
             copied_label = page.locator("[data-sb-copy]").inner_text().strip()
             check(
                 "bindCopyButton honors custom 4th copiedLabel ('Copied SKILL.md')",
