@@ -8,3 +8,5 @@ dist/
 .agents/skills/
 .agents/.skill-packs-stamp
 skills-lock.json
+.agents/.skill-packs-state/
+.claude/skills/
