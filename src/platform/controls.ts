@@ -1,12 +1,18 @@
+export interface TablistController {
+  setActive: (button: HTMLButtonElement) => void;
+}
+
 export function setupTablist(
   tablist: Element | null,
   onActivate: (button: HTMLButtonElement) => void,
-): void {
-  if (!tablist) return;
+): TablistController | null {
+  if (!tablist) return null;
   const buttons = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-  if (buttons.length === 0) return;
+  if (buttons.length === 0) return null;
 
-  const activate = (btn: HTMLButtonElement, moveFocus: boolean) => {
+  const isVertical = tablist.getAttribute('aria-orientation') === 'vertical';
+
+  const setActive = (btn: HTMLButtonElement) => {
     buttons.forEach((b) => {
       const active = b === btn;
       b.classList.toggle('is-active', active);
@@ -14,6 +20,10 @@ export function setupTablist(
       b.setAttribute('aria-selected', active ? 'true' : 'false');
       b.tabIndex = active ? 0 : -1;
     });
+  };
+
+  const activate = (btn: HTMLButtonElement, moveFocus: boolean) => {
+    setActive(btn);
     if (moveFocus) btn.focus();
     onActivate(btn);
   };
@@ -24,8 +34,10 @@ export function setupTablist(
     btn.addEventListener('click', () => activate(btn, false));
     btn.addEventListener('keydown', (event) => {
       let nextIndex = -1;
-      if (event.key === 'ArrowRight') nextIndex = (idx + 1) % buttons.length;
-      else if (event.key === 'ArrowLeft') nextIndex = (idx - 1 + buttons.length) % buttons.length;
+      const nextKey = isVertical ? 'ArrowDown' : 'ArrowRight';
+      const prevKey = isVertical ? 'ArrowUp' : 'ArrowLeft';
+      if (event.key === nextKey) nextIndex = (idx + 1) % buttons.length;
+      else if (event.key === prevKey) nextIndex = (idx - 1 + buttons.length) % buttons.length;
       else if (event.key === 'Home') nextIndex = 0;
       else if (event.key === 'End') nextIndex = buttons.length - 1;
       if (nextIndex >= 0) {
@@ -34,34 +46,76 @@ export function setupTablist(
       }
     });
   });
+
+  return { setActive };
 }
 
 const copyTimers = new WeakMap<HTMLButtonElement, number>();
+
+function copyViaExecCommand(text: string): boolean {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '-9999px';
+  textarea.style.left = '-9999px';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  } finally {
+    textarea.remove();
+  }
+  return ok;
+}
+
+async function writeTextToClipboard(text: string): Promise<boolean> {
+  if (window.location.protocol === 'file:' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+    return copyViaExecCommand(text);
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return copyViaExecCommand(text);
+  }
+}
 
 export function bindCopyButton(
   button: HTMLButtonElement,
   getText: () => string,
   defaultLabel = 'Copy prompt',
+  copiedLabel = 'Copied',
 ): void {
-  button.addEventListener('click', async () => {
+  button.addEventListener('click', () => {
     const prior = copyTimers.get(button);
     if (prior !== undefined) {
       window.clearTimeout(prior);
     }
 
     const labelSpan = button.querySelector<HTMLElement>('[data-copy-label]') || button;
-    try {
-      await navigator.clipboard.writeText(getText());
-      labelSpan.textContent = 'Copied';
-    } catch {
-      labelSpan.textContent = 'Copy manually';
+    const text = getText();
+
+    const finish = (copied: boolean) => {
+      labelSpan.textContent = copied ? copiedLabel : 'Copy manually';
+      const id = window.setTimeout(() => {
+        labelSpan.textContent = defaultLabel;
+        copyTimers.delete(button);
+      }, 1500);
+      copyTimers.set(button, id);
+    };
+
+    if (window.location.protocol === 'file:' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      finish(copyViaExecCommand(text));
+      return;
     }
 
-    const id = window.setTimeout(() => {
-      labelSpan.textContent = defaultLabel;
-      copyTimers.delete(button);
-    }, 1500);
-    copyTimers.set(button, id);
+    void writeTextToClipboard(text).then(finish);
   });
 }
 

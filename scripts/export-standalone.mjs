@@ -207,10 +207,13 @@ function buildRouterScript(chapterTitles, defaultSlug, storageKey, tocRootMargin
     bindTocSpy(slug);
 
     if (updateHash) {
-      try {
-        history.replaceState(null, "", "#" + slug);
-      } catch (_err) {
-        window.location.hash = "#" + slug;
+      var nextHash = "#" + slug;
+      if (window.location.hash !== nextHash) {
+        try {
+          history.pushState(null, "", nextHash);
+        } catch (_err) {
+          window.location.hash = nextHash;
+        }
       }
     }
 
@@ -253,10 +256,13 @@ function buildRouterScript(chapterTitles, defaultSlug, storageKey, tocRootMargin
       });
     }
     if (pushHistory) {
-      try {
-        history.replaceState(null, "", "#" + target);
-      } catch (_err) {
-        window.location.hash = "#" + target;
+      var anchorHash = "#" + target;
+      if (window.location.hash !== anchorHash) {
+        try {
+          history.pushState(null, "", anchorHash);
+        } catch (_err) {
+          window.location.hash = anchorHash;
+        }
       }
     }
     updateProgress();
@@ -394,7 +400,13 @@ function exportModule(mod) {
       inlineScripts.add(body);
     }
 
-    const title = extractMatch(html, /<title>([\s\S]*?)<\/title>/, "title", relHtml)[1].trim();
+    const rawTitle = extractMatch(html, /<title>([\s\S]*?)<\/title>/, "title", relHtml)[1].trim();
+    const title = rawTitle
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&#x27;/g, "'");
     const tocMatch = extractMatch(
       html,
       /<ul\b([^>]*\bdata-guide-toc\b[^>]*)>([\s\S]*?)<\/ul>/i,
