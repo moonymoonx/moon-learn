@@ -1,0 +1,276 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ButtonArrow from '../../components/ButtonArrow.astro';
+import PstackPromptBench from '../../components/pstack/PstackPromptBench.astro';
+import { loadPstackSnapshot } from '../../data/pstack';
+import { withBase } from '../../lib/paths';
+
+const pstack = await loadPstackSnapshot();
+
+const sections = [
+  { id: 'why-pstack', label: 'Why unguided runs fail' },
+  { id: 'prompt-bench', label: 'Guided vs. unguided bench' },
+  { id: 'pstack-chapters', label: 'Three chapters' },
+];
+---
+
+<BaseLayout
+  guide="pstack"
+  title="pstack Field Guide: What, Why, and How It Works"
+  description="An interactive guide to poteto's pstack workflow system: poteto-mode playbooks, multi-model panels, 36 workflow skills, and 24 engineering principles."
+  currentPath="pstack"
+  chapterLabel="Overview"
+  readingTime="3 min read"
+  sections={sections}
+  next={{ href: 'pstack/anatomy', label: 'Chapter 1: How pstack is built' }}
+>
+  <section class="hero-band">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Why agent runs drift off course, and how pstack keeps them grounded</h1>
+        <p class="lead">
+          Send an AI coding tool a bug or feature request with one loose prompt and it edits guesses, fills its context window, and treats a passing build as proof. pstack replaces that drift with a {pstack.counts.modeLines}-line router skill, {pstack.counts.playbooks} task playbooks, {pstack.counts.workflowSkills} workflow skills, and {pstack.counts.principles} engineering principles.
+        </p>
+        <p class="small-copy mono hero-meta">
+          {pstack.counts.totalSkills} skills · {pstack.counts.playbooks} playbooks · {pstack.counts.principles} principles
+        </p>
+        <div class="ks-button-row">
+          <a class="ks-button ks-button-primary" href={withBase('pstack/anatomy')}>
+            Start Chapter 1: Anatomy
+            <ButtonArrow />
+          </a>
+          <a class="ks-button ks-button-secondary" href={withBase('pstack/playbook')}>
+            Explore {pstack.counts.workflowSkills} workflow skills
+          </a>
+        </div>
+      </div>
+
+      <aside class="paper-panel chapter-plate" aria-label="Inside pstack specification">
+        <div class="plate-head">
+          <p class="plate-title">Inside pstack</p>
+          <span class="ks-tag ks-tag-status">
+            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+            Live snapshot
+          </span>
+        </div>
+
+        <dl class="plate-rows">
+          <div class="plate-row">
+            <dt>Mode router</dt>
+            <dd class="mono tabular"><code>poteto-mode/SKILL.md</code> ({pstack.counts.modeLines} lines)</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Task playbooks</dt>
+            <dd class="mono tabular">{pstack.counts.playbooks} Markdown checklists</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Workflow skills</dt>
+            <dd class="mono tabular">{pstack.counts.workflowSkills} slash skills</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Principles</dt>
+            <dd class="mono tabular">{pstack.counts.principles} situational rules</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Auto-trigger skill</dt>
+            <dd class="mono tabular">{pstack.counts.autoTriggerSkills} auto · {pstack.counts.explicitOnlySkills} explicit</dd>
+          </div>
+        </dl>
+
+        <p class="small-copy plate-foot">
+          <a href={withBase('pstack/anatomy')}>See how all four layers connect</a>
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-band" id="why-pstack">
+    <h2>What breaks when an agent runs without structure</h2>
+    <div class="pstack-problem-grid">
+      <div class="pstack-problem-prose">
+        <p>
+          An unguided coding agent jumps straight from an error message to file edits. It dumps raw logs and whole modules into one chat thread. Earlier rules vanish during compaction, and the agent treats a green build as proof.
+        </p>
+        <p>
+          Running <code>/poteto-mode</code> stops all three failures. It routes the prompt into one of {pstack.counts.playbooks} ordered playbooks, spawns fresh workers that open <code>worker.md</code> on line 1, and checks real runtime output before it reports done.
+        </p>
+      </div>
+
+      <aside class="paper-well pstack-contrast-ledger" aria-label="Prompt failure modes versus pstack controls">
+        <h3 class="pstack-contrast-heading">Where loose runs fail vs. what pstack runs</h3>
+        <dl class="plate-rows">
+          <div class="plate-row pstack-contrast-row">
+            <dt>Guessing before reproducing</dt>
+            <dd class="mono tabular">{pstack.counts.playbooks} ordered playbooks</dd>
+          </div>
+          <div class="plate-row pstack-contrast-row">
+            <dt>Bloated single-chat context</dt>
+            <dd class="mono tabular">worker.md + fresh subagents</dd>
+          </div>
+          <div class="plate-row pstack-contrast-row">
+            <dt>Build logs used as proof</dt>
+            <dd class="mono tabular">{pstack.counts.principles} verified principles</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-band" id="prompt-bench">
+    <h2>Step through a guided /poteto-mode trace against an unguided run</h2>
+    <p>
+      Switch between <code>/poteto-mode</code> and an unguided prompt on the same webhook retry bug. Step or play through all four beats to inspect each turn and watch the parent context gauge diverge.
+    </p>
+    <PstackPromptBench />
+  </section>
+
+  <section class="section-band" id="pstack-chapters">
+    <h2>Read the three chapters in order</h2>
+    <p>
+      Read these three chapters in order to see how pstack splits routers from playbooks and model budgets, pick the right command during daily work, and compose crisp prompts.
+    </p>
+
+    <div class="pstack-path-ledger">
+      <article class="pstack-path-col">
+        <div class="pstack-path-meta">
+          <h3 class="pstack-path-title">Chapter 1: how pstack is built</h3>
+          <span class="mono pstack-path-tag">{pstack.counts.modeLines} lines · {pstack.counts.rolesConfigured} roles</span>
+        </div>
+        <p class="pstack-path-copy">
+          Inspect the four-layer diagram, simulate <code>/setup-pstack</code> across budgets and tools, read every line of <code>poteto-mode/SKILL.md</code>, and compare six tool mappings.
+        </p>
+        <a class="pstack-path-link" href={withBase('pstack/anatomy')}>Open Anatomy</a>
+      </article>
+
+      <article class="pstack-path-col">
+        <div class="pstack-path-meta">
+          <h3 class="pstack-path-title">Chapter 2: playbook and skills</h3>
+          <span class="mono pstack-path-tag">{pstack.counts.workflowSkills} skills · {pstack.counts.playbooks} playbooks</span>
+        </div>
+        <p class="pstack-path-copy">
+          Follow the four-step setup cadence, test close calls like <code>/arena</code> versus <code>/swarm</code>, search all {pstack.counts.workflowSkills} skills, and browse {pstack.counts.principles} principles plus {pstack.counts.playbooks} playbooks.
+        </p>
+        <a class="pstack-path-link" href={withBase('pstack/playbook')}>Open Playbook</a>
+      </article>
+
+      <article class="pstack-path-col">
+        <div class="pstack-path-meta">
+          <h3 class="pstack-path-title">Chapter 3: make pstack yours</h3>
+          <span class="mono pstack-path-tag">6 habits · prompt composer</span>
+        </div>
+        <p class="pstack-path-copy">
+          Apply six practical habits with real file excerpts, compose prompts with live playbook routing, and fix common drift with eight recovery pairs.
+        </p>
+        <a class="pstack-path-link" href={withBase('pstack/make-it-yours')}>Open Make it yours</a>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-meta,
+  .plate-foot,
+  .chapter-plate .ks-tag,
+  .plate-rows dt,
+  .plate-rows dd {
+    font-size: 0.875rem;
+  }
+
+  .pstack-problem-grid {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: 20px 36px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .pstack-problem-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pstack-problem-prose,
+  .pstack-contrast-ledger {
+    min-width: 0;
+  }
+
+  .pstack-contrast-heading {
+    margin: 0 0 10px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ks-ink);
+  }
+
+  .pstack-contrast-row dd {
+    color: var(--ks-patina-deep);
+    font-weight: 600;
+  }
+
+  .pstack-path-ledger {
+    margin-top: 22px;
+    background: var(--ks-paper-raised);
+    border: 1px solid var(--ks-rule-strong);
+    border-radius: var(--ks-radius-panel);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: hidden;
+  }
+
+  @media (max-width: 980px) {
+    .pstack-path-ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pstack-path-col {
+    padding: 24px 26px;
+    border-right: 1px solid var(--ks-rule);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .pstack-path-col:last-child {
+    border-right: 0;
+  }
+
+  @media (max-width: 980px) {
+    .pstack-path-col {
+      border-right: 0;
+      border-bottom: 1px solid var(--ks-rule);
+    }
+
+    .pstack-path-col:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .pstack-path-meta {
+    display: grid;
+    gap: 6px;
+  }
+
+  .pstack-path-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .pstack-path-tag {
+    font-size: 0.875rem;
+    color: var(--ks-patina-deep);
+  }
+
+  .pstack-path-copy {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .pstack-path-link {
+    justify-self: start;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+</style>

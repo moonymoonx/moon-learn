@@ -1,36 +1,53 @@
-# Impeccable Field Guide (`moon-learn`)
+# Field Guides (`moon-learn`)
 
-Interactive learning guides built with Astro using Impeccable's **Paper and Instruments** visual system, starting with the **Impeccable Field Guide** — an interactive breakdown of the What, Why, and How behind `impeccable-moon` and modular AI skill design.
+Interactive field guides built with Astro on the Paper and Instruments design system. This repository publishes two self-contained guides that open in any browser with zero install.
 
-## Quick Offline Viewing (Zero Install)
+## Offline Field Guides (Zero Install)
 
-Want to read it immediately in any local browser without running Node or a server? Download [`impeccable-field-guide.html`](./impeccable-field-guide.html) (`~914 KB`, self-contained with all 4 chapters, interactive instruments, CSS, JS, and OFL fonts):
+Both standalone HTML files bundle all chapters, interactive instruments, styles, scripts, and OFL fonts. Save either file and double-click it to read offline.
 
-- On GitHub, open [`impeccable-field-guide.html`](https://github.com/moonymoonx/moon-learn/blob/main/impeccable-field-guide.html) and click **Download raw file**.
-- Or save via terminal:
+### 1. pstack Field Guide (`pstack-field-guide.html`)
+
+Covers poteto's `pstack` workflow across 4 chapters and 9 interactive instruments.
+
+- Open [`pstack-field-guide.html`](https://github.com/moonymoonx/moon-learn/blob/main/pstack-field-guide.html) on GitHub and click **Download raw file**.
+- Or save it from a terminal.
+
+```bash
+curl -fsSL -o pstack-field-guide.html https://raw.githubusercontent.com/moonymoonx/moon-learn/main/pstack-field-guide.html
+```
+
+### 2. Impeccable Field Guide (`impeccable-field-guide.html`)
+
+Covers `impeccable-moon` and modular AI skill design across 4 chapters and 8 interactive instruments.
+
+- Open [`impeccable-field-guide.html`](https://github.com/moonymoonx/moon-learn/blob/main/impeccable-field-guide.html) on GitHub and click **Download raw file**.
+- Or save it from a terminal.
 
 ```bash
 curl -fsSL -o impeccable-field-guide.html https://raw.githubusercontent.com/moonymoonx/moon-learn/main/impeccable-field-guide.html
 ```
 
-Double-click the saved file to open it directly offline.
+## Local Development and Commands
 
-## Local Development & Commands
-
-This repository bundles its frozen metadata snapshot in [`src/data/repo-snapshot.json`](./src/data/repo-snapshot.json), so building and running it requires no parent `impeccable-moon` checkout.
+This repository tracks frozen metadata snapshots under `src/data/`. Local builds need no external skill repositories.
 
 ```bash
 bun install
-bun run dev                # Start local Astro dev server
-bun run build              # Build multi-page static site into dist/
-bun run export:standalone  # Rebuild dist/ and bundle single-file impeccable-field-guide.html
+bun run dev                # Start the local Astro dev server
+bun run build              # Build the multi-page static site into dist/
+bun run export:all         # Rebuild dist/ and export both offline HTML guides
+bun run export:pstack      # Export standalone pstack-field-guide.html
+bun run export:standalone  # Export standalone impeccable-field-guide.html
 ```
 
-### Refreshing Metadata from `impeccable-moon`
+## Refreshing Snapshots
 
-If commands, rules, or supported tools change in a local clone of `impeccable-moon`, regenerate the snapshot and standalone bundle:
+Run the snapshot commands when upstream skill files, commands, or rules change.
 
 ```bash
-IMPECCABLE_SOURCE_REPO=../impeccable-moon bun run snapshot:refresh
-bun run export:standalone
+bun run snapshot:pstack    # Refresh the pstack metadata snapshot
+bun run snapshot:refresh   # Refresh the impeccable-moon metadata snapshot
 ```
+
+Run `bun run export:all` afterward to update both standalone HTML files.

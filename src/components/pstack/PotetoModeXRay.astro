@@ -1,0 +1,417 @@
+---
+import type { PstackModeLine, PstackXRayZone } from '../../data/pstack';
+
+export interface Props {
+  lines: PstackModeLine[];
+  zones: PstackXRayZone[];
+}
+
+const { lines, zones } = Astro.props;
+const initialStart = zones[0]?.startLine ?? 1;
+const initialEnd = zones[0]?.endLine ?? 1;
+const annotatedLines = lines.map((line) => ({
+  ...line,
+  initialActive: line.lineNumber >= initialStart && line.lineNumber <= initialEnd,
+}));
+
+const zoneShortLabels: Record<string, string> = {
+  frontmatter: 'Frontmatter',
+  'non-negotiables': 'Rules',
+  principles: 'Principles',
+  autonomy: 'Autonomy',
+  subagents: 'Subagents',
+  harness: 'Harness',
+};
+
+const quickJumps = [
+  {
+    id: 'explicit-only',
+    label: 'L4 · disable-model-invocation: true',
+    lineNumber: 4,
+    zoneId: 'frontmatter',
+  },
+  {
+    id: 'worker-kickoff',
+    label: 'L20 · worker.md',
+    lineNumber: 20,
+    zoneId: 'non-negotiables',
+  },
+  {
+    id: 'attack-premise',
+    label: 'L40 · Attack the Premise',
+    lineNumber: 40,
+    zoneId: 'principles',
+  },
+  {
+    id: 'prove-it-works',
+    label: 'L59 · Prove It Works',
+    lineNumber: 59,
+    zoneId: 'principles',
+  },
+  {
+    id: 'harness-map',
+    label: 'L102 · ## Harness',
+    lineNumber: 102,
+    zoneId: 'harness',
+  },
+] as const;
+---
+
+<section class="pstack-xray-wrap" aria-label="Interactive poteto-mode/SKILL.md source inspector">
+  <div class="pstack-xray-strip-wrap">
+    <div class="ks-instrument-strip" role="tablist" aria-label="Inspect poteto-mode/SKILL.md zones" data-pstack-xray-tablist>
+      {zones.map((zone, idx) => (
+        <button
+          type="button"
+          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          role="tab"
+          id={`pstack-xray-tab-${zone.id}`}
+          aria-controls={`pstack-xray-panel-${zone.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-pstack-xray-tab={zone.id}
+          data-pstack-start-line={zone.startLine}
+          data-pstack-end-line={zone.endLine}
+        >
+          {zoneShortLabels[zone.id] || zone.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="pstack-xray-jumps" id="pstack-xray-jumps" role="group" aria-label="Show me where inside poteto-mode/SKILL.md">
+    <span class="pstack-xray-jumps-label">Show me where</span>
+    <div class="pstack-xray-jump-list">
+      {quickJumps.map((jump) => (
+        <button
+          type="button"
+          class="ks-button ks-button-secondary ks-button-compact pstack-xray-jump-btn"
+          id={`pstack-xray-jump-${jump.id}`}
+          data-pstack-jump-line={jump.lineNumber}
+          data-pstack-jump-zone={jump.zoneId}
+          aria-pressed="false"
+        >
+          {jump.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="pstack-xray-grid">
+    <div class="paper-well pstack-xray-code-pane" aria-label="Source lines from poteto-mode/SKILL.md">
+      <div class="pstack-xray-code-head">
+        <span class="mono pstack-xray-filename">poteto-mode/SKILL.md</span>
+        <span class="mono small-copy">{lines.length} lines total</span>
+      </div>
+      <div class="pstack-xray-lines" id="pstack-xray-lines">
+        {annotatedLines.map((line) => (
+          <div
+            class={`pstack-xray-line${line.initialActive ? ' is-highlighted' : ''}`}
+            data-pstack-line-number={line.lineNumber}
+          >
+            <span class="pstack-xray-mark" aria-hidden="true"></span>
+            <span class="pstack-xray-num mono tabular">{line.lineNumber}</span>
+            <span class="pstack-xray-text mono">{line.text || ' '}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="pstack-xray-notes-pane">
+      {zones.map((zone, idx) => (
+        <article
+          class="paper-panel pstack-xray-note"
+          role="tabpanel"
+          id={`pstack-xray-panel-${zone.id}`}
+          aria-labelledby={`pstack-xray-tab-${zone.id}`}
+          data-pstack-xray-panel={zone.id}
+          hidden={idx !== 0}
+        >
+          <h3 class="pstack-xray-note-title">{zone.label}</h3>
+          <p>{zone.summary}</p>
+
+          <div class="pstack-xray-callout">
+            <h4 class="pstack-xray-subhead">Why poteto writes it this way</h4>
+            <p class="small-copy">{zone.whyPotetoDoesIt}</p>
+          </div>
+
+          <div class="pstack-xray-callout">
+            <h4 class="pstack-xray-subhead">What to copy for your own mode skill</h4>
+            <p class="small-copy">{zone.lessonForYourSkills}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .pstack-xray-wrap {
+    margin-top: 24px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .pstack-xray-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .pstack-xray-jumps-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-text-muted);
+    white-space: nowrap;
+  }
+
+  .pstack-xray-jump-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pstack-xray-jump-btn {
+    font-family: var(--ks-mono);
+  }
+
+  .pstack-xray-jump-btn[aria-pressed='true'] {
+    border-color: var(--ks-patina-deep);
+    color: var(--ks-patina-deep);
+    background: var(--ks-paper);
+  }
+
+  .pstack-xray-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .pstack-xray-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pstack-xray-code-pane {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .pstack-xray-notes-pane {
+    min-width: 0;
+  }
+
+  @media (min-width: 901px) {
+    .pstack-xray-notes-pane {
+      position: sticky;
+      top: 86px;
+    }
+  }
+
+  .pstack-xray-code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--ks-rule);
+    background: var(--ks-paper-raised);
+  }
+
+  .pstack-xray-filename {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-patina-deep);
+  }
+
+  .pstack-xray-lines {
+    position: relative;
+    max-height: 480px;
+    overflow: auto;
+    padding: 12px 0;
+    font-size: 0.8125rem;
+    line-height: 1.62;
+  }
+
+  .pstack-xray-line {
+    display: grid;
+    grid-template-columns: 10px 36px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    padding: 4px 16px;
+    background: transparent;
+    color: var(--ks-text-muted);
+    cursor: pointer;
+    transition: color var(--ks-quick) var(--ks-ease), background-color var(--ks-quick) var(--ks-ease);
+  }
+
+  .pstack-xray-line:hover {
+    color: var(--ks-ink);
+  }
+
+  .pstack-xray-mark {
+    width: 6px;
+    height: 6px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  .pstack-xray-line.is-highlighted {
+    color: var(--ks-ink);
+    font-weight: 600;
+  }
+
+  .pstack-xray-line.is-highlighted .pstack-xray-mark {
+    background: var(--ks-kinpaku);
+    box-shadow: var(--ks-led);
+  }
+
+  .pstack-xray-line.is-pinned {
+    background: var(--ks-patina-wash);
+    color: var(--ks-ink);
+    font-weight: 600;
+  }
+
+  .pstack-xray-line.is-pinned .pstack-xray-mark {
+    background: var(--ks-kinpaku);
+    box-shadow: 0 0 0 2px var(--ks-patina-deep), var(--ks-led);
+  }
+
+  .pstack-xray-num {
+    text-align: right;
+    color: var(--ks-text-faint);
+    user-select: none;
+  }
+
+  .pstack-xray-line.is-highlighted .pstack-xray-num,
+  .pstack-xray-line.is-pinned .pstack-xray-num {
+    color: var(--ks-patina-deep);
+    font-weight: 700;
+  }
+
+  .pstack-xray-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .pstack-xray-note-title {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.25rem;
+  }
+
+  .pstack-xray-callout {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ks-rule);
+  }
+
+  .pstack-xray-subhead {
+    margin: 0 0 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pstack-xray-line {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { setupTablist } from '../../lib/controls';
+
+  const xrayTablist = document.querySelector('[data-pstack-xray-tablist]');
+  const xrayPanels = document.querySelectorAll<HTMLElement>('[data-pstack-xray-panel]');
+  const xrayLines = document.querySelectorAll<HTMLElement>('[data-pstack-line-number]');
+  const linesContainer = document.getElementById('pstack-xray-lines');
+  const xrayButtons = Array.from(xrayTablist?.querySelectorAll<HTMLButtonElement>('[data-pstack-xray-tab]') || []);
+  const jumpButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pstack-jump-line]'));
+
+  let pendingPinLine: number | null = null;
+
+  function syncJumpButtons(pinnedLine: number | null) {
+    jumpButtons.forEach((btn) => {
+      const match = pinnedLine !== null && Number(btn.dataset.pstackJumpLine) === pinnedLine;
+      btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+  }
+
+  setupTablist(xrayTablist, (btn) => {
+    const targetId = btn.dataset.pstackXrayTab;
+    const startLine = Number(btn.dataset.pstackStartLine);
+    const endLine = Number(btn.dataset.pstackEndLine);
+    const pinTarget = pendingPinLine;
+    pendingPinLine = null;
+
+    xrayPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.pstackXrayPanel !== targetId;
+    });
+
+    let firstHighlighted: HTMLElement | null = null;
+    let pinnedRow: HTMLElement | null = null;
+
+    xrayLines.forEach((row) => {
+      const num = Number(row.dataset.pstackLineNumber);
+      const active = num >= startLine && num <= endLine;
+      const pinned = pinTarget !== null && num === pinTarget;
+      row.classList.toggle('is-highlighted', active);
+      row.classList.toggle('is-pinned', pinned);
+      if (active && !firstHighlighted) {
+        firstHighlighted = row;
+      }
+      if (pinned) {
+        pinnedRow = row;
+      }
+    });
+
+    syncJumpButtons(pinTarget);
+
+    const scrollTarget = pinnedRow || firstHighlighted;
+    if (scrollTarget && linesContainer) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const offsetTop = (scrollTarget as HTMLElement).offsetTop;
+      linesContainer.scrollTo({
+        top: Math.max(0, offsetTop - (pinnedRow ? 48 : 20)),
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    }
+  });
+
+  jumpButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lineNum = Number(btn.dataset.pstackJumpLine);
+      const zoneId = btn.dataset.pstackJumpZone;
+      const matchingTab =
+        xrayButtons.find((tab) => tab.dataset.pstackXrayTab === zoneId) ||
+        xrayButtons.find((tab) => {
+          const s = Number(tab.dataset.pstackStartLine);
+          const e = Number(tab.dataset.pstackEndLine);
+          return lineNum >= s && lineNum <= e;
+        });
+      if (!matchingTab) return;
+      pendingPinLine = lineNum;
+      matchingTab.click();
+    });
+  });
+
+  xrayLines.forEach((row) => {
+    row.addEventListener('click', () => {
+      const lineNum = Number(row.dataset.pstackLineNumber);
+      const matchingTab = xrayButtons.find((btn) => {
+        const s = Number(btn.dataset.pstackStartLine);
+        const e = Number(btn.dataset.pstackEndLine);
+        return lineNum >= s && lineNum <= e;
+      });
+      if (!matchingTab) return;
+      pendingPinLine = lineNum;
+      matchingTab.click();
+    });
+  });
+</script>

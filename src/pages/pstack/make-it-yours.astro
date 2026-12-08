@@ -1,0 +1,438 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilePeek from '../../components/FilePeek.astro';
+import PstackPromptComposer from '../../components/pstack/PstackPromptComposer.astro';
+import { loadPstackSnapshot } from '../../data/pstack';
+
+const pstack = await loadPstackSnapshot();
+
+type RecoveryCategory = 'routing' | 'models' | 'parallel' | 'proof';
+
+function classifyRecoveryRow(row: { symptom: string; relatedSkill: string }): RecoveryCategory {
+  const skill = row.relatedSkill.toLowerCase();
+  const symptom = row.symptom.toLowerCase();
+  if (skill.includes('setup-pstack')) return 'models';
+  if (skill.includes('swarm') || symptom.includes('overnight') || symptom.includes('loop')) return 'parallel';
+  if (skill.includes('principle-prove-it-works')) return 'proof';
+  return 'routing';
+}
+
+const recoveryRows = pstack.recoveryRows.map((row, idx) => ({
+  ...row,
+  index: idx,
+  category: classifyRecoveryRow(row),
+}));
+const totalRecovery = recoveryRows.length;
+const lastRowStart = totalRecovery - (totalRecovery % 2 === 0 ? 2 : 1);
+
+const sections = [
+  { id: 'six-habits', label: 'Six working habits' },
+  { id: 'prompt-composer', label: 'Prompt composer' },
+  { id: 'troubleshooting', label: 'Recovery ledger' },
+];
+---
+
+<BaseLayout
+  guide="pstack"
+  title="Make pstack yours: habits, composer, and recovery | pstack Field Guide"
+  description="Six operational habits from poteto's pstack workflow, a live prompt composer with routing preview, and eight fixes when an agent run drifts."
+  currentPath="pstack/make-it-yours"
+  chapterLabel="Chapter 3 of 3"
+  readingTime="5 min read"
+  sections={sections}
+  prev={{ href: 'pstack/playbook', label: 'Chapter 2: Playbook and skills' }}
+>
+  <section class="hero-band">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Six habits and a prompt composer for daily pstack runs</h1>
+        <p class="lead">
+          You get the most from pstack when your prompt names the goal, the pass or fail done check, and any hard constraint while leaving the playbook to sequence the work. Use these six habits, compose prompts with live routing, and fix common run failures cleanly.
+        </p>
+      </div>
+
+      <aside class="paper-panel chapter-plate" aria-label="Customization kit specification">
+        <div class="plate-head">
+          <p class="plate-title">Customization kit</p>
+          <span class="ks-tag ks-tag-status">
+            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+            Operator habits
+          </span>
+        </div>
+        <dl class="plate-rows">
+          <div class="plate-row">
+            <dt>Core habits</dt>
+            <dd class="mono tabular">{pstack.lessons.length} working patterns</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Composer presets</dt>
+            <dd class="mono tabular">{pstack.composerPresets.length} task archetypes</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Constraint toggles</dt>
+            <dd class="mono tabular">5 runtime switches</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Recovery pairs</dt>
+            <dd class="mono tabular">{totalRecovery} symptom fixes</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-band" id="six-habits">
+    <h2>Six habits that keep agents honest</h2>
+    <p>
+      Each card contrasts a weak prompting reflex against the exact mechanism pstack enforces, backed by lines read from the live skill files.
+    </p>
+
+    <div class="pstack-lessons-list">
+      {pstack.lessons.map((lesson) => (
+        <article class="paper-panel pstack-lesson-block">
+          <h3 class="pstack-lesson-title">{lesson.title}</h3>
+
+          <div class="pstack-comparison-pair">
+            <div class="pstack-comparison-col">
+              <p class="pstack-pair-label mono">Weak habit</p>
+              <p class="small-copy">{lesson.weakHabit}</p>
+            </div>
+            <div class="pstack-comparison-col">
+              <p class="pstack-pair-label mono pstack-pair-label-patina">pstack habit</p>
+              <p class="small-copy">{lesson.pstackHabit}</p>
+            </div>
+          </div>
+
+          <FilePeek
+            filePath={lesson.peekPath}
+            note={lesson.peekSummary}
+            code={lesson.peekCode}
+          />
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section-band" id="prompt-composer">
+    <h2>Prompt composer and live critique lab</h2>
+    <p>
+      Pick a preset, compare weak prompts against pstack prompts, and watch the four-signal meter score your goal, done check, and constraints in real time.
+    </p>
+    <PstackPromptComposer presets={pstack.composerPresets} />
+  </section>
+
+  <section class="section-band" id="troubleshooting">
+    <h2>Recovery ledger when a run goes wrong</h2>
+    <p>
+      Eight common failure symptoms pulled from <code>poteto-help/SKILL.md</code> with the exact one-line recovery or config fix. Filter by category and copy any fix straight into your session.
+    </p>
+
+    <div class="pstack-recovery-toolbar">
+      <div
+        class="ks-instrument-strip is-paper"
+        role="group"
+        aria-label="Filter recovery symptoms"
+        data-pstack-recovery-filter
+      >
+        <button
+          type="button"
+          class="ks-instrument-key is-active"
+          id="pstack-recovery-filter-all"
+          aria-pressed="true"
+          data-pstack-filter-cat="all"
+        >
+          All ({totalRecovery})
+        </button>
+        <button
+          type="button"
+          class="ks-instrument-key"
+          id="pstack-recovery-filter-routing"
+          aria-pressed="false"
+          data-pstack-filter-cat="routing"
+        >
+          Mode &amp; routing
+        </button>
+        <button
+          type="button"
+          class="ks-instrument-key"
+          id="pstack-recovery-filter-models"
+          aria-pressed="false"
+          data-pstack-filter-cat="models"
+        >
+          Models &amp; cost
+        </button>
+        <button
+          type="button"
+          class="ks-instrument-key"
+          id="pstack-recovery-filter-parallel"
+          aria-pressed="false"
+          data-pstack-filter-cat="parallel"
+        >
+          Parallel &amp; loops
+        </button>
+        <button
+          type="button"
+          class="ks-instrument-key"
+          id="pstack-recovery-filter-proof"
+          aria-pressed="false"
+          data-pstack-filter-cat="proof"
+        >
+          Proof &amp; truth
+        </button>
+      </div>
+      <p
+        class="small-copy mono tabular pstack-recovery-count"
+        id="pstack-recovery-count"
+        aria-live="polite"
+      >
+        Showing {totalRecovery} of {totalRecovery} failure pairs
+      </p>
+    </div>
+
+    <div class="pstack-recovery-ledger" data-single={totalRecovery === 1 ? 'true' : 'false'}>
+      {recoveryRows.map((row) => (
+        <article
+          class="pstack-recovery-row"
+          data-pstack-recovery-cat={row.category}
+          data-col={row.index % 2 === 1 ? 'right' : 'left'}
+          data-last-row={row.index >= lastRowStart ? 'true' : 'false'}
+          data-last-item={row.index === totalRecovery - 1 ? 'true' : 'false'}
+        >
+          <div class="pstack-recovery-head">
+            <h3 class="pstack-recovery-symptom">{row.symptom}</h3>
+            <span class="ks-tag ks-tag-status">
+              <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+              {row.relatedSkill}
+            </span>
+          </div>
+          <p class="small-copy pstack-recovery-fix">{row.fix}</p>
+          <div class="pstack-recovery-actions">
+            <button
+              type="button"
+              class="ks-button ks-button-secondary ks-button-compact"
+              id={`pstack-recovery-copy-${row.index}`}
+              data-pstack-recovery-copy={row.fix}
+            >
+              <span data-copy-label>Copy fix</span>
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .pstack-lessons-list {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    min-width: 0;
+  }
+
+  @media (max-width: 1280px) {
+    .pstack-lessons-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pstack-lesson-block {
+    min-width: 0;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 14px;
+    align-content: start;
+  }
+
+  .pstack-lesson-title {
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .pstack-comparison-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ks-rule);
+  }
+
+  @media (max-width: 760px) {
+    .pstack-comparison-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pstack-comparison-col {
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+
+  .pstack-pair-label {
+    margin: 0 0 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-text-muted);
+  }
+
+  .pstack-pair-label-patina {
+    color: var(--ks-patina-deep);
+  }
+
+  .pstack-recovery-toolbar {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+
+  .pstack-recovery-count {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--ks-text-muted);
+  }
+
+  .pstack-recovery-ledger {
+    margin-top: 14px;
+    border: 1px solid var(--ks-rule-strong);
+    border-radius: var(--ks-radius-panel);
+    background: var(--ks-paper-raised);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+  }
+
+  .pstack-recovery-ledger[data-single='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (max-width: 1020px) {
+    .pstack-recovery-ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pstack-recovery-row {
+    min-width: 0;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--ks-rule);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .pstack-recovery-row[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 1021px) {
+    .pstack-recovery-row {
+      border-right: 1px solid var(--ks-rule);
+    }
+
+    .pstack-recovery-ledger[data-single='true'] .pstack-recovery-row,
+    .pstack-recovery-row[data-col='right'] {
+      border-right: 0;
+    }
+
+    .pstack-recovery-row[data-last-row='true'] {
+      border-bottom: 0;
+    }
+  }
+
+  @media (max-width: 1020px) {
+    .pstack-recovery-row[data-last-item='true'] {
+      border-bottom: 0;
+    }
+  }
+
+  .pstack-recovery-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .pstack-recovery-symptom {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ks-ink);
+  }
+
+  .pstack-recovery-fix {
+    margin: 0;
+    color: var(--ks-text);
+  }
+
+  .pstack-recovery-actions {
+    display: flex;
+    justify-content: flex-start;
+    padding-top: 2px;
+  }
+</style>
+
+<script>
+  import { bindCopyButton } from '../../lib/controls';
+
+  const filterBar = document.querySelector('[data-pstack-recovery-filter]');
+  const filterButtons = Array.from(
+    filterBar?.querySelectorAll<HTMLButtonElement>('[data-pstack-filter-cat]') ?? [],
+  );
+  const ledger = document.querySelector<HTMLElement>('.pstack-recovery-ledger');
+  const rows = Array.from(
+    ledger?.querySelectorAll<HTMLElement>('.pstack-recovery-row') ?? [],
+  );
+  const countEl = document.getElementById('pstack-recovery-count');
+  const total = rows.length;
+
+  function applyRecoveryFilter(category: string) {
+    const visible: HTMLElement[] = [];
+
+    rows.forEach((row) => {
+      const match = category === 'all' || row.dataset.pstackRecoveryCat === category;
+      row.hidden = !match;
+      if (match) visible.push(row);
+    });
+
+    const shown = visible.length;
+    if (ledger) {
+      ledger.dataset.single = shown === 1 ? 'true' : 'false';
+    }
+
+    const lastRowStart = shown - (shown % 2 === 0 ? 2 : 1);
+    visible.forEach((row, idx) => {
+      row.dataset.col = idx % 2 === 1 ? 'right' : 'left';
+      row.dataset.lastRow = idx >= lastRowStart ? 'true' : 'false';
+      row.dataset.lastItem = idx === shown - 1 ? 'true' : 'false';
+    });
+
+    filterButtons.forEach((btn) => {
+      const active = btn.dataset.pstackFilterCat === category;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    if (countEl) {
+      countEl.textContent = `Showing ${shown} of ${total} failure pairs`;
+    }
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyRecoveryFilter(btn.dataset.pstackFilterCat || 'all');
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-pstack-recovery-copy]').forEach((btn) => {
+    bindCopyButton(btn, () => btn.dataset.pstackRecoveryCopy || '', 'Copy fix');
+  });
+</script>

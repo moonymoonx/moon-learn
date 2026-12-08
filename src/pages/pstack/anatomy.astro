@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PstackArchMap from '../../components/pstack/PstackArchMap.astro';
+import ModelBudgetSimulator from '../../components/pstack/ModelBudgetSimulator.astro';
+import PotetoModeXRay from '../../components/pstack/PotetoModeXRay.astro';
+import FilePeek from '../../components/FilePeek.astro';
+import { loadPstackSnapshot } from '../../data/pstack';
+
+const pstack = await loadPstackSnapshot();
+
+const harnessSectionPeek = pstack.modeLines
+  .slice(101, 114)
+  .map((line) => line.text)
+  .join('\n');
+
+const sections = [
+  { id: 'four-layers', label: 'Four layers' },
+  { id: 'model-budget', label: 'Model budget simulator' },
+  { id: 'mode-xray', label: 'poteto-mode X-ray' },
+  { id: 'harness-map', label: 'Six coding tools' },
+];
+---
+
+<BaseLayout
+  guide="pstack"
+  title="Anatomy: How pstack Is Built | pstack Field Guide"
+  description={`Inside pstack's four-layer architecture: ${pstack.counts.modeLines}-line poteto-mode router, ${pstack.counts.playbooks} playbooks, ${pstack.counts.workflowSkills} workflow skills, and ${pstack.counts.principles} principles.`}
+  currentPath="pstack/anatomy"
+  chapterLabel="Chapter 1 of 3"
+  readingTime="6 min read"
+  sections={sections}
+  prev={{ href: 'pstack', label: 'Overview: What and why' }}
+  next={{ href: 'pstack/playbook', label: 'Chapter 2: Playbook and skills' }}
+>
+  <section class="hero-band">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Inside pstack's four-layer architecture</h1>
+        <p class="lead">
+          Pasting every rule, playbook, and review prompt into one file fills the context window before work starts. pstack keeps {pstack.counts.modeLines} lines in <code>poteto-mode/SKILL.md</code> and loads playbooks, multi-model panels, and principle skills only when a step needs them.
+        </p>
+      </div>
+
+      <aside class="paper-panel chapter-plate" aria-label="pstack layer breakdown">
+        <div class="plate-head">
+          <p class="plate-title">Layer breakdown</p>
+          <span class="ks-tag ks-tag-status">
+            <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+            4 layers
+          </span>
+        </div>
+        <dl class="plate-rows">
+          <div class="plate-row">
+            <dt>Layer 1: Mode</dt>
+            <dd class="mono tabular">{pstack.counts.modeLines} lines · 12-line worker</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Layer 2: Playbooks</dt>
+            <dd class="mono tabular">{pstack.counts.playbooks} task checklists</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Layer 3: Skills &amp; Panels</dt>
+            <dd class="mono tabular">{pstack.counts.workflowSkills} workflow skills</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Layer 4: Principles</dt>
+            <dd class="mono tabular">{pstack.counts.principles} leaf rules</dd>
+          </div>
+          <div class="plate-row">
+            <dt>Model config</dt>
+            <dd class="mono tabular">{pstack.counts.rolesConfigured} per-role slots</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-band" id="four-layers">
+    <h2>Interactive map of all four layers</h2>
+    <p>
+      Select a pill tab or click any node in the diagram to inspect the analogy, files, and real source snippet for that layer.
+    </p>
+    <PstackArchMap layers={pstack.layers} counts={pstack.counts} />
+  </section>
+
+  <section class="section-band" id="model-budget">
+    <h2>Model budget simulator for /setup-pstack</h2>
+    <p>
+      Pick a reasoning budget and target tool below to see how <code>/setup-pstack</code> resolves all {pstack.counts.rolesConfigured} roles, keeps Opus 5.5 on <code>-fast</code>, omits <code>auto</code> from cross-vendor judging, and writes the settings file.
+    </p>
+    <ModelBudgetSimulator
+      roles={pstack.modelRoles}
+      presets={pstack.budgetPresets}
+      harnesses={pstack.harnessConfigs}
+    />
+  </section>
+
+  <section class="section-band" id="mode-xray">
+    <h2>Inside poteto-mode/SKILL.md line by line</h2>
+    <p>
+      Here are all {pstack.modeLines.length} lines of <code>poteto-mode/SKILL.md</code>. Click any zone button or click a line in the code box to read why poteto puts each rule where it sits.
+    </p>
+    <PotetoModeXRay lines={pstack.modeLines} zones={pstack.xrayZones} />
+  </section>
+
+  <section class="section-band" id="harness-map">
+    <h2>How one skill folder maps across six AI coding tools</h2>
+    <p>
+      pstack was written in Cursor first. The Harness section near the end of <code>poteto-mode/SKILL.md</code> maps Cursor calls, settings files, question dialogs, and transcript paths to five other tools without duplicating the core skills.
+    </p>
+
+    <div class="pstack-harness-table-wrap">
+      <table class="pstack-harness-table">
+        <thead>
+          <tr>
+            <th scope="col">Coding tool</th>
+            <th scope="col">Model settings path</th>
+            <th scope="col">Subagent call</th>
+            <th scope="col">Skills folder</th>
+            <th scope="col">Ask tool</th>
+            <th scope="col">Async and fallback note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pstack.harnessRows.map((row) => (
+            <tr>
+              <td><strong>{row.tool}</strong></td>
+              <td><code>{row.settingsPath}</code></td>
+              <td class="mono small-copy">{row.subagentCall}</td>
+              <td><code>{row.skillsFolder}</code></td>
+              <td class="mono small-copy">{row.askTool}</td>
+              <td class="small-copy">{row.asyncNote}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <FilePeek
+      filePath="poteto-mode/SKILL.md (Harness section, lines 102 to 114)"
+      note="Translation table inside poteto-mode/SKILL.md letting portable playbooks execute across Cursor, Claude Code, Codex CLI, OpenCode, Antigravity, and Pi."
+      code={harnessSectionPeek}
+    />
+  </section>
+</BaseLayout>
+
+<style>
+  .pstack-harness-table-wrap {
+    margin-top: 20px;
+    overflow-x: auto;
+  }
+
+  .pstack-harness-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+    background: var(--ks-paper-raised);
+    border-top: 1px solid var(--ks-rule);
+  }
+
+  .pstack-harness-table th,
+  .pstack-harness-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--ks-rule);
+    vertical-align: top;
+  }
+
+  .pstack-harness-table th {
+    font-family: var(--ks-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ks-text-muted);
+    background: var(--ks-paper-deep);
+  }
+</style>
