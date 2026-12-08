@@ -1,0 +1,703 @@
+---
+import type { PstackComposerPreset } from '../data/pstack';
+import ButtonArrow from './ButtonArrow.astro';
+
+export interface Props {
+  presets: PstackComposerPreset[];
+}
+
+const { presets } = Astro.props;
+const defaultPreset = presets[0];
+---
+
+<section class="pstack-composer-wrap" aria-label="Interactive pstack prompt composer and critique lab">
+  <div class="pstack-composer-top">
+    <div class="ks-instrument-strip" role="tablist" aria-label="Choose task preset" data-pstack-composer-tablist>
+      {presets.map((preset, idx) => (
+        <button
+          type="button"
+          class={`ks-instrument-key${idx === 0 ? ' is-active' : ''}`}
+          role="tab"
+          id={`pstack-composer-tab-${preset.id}`}
+          aria-controls="pstack-composer-tabpanel"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-pstack-preset-id={preset.id}
+        >
+          {preset.label}
+        </button>
+      ))}
+    </div>
+
+    <div
+      class="ks-instrument-strip is-paper"
+      role="tablist"
+      aria-label="Compare weak and pstack prompts"
+      data-pstack-strength-tablist
+    >
+      <button
+        type="button"
+        class="ks-instrument-key is-active"
+        role="tab"
+        id="pstack-composer-strength-pstack"
+        aria-controls="pstack-composer-tabpanel"
+        aria-selected="true"
+        data-pstack-strength="pstack"
+      >
+        pstack prompt
+      </button>
+      <button
+        type="button"
+        class="ks-instrument-key"
+        role="tab"
+        id="pstack-composer-strength-weak"
+        aria-controls="pstack-composer-tabpanel"
+        aria-selected="false"
+        data-pstack-strength="weak"
+      >
+        Weak prompt
+      </button>
+    </div>
+  </div>
+
+  <div
+    class="pstack-composer-grid"
+    id="pstack-composer-tabpanel"
+    role="tabpanel"
+    aria-labelledby={`pstack-composer-tab-${defaultPreset.id}`}
+  >
+    <form class="paper-panel pstack-composer-form" id="pstack-composer-form" onsubmit="return false;">
+      <h3 class="pstack-composer-form-title">Write goal, done check, and constraints</h3>
+
+      <div class="pstack-field-group">
+        <label class="pstack-field-label" for="pstack-composer-goal">Goal</label>
+        <textarea
+          id="pstack-composer-goal"
+          class="ks-input pstack-composer-textarea"
+          rows="2"
+          placeholder="Describe what needs to change"
+        >{defaultPreset.defaultGoal}</textarea>
+      </div>
+
+      <div class="pstack-field-group">
+        <label class="pstack-field-label" for="pstack-composer-check">Done check (pass or fail)</label>
+        <textarea
+          id="pstack-composer-check"
+          class="ks-input pstack-composer-textarea"
+          rows="2"
+          placeholder="Command, test, or observable output that proves done"
+        >{defaultPreset.defaultCheck}</textarea>
+      </div>
+
+      <fieldset class="pstack-constraint-fieldset">
+        <legend class="pstack-field-label">Real constraints</legend>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="pstack-opt-repro" checked />
+          <span>Reproduce failure before editing</span>
+        </label>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="pstack-opt-analyze" />
+          <span>Analyze only, zero code edits yet</span>
+        </label>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="pstack-opt-decisions" />
+          <span>Log decisions in <code>decisions.tsv</code> (<code>/show-me-your-work</code>)</span>
+        </label>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="pstack-opt-worktree" />
+          <span>Isolate changes in a fresh worktree</span>
+        </label>
+
+        <label class="ks-checkbox">
+          <input type="checkbox" id="pstack-opt-commit" />
+          <span>Pre-approve local commits</span>
+        </label>
+      </fieldset>
+    </form>
+
+    <div class="pstack-composer-output-col">
+      <div class="paper-well pstack-routing-box">
+        <div class="pstack-output-head">
+          <h3 class="pstack-output-title">Expected routing</h3>
+          <code class="pstack-routing-playbook" id="pstack-composer-playbook">{defaultPreset.routedPlaybook}</code>
+        </div>
+        <div class="pstack-routing-skills" id="pstack-composer-skills">
+          {defaultPreset.routedSkills.map((skill) => (
+            <span class="ks-tag ks-tag-status">
+              <span class="ks-dot ks-dot-patina" aria-hidden="true"></span>
+              {skill}
+            </span>
+          ))}
+        </div>
+        <p class="small-copy pstack-routing-note" id="pstack-composer-note">{defaultPreset.note}</p>
+
+        <div class="pstack-quality-block">
+          <div class="pstack-quality-head">
+            <p class="pstack-quality-title">Prompt strength</p>
+            <span class="ks-tag ks-tag-status" id="pstack-composer-score" aria-live="polite">
+              <span class="ks-dot ks-dot-patina" data-score-dot aria-hidden="true"></span>
+              4/4 pstack-ready
+            </span>
+          </div>
+          <ul class="pstack-signal-list">
+            <li class="pstack-signal-row" id="pstack-composer-sig-target" data-signal-state="pass">
+              <span class="ks-dot ks-dot-patina" data-signal-dot aria-hidden="true"></span>
+              <span class="pstack-signal-text" data-signal-text>Concrete target. Goal names a specific change.</span>
+            </li>
+            <li class="pstack-signal-row" id="pstack-composer-sig-check" data-signal-state="pass">
+              <span class="ks-dot ks-dot-patina" data-signal-dot aria-hidden="true"></span>
+              <span class="pstack-signal-text" data-signal-text>Executable done check. Includes a verifiable pass signal.</span>
+            </li>
+            <li class="pstack-signal-row" id="pstack-composer-sig-choreo" data-signal-state="pass">
+              <span class="ks-dot ks-dot-patina" data-signal-dot aria-hidden="true"></span>
+              <span class="pstack-signal-text" data-signal-text>Goal over script. Playbook chooses the steps.</span>
+            </li>
+            <li class="pstack-signal-row" id="pstack-composer-sig-guards" data-signal-state="pass">
+              <span class="ks-dot ks-dot-patina" data-signal-dot aria-hidden="true"></span>
+              <span class="pstack-signal-text" data-signal-text>Guardrails aligned. Active constraints match the run mode.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="paper-panel pstack-prompt-box">
+        <div class="pstack-output-head">
+          <h3 class="pstack-output-title">Prompt to paste</h3>
+          <button
+            type="button"
+            class="ks-button ks-button-primary ks-button-compact"
+            id="pstack-copy-composer-prompt"
+          >
+            <span data-copy-label>Copy prompt</span>
+            <ButtonArrow />
+          </button>
+        </div>
+        <pre class="pstack-prompt-pre"><code id="pstack-composer-output"></code></pre>
+        <p class="small-copy mono pstack-composer-summary" id="pstack-composer-summary" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="pstack-composer-json" set:html={JSON.stringify(presets)}></script>
+
+<style>
+  .pstack-composer-wrap {
+    margin-top: 24px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .pstack-composer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+
+  .pstack-composer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .pstack-composer-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pstack-composer-form {
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+  }
+
+  .pstack-composer-form-title {
+    margin: 0;
+  }
+
+  .pstack-field-group {
+    display: grid;
+    gap: 6px;
+  }
+
+  .pstack-field-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ks-ink);
+  }
+
+  .pstack-composer-textarea {
+    width: 100%;
+    min-height: 4.5rem;
+    resize: vertical;
+    line-height: 1.5;
+    font-family: var(--ks-font);
+    font-size: 0.9375rem;
+  }
+
+  .pstack-constraint-fieldset {
+    border: 0;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .pstack-constraint-fieldset legend {
+    margin-bottom: 4px;
+  }
+
+  .pstack-composer-output-col,
+  .pstack-routing-box,
+  .pstack-prompt-box {
+    min-width: 0;
+  }
+
+  .pstack-composer-output-col {
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 901px) {
+    .pstack-composer-output-col {
+      position: sticky;
+      top: 86px;
+    }
+  }
+
+  .pstack-output-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  .pstack-output-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .pstack-routing-playbook {
+    color: var(--ks-patina-deep);
+    background: var(--ks-paper-raised);
+    border: 1px solid var(--ks-rule);
+  }
+
+  .pstack-routing-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .pstack-routing-note {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--ks-rule);
+    color: var(--ks-text);
+  }
+
+  .pstack-quality-block {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ks-rule);
+    display: grid;
+    gap: 10px;
+  }
+
+  .pstack-quality-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .pstack-quality-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ks-ink);
+  }
+
+  .pstack-signal-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .pstack-signal-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 9px;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--ks-text);
+  }
+
+  .pstack-signal-row .ks-dot {
+    margin-top: 0.42rem;
+  }
+
+  .pstack-signal-row[data-signal-state='warn'] .pstack-signal-text {
+    color: var(--ks-kinpaku-deep);
+  }
+
+  .pstack-prompt-pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 440px;
+  }
+
+  .pstack-composer-summary {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--ks-rule);
+    color: var(--ks-patina-deep);
+  }
+</style>
+
+<script>
+  import { bindCopyButton, setupTablist } from '../../../platform/controls';
+
+  interface PresetItem {
+    id: string;
+    label: string;
+    defaultGoal: string;
+    defaultCheck: string;
+    routedPlaybook: string;
+    routedSkills: string[];
+    note: string;
+  }
+
+  interface ConstraintState {
+    repro: boolean;
+    analyze: boolean;
+    decisions: boolean;
+    worktree: boolean;
+    commit: boolean;
+  }
+
+  interface WeakPreset {
+    goal: string;
+    check: string;
+    constraints: ConstraintState;
+  }
+
+  const raw = document.getElementById('pstack-composer-json')?.textContent || '[]';
+  const presets: PresetItem[] = JSON.parse(raw);
+
+  const tablist = document.querySelector('[data-pstack-composer-tablist]');
+  const strengthTablist = document.querySelector('[data-pstack-strength-tablist]');
+  const panelEl = document.getElementById('pstack-composer-tabpanel');
+  const goalInput = document.getElementById('pstack-composer-goal') as HTMLTextAreaElement | null;
+  const checkInput = document.getElementById('pstack-composer-check') as HTMLTextAreaElement | null;
+
+  const optRepro = document.getElementById('pstack-opt-repro') as HTMLInputElement | null;
+  const optAnalyze = document.getElementById('pstack-opt-analyze') as HTMLInputElement | null;
+  const optDecisions = document.getElementById('pstack-opt-decisions') as HTMLInputElement | null;
+  const optWorktree = document.getElementById('pstack-opt-worktree') as HTMLInputElement | null;
+  const optCommit = document.getElementById('pstack-opt-commit') as HTMLInputElement | null;
+
+  const playbookEl = document.getElementById('pstack-composer-playbook');
+  const skillsEl = document.getElementById('pstack-composer-skills');
+  const noteEl = document.getElementById('pstack-composer-note');
+  const outputEl = document.getElementById('pstack-composer-output');
+  const summaryEl = document.getElementById('pstack-composer-summary');
+  const copyBtn = document.getElementById('pstack-copy-composer-prompt') as HTMLButtonElement | null;
+
+  const scoreEl = document.getElementById('pstack-composer-score');
+  const sigTargetEl = document.getElementById('pstack-composer-sig-target');
+  const sigCheckEl = document.getElementById('pstack-composer-sig-check');
+  const sigChoreoEl = document.getElementById('pstack-composer-sig-choreo');
+  const sigGuardsEl = document.getElementById('pstack-composer-sig-guards');
+
+  const emptyConstraints: ConstraintState = {
+    repro: false,
+    analyze: false,
+    decisions: false,
+    worktree: false,
+    commit: false,
+  };
+
+  const presetDefaults: Record<string, ConstraintState> = {
+    'bug-fix': { repro: true, analyze: false, decisions: false, worktree: false, commit: false },
+    feature: { repro: false, analyze: false, decisions: false, worktree: true, commit: false },
+    overnight: { repro: false, analyze: false, decisions: true, worktree: true, commit: true },
+    review: { repro: false, analyze: true, decisions: false, worktree: false, commit: false },
+    automate: { repro: false, analyze: false, decisions: false, worktree: false, commit: true },
+  };
+
+  const weakPresets: Record<string, WeakPreset> = {
+    'bug-fix': {
+      goal: 'Clean up webhook retries and make it better',
+      check: 'Step 1 open retry.ts then edit the handler and make sure it looks good',
+      constraints: emptyConstraints,
+    },
+    feature: {
+      goal: 'Make some improvements to the new feature and clean up the code',
+      check: 'First open the component then edit the styles and make sure it feels ready',
+      constraints: emptyConstraints,
+    },
+    overnight: {
+      goal: 'Improve everything across the repo overnight and fix stuff you spot',
+      check: 'Step 1 open each folder then edit files and after that confirm it looks solid',
+      constraints: emptyConstraints,
+    },
+    review: {
+      goal: 'Fix stuff in this pull request and make it better',
+      check: 'First open the branch then edit any issues and after that tell me it is fine',
+      constraints: emptyConstraints,
+    },
+    automate: {
+      goal: 'Clean up our weekly chore and make some improvements',
+      check: 'Step 1 open the script, step 2 run it and make sure it finishes cleanly',
+      constraints: emptyConstraints,
+    },
+  };
+
+  const fallbackWeak: WeakPreset = {
+    goal: 'Clean up this module and make it better',
+    check: 'Step 1 open the file then edit it and make sure it looks right',
+    constraints: emptyConstraints,
+  };
+
+  const vaguePhrases = [
+    'clean up',
+    'make it better',
+    'fix stuff',
+    'some improvements',
+    'improve everything',
+  ];
+
+  const choreoPhrases = ['step 1', 'step 2', 'first open', 'then edit', 'after that'];
+
+  const verifiableWordPattern =
+    /\b(?:test\w*|pytest|vitest|unittest|fail\w*|pass\w*|exit\w*|output\w*|screenshot\w*|diff\w*|repro\w*|https?|200|0|\d*ms|curl|command\w*|assert\w*|log\w*)\b/i;
+
+  let currentPreset = presets[0];
+  let currentStrength: 'pstack' | 'weak' = 'pstack';
+
+  function setConstraints(defs: ConstraintState) {
+    if (optRepro) optRepro.checked = defs.repro;
+    if (optAnalyze) optAnalyze.checked = defs.analyze;
+    if (optDecisions) optDecisions.checked = defs.decisions;
+    if (optWorktree) optWorktree.checked = defs.worktree;
+    if (optCommit) optCommit.checked = defs.commit;
+  }
+
+  function updateSignalRow(row: HTMLElement | null, pass: boolean, message: string) {
+    if (!row) return;
+    row.dataset.signalState = pass ? 'pass' : 'warn';
+    const dot = row.querySelector<HTMLElement>('[data-signal-dot]');
+    if (dot) {
+      dot.className = `ks-dot ${pass ? 'ks-dot-patina' : 'ks-dot-gold'}`;
+    }
+    const text = row.querySelector<HTMLElement>('[data-signal-text]');
+    if (text) {
+      text.textContent = message;
+    }
+  }
+
+  function renderQualityMeter(
+    rawGoal: string,
+    rawCheck: string,
+    flags: { repro: boolean; analyze: boolean; decisions: boolean; worktree: boolean; commit: boolean },
+  ) {
+    const lowerGoal = rawGoal.toLowerCase();
+    const matchedVague = vaguePhrases.find((phrase) => lowerGoal.includes(phrase));
+    const targetPass = rawGoal.length >= 18 && !matchedVague;
+    const targetMsg = targetPass
+      ? 'Concrete target. Goal names a specific change.'
+      : matchedVague
+        ? `Vague goal. Replace "${matchedVague}" with a concrete target.`
+        : 'Goal too short. Name the file, behavior, or bug (18+ chars).';
+
+    const hasVerifiable = verifiableWordPattern.test(rawCheck);
+    const checkPass = rawCheck.length >= 14 && hasVerifiable;
+    const checkMsg = checkPass
+      ? 'Executable done check. Includes a verifiable pass signal.'
+      : rawCheck.length < 14
+        ? 'Done check too short. Name a command or test (14+ chars).'
+        : 'Unverifiable done check. Add a test, exit code, diff, or output.';
+
+    const combinedLower = `${rawGoal} ${rawCheck}`.toLowerCase();
+    const matchedChoreo = choreoPhrases.find((phrase) => combinedLower.includes(phrase));
+    const choreoPass = !matchedChoreo;
+    const choreoMsg = choreoPass
+      ? 'Goal over script. Playbook chooses the steps.'
+      : `Micromanaged steps. Drop "${matchedChoreo}" and state the outcome.`;
+
+    const checkedCount = [
+      flags.repro,
+      flags.analyze,
+      flags.decisions,
+      flags.worktree,
+      flags.commit,
+    ].filter(Boolean).length;
+    const hasConflict = flags.analyze && flags.commit;
+    const guardsPass = checkedCount > 0 && !hasConflict;
+    const guardsMsg = guardsPass
+      ? 'Guardrails aligned. Active constraints match the run mode.'
+      : hasConflict
+        ? 'Conflicting guardrails. Uncheck Analyze only or Pre-approve local commits.'
+        : 'Zero constraints active. Pick at least one guardrail for this run.';
+
+    updateSignalRow(sigTargetEl, targetPass, targetMsg);
+    updateSignalRow(sigCheckEl, checkPass, checkMsg);
+    updateSignalRow(sigChoreoEl, choreoPass, choreoMsg);
+    updateSignalRow(sigGuardsEl, guardsPass, guardsMsg);
+
+    const score = [targetPass, checkPass, choreoPass, guardsPass].filter(Boolean).length;
+    if (scoreEl) {
+      const scoreDot = scoreEl.querySelector<HTMLElement>('[data-score-dot]');
+      scoreEl.className = `ks-tag ${score === 4 ? 'ks-tag-status' : 'ks-tag-tell'}`;
+      scoreEl.textContent = '';
+      if (scoreDot) {
+        scoreDot.className = `ks-dot ${score === 4 ? 'ks-dot-patina' : 'ks-dot-gold'}`;
+        scoreEl.appendChild(scoreDot);
+      }
+      scoreEl.append(score === 4 ? ' 4/4 pstack-ready' : ` ${score}/4 needs tightening`);
+    }
+  }
+
+  function applyPresetAndStrength() {
+    if (!currentPreset) return;
+    if (currentStrength === 'weak') {
+      const weak = weakPresets[currentPreset.id] || fallbackWeak;
+      if (goalInput) goalInput.value = weak.goal;
+      if (checkInput) checkInput.value = weak.check;
+      setConstraints(weak.constraints);
+    } else {
+      if (goalInput) goalInput.value = currentPreset.defaultGoal;
+      if (checkInput) checkInput.value = currentPreset.defaultCheck;
+      const defs = presetDefaults[currentPreset.id] || presetDefaults['bug-fix'];
+      setConstraints(defs);
+    }
+    renderComposer();
+  }
+
+  function renderComposer() {
+    if (!currentPreset) return;
+    const rawGoal = (goalInput?.value ?? '').trim();
+    const rawCheck = (checkInput?.value ?? '').trim();
+    const goal = rawGoal || currentPreset.defaultGoal;
+    const check = rawCheck || currentPreset.defaultCheck;
+
+    const useRepro = Boolean(optRepro?.checked);
+    const useAnalyze = Boolean(optAnalyze?.checked);
+    const useDecisions = Boolean(optDecisions?.checked);
+    const useWorktree = Boolean(optWorktree?.checked);
+    const useCommit = Boolean(optCommit?.checked);
+
+    renderQualityMeter(rawGoal, rawCheck, {
+      repro: useRepro,
+      analyze: useAnalyze,
+      decisions: useDecisions,
+      worktree: useWorktree,
+      commit: useCommit,
+    });
+
+    const routedSkills = [...currentPreset.routedSkills];
+    if (useDecisions && !routedSkills.includes('/show-me-your-work')) {
+      routedSkills.push('/show-me-your-work');
+    }
+
+    const activePlaybook = useAnalyze
+      ? 'poteto-mode/playbooks/investigation.md (zero edits)'
+      : currentPreset.routedPlaybook;
+
+    if (playbookEl) playbookEl.textContent = activePlaybook;
+    if (noteEl) noteEl.textContent = currentPreset.note;
+
+    if (skillsEl) {
+      skillsEl.textContent = '';
+      routedSkills.forEach((skill) => {
+        const tag = document.createElement('span');
+        tag.className = 'ks-tag ks-tag-status';
+        const dot = document.createElement('span');
+        dot.className = 'ks-dot ks-dot-patina';
+        dot.setAttribute('aria-hidden', 'true');
+        tag.appendChild(dot);
+        tag.append(skill);
+        skillsEl.appendChild(tag);
+      });
+    }
+
+    const prefixSkill = currentPreset.id === 'review' ? '/interrogate' : '/poteto-mode';
+    const lines = [
+      `${prefixSkill} ${goal}`,
+      '',
+      `Done when ${check}`,
+    ];
+
+    const constraints: string[] = [];
+    if (useRepro) {
+      constraints.push('Reproduce the failure on untouched base before editing any file.');
+    }
+    if (useAnalyze) {
+      constraints.push('Analyze and report evidence only. Make zero code edits yet.');
+    }
+    if (useDecisions) {
+      constraints.push('Log each decision and evidence pointer in decisions.tsv via /show-me-your-work.');
+    }
+    if (useWorktree) {
+      constraints.push('Isolate all work inside a fresh git worktree off main.');
+    }
+    if (useCommit && !useAnalyze) {
+      constraints.push('Pre-approve local commits once each check passes.');
+    }
+
+    if (constraints.length > 0) {
+      lines.push('', 'Constraints', ...constraints.map((c) => `- ${c}`));
+    }
+
+    lines.push(
+      '',
+      'Verify on the real running path and include verbatim command output.',
+    );
+
+    if (outputEl) outputEl.textContent = lines.join('\n');
+
+    if (summaryEl) {
+      summaryEl.textContent = `${routedSkills.length} routed skills · ${constraints.length} active constraints · mode ${useAnalyze ? 'read-only' : 'execute and verify'}`;
+    }
+  }
+
+  setupTablist(tablist, (btn) => {
+    const found = presets.find((p) => p.id === btn.dataset.pstackPresetId);
+    if (!found) return;
+    currentPreset = found;
+    if (panelEl) panelEl.setAttribute('aria-labelledby', btn.id);
+    applyPresetAndStrength();
+  });
+
+  setupTablist(strengthTablist, (btn) => {
+    currentStrength = btn.dataset.pstackStrength === 'weak' ? 'weak' : 'pstack';
+    applyPresetAndStrength();
+  });
+
+  [goalInput, checkInput, optRepro, optAnalyze, optDecisions, optWorktree, optCommit].forEach((el) => {
+    el?.addEventListener('input', renderComposer);
+    el?.addEventListener('change', renderComposer);
+  });
+
+  if (copyBtn) {
+    bindCopyButton(copyBtn, () => outputEl?.textContent || '', 'Copy prompt');
+  }
+
+  renderComposer();
+</script>

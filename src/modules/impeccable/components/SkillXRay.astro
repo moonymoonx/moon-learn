@@ -1,0 +1,373 @@
+---
+import type { SkillLine, XRayZone } from '../data/repo';
+
+export interface Props {
+  lines: SkillLine[];
+  zones: XRayZone[];
+}
+
+const { lines, zones } = Astro.props;
+const initialStart = zones[0]?.startLine ?? 1;
+const initialEnd = zones[0]?.endLine ?? 1;
+const annotatedLines = lines.map((line) => ({
+  ...line,
+  initialActive: line.lineNumber >= initialStart && line.lineNumber <= initialEnd,
+}));
+
+const zoneShortNames: Record<string, string> = {
+  frontmatter: 'FRONTMATTER',
+  principles: 'PRINCIPLES',
+  setup: 'SETUP',
+  modes: 'MODES',
+  commands: 'COMMANDS',
+  routing: 'ROUTING',
+};
+---
+
+<section class="xray-wrap" aria-label="Interactive SKILL.src.md source inspector">
+  <div class="xray-zone-bar" role="tablist" aria-label="Inspect SKILL.src.md zones" data-xray-tablist>
+    {zones.map((zone, idx) => (
+      <button
+        type="button"
+        class={`xray-zone-btn${idx === 0 ? ' is-active' : ''}`}
+        role="tab"
+        id={`xray-tab-${zone.id}`}
+        aria-controls={`xray-panel-${zone.id}`}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        data-xray-tab={zone.id}
+        data-start-line={zone.startLine}
+        data-end-line={zone.endLine}
+      >
+        <span class="xray-zone-top tt-mono">
+          <span class="xray-zone-code">0{idx + 1}</span>
+          <span>L{zone.startLine}–{zone.endLine}</span>
+        </span>
+        <span class="xray-zone-name tt-mono">{zoneShortNames[zone.id] || zone.id.toUpperCase()}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="xray-grid">
+    <div class="tt-slate-slide xray-code-pane" aria-label="Source lines from skill/SKILL.src.md">
+      <div class="xray-code-head">
+        <span class="tt-mono xray-filename">skill/SKILL.src.md</span>
+        <span class="tt-mono xray-count">{lines.length} lines total</span>
+      </div>
+      <div class="xray-lines" id="xray-lines">
+        {annotatedLines.map((line) => (
+          <div
+            class={`xray-line${line.initialActive ? ' is-highlighted' : ''}`}
+            data-line-number={line.lineNumber}
+          >
+            <span class="xray-mark" aria-hidden="true"></span>
+            <span class="xray-num tt-mono tt-tabular">{line.lineNumber}</span>
+            <span class="xray-text tt-mono">{line.text || ' '}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="xray-notes-pane">
+      {zones.map((zone, idx) => (
+        <article
+          class="tt-ivory-pane xray-note"
+          role="tabpanel"
+          id={`xray-panel-${zone.id}`}
+          aria-labelledby={`xray-tab-${zone.id}`}
+          data-xray-panel={zone.id}
+          hidden={idx !== 0}
+        >
+          <div class="xray-note-head">
+            <h3 class="xray-note-title">{zone.label}</h3>
+            <span class="tt-cell-tag">Zone 0{idx + 1}</span>
+          </div>
+          <p>{zone.summary}</p>
+
+          <div class="xray-callout">
+            <h4 class="xray-subhead">Why Impeccable writes it this way</h4>
+            <p class="tt-small">{zone.whyImpeccableDoesIt}</p>
+          </div>
+
+          <div class="xray-callout">
+            <h4 class="xray-subhead">What to copy for your own skills</h4>
+            <p class="tt-small">{zone.lessonForYourSkills}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .xray-wrap {
+    display: grid;
+    gap: 16px;
+  }
+
+  .xray-zone-bar {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border: 1px solid var(--tt-carbon);
+    background: var(--tt-slate);
+  }
+
+  @media (max-width: 1020px) {
+    .xray-zone-bar {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .xray-zone-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .xray-zone-btn {
+    appearance: none;
+    border: 0;
+    border-right: 1px solid var(--tt-slate-rule);
+    border-bottom: 1px solid var(--tt-slate-rule);
+    background: transparent;
+    color: var(--tt-slate-ink);
+    padding: 10px 12px;
+    text-align: left;
+    display: grid;
+    gap: 4px;
+    cursor: pointer;
+    transition:
+      background-color var(--tt-fast) var(--tt-ease),
+      color var(--tt-fast) var(--tt-ease);
+  }
+
+  .xray-zone-btn:hover {
+    background: var(--tt-slate-raised);
+  }
+
+  .xray-zone-btn.is-active,
+  .xray-zone-btn[aria-selected="true"] {
+    background: var(--tt-ivory);
+    color: var(--tt-carbon);
+  }
+
+  .xray-zone-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--tt-gold-on-dark);
+  }
+
+  .xray-zone-btn.is-active .xray-zone-top,
+  .xray-zone-btn[aria-selected="true"] .xray-zone-top {
+    color: var(--tt-ivory-muted);
+  }
+
+  .xray-zone-code {
+    font-weight: 700;
+  }
+
+  .xray-zone-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .xray-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .xray-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .xray-code-pane {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .xray-notes-pane {
+    min-width: 0;
+  }
+
+  @media (min-width: 961px) {
+    .xray-notes-pane {
+      position: sticky;
+      top: 108px;
+    }
+  }
+
+  .xray-code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--tt-slate-rule);
+    background: var(--tt-carbon);
+  }
+
+  .xray-filename {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--tt-gold-on-dark);
+  }
+
+  .xray-count {
+    font-size: 0.75rem;
+    color: var(--tt-slate-muted);
+  }
+
+  .xray-lines {
+    position: relative;
+    max-height: 500px;
+    overflow: auto;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 0.8rem;
+    line-height: 1.58;
+  }
+
+  .xray-line {
+    display: grid;
+    grid-template-columns: 10px 34px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 10px;
+    padding: 4px 16px;
+    color: var(--tt-slate-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--tt-fast) var(--tt-ease),
+      color var(--tt-fast) var(--tt-ease);
+  }
+
+  .xray-line:hover {
+    color: var(--tt-slate-ink);
+  }
+
+  .xray-mark {
+    width: 7px;
+    height: 7px;
+    align-self: center;
+    background: transparent;
+  }
+
+  .xray-line.is-highlighted {
+    background: var(--tt-slate-raised);
+    color: var(--tt-slate-ink);
+    font-weight: 600;
+  }
+
+  .xray-line.is-highlighted .xray-mark {
+    background: var(--tt-gold-on-dark);
+  }
+
+  .xray-num {
+    text-align: right;
+    color: var(--tt-slate-muted);
+    user-select: none;
+  }
+
+  .xray-line.is-highlighted .xray-num {
+    color: var(--tt-gold-on-dark);
+    font-weight: 700;
+  }
+
+  .xray-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .xray-note-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  .xray-note-title {
+    margin: 0;
+    font-family: var(--tt-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--tt-carbon);
+  }
+
+  .xray-callout {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--tt-rule);
+  }
+
+  .xray-subhead {
+    margin: 0 0 6px;
+    font-family: var(--tt-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--tt-carbon);
+  }
+</style>
+
+<script>
+  import { setupTablist } from '../../../platform/controls';
+
+  const xrayTablist = document.querySelector('[data-xray-tablist]');
+  const xrayPanels = document.querySelectorAll<HTMLElement>('[data-xray-panel]');
+  const xrayLines = document.querySelectorAll<HTMLElement>('[data-line-number]');
+  const linesContainer = document.getElementById('xray-lines');
+  const xrayButtons = Array.from(xrayTablist?.querySelectorAll<HTMLButtonElement>('[data-xray-tab]') || []);
+
+  setupTablist(xrayTablist, (btn) => {
+    const targetId = btn.dataset.xrayTab;
+    const startLine = Number(btn.dataset.startLine);
+    const endLine = Number(btn.dataset.endLine);
+
+    xrayPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.xrayPanel !== targetId;
+    });
+
+    let firstHighlighted: HTMLElement | null = null;
+    xrayLines.forEach((row) => {
+      const num = Number(row.dataset.lineNumber);
+      const active = num >= startLine && num <= endLine;
+      row.classList.toggle('is-highlighted', active);
+      if (active && !firstHighlighted) {
+        firstHighlighted = row;
+      }
+    });
+
+    if (firstHighlighted && linesContainer) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const offsetTop = (firstHighlighted as HTMLElement).offsetTop;
+      linesContainer.scrollTo({
+        top: Math.max(0, offsetTop - 24),
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    }
+  });
+
+  xrayLines.forEach((row) => {
+    row.addEventListener('click', () => {
+      const lineNum = Number(row.dataset.lineNumber);
+      const matchingTab = xrayButtons.find((btn) => {
+        const s = Number(btn.dataset.startLine);
+        const e = Number(btn.dataset.endLine);
+        return lineNum >= s && lineNum <= e;
+      });
+      matchingTab?.click();
+    });
+  });
+</script>

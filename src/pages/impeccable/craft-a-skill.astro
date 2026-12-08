@@ -1,0 +1,193 @@
+---
+import TimetableLayout from '../../modules/impeccable/layout.astro';
+import TimetableFilePeek from '../../modules/impeccable/components/TimetableFilePeek.astro';
+import SkillPromptBuilder from '../../modules/impeccable/components/SkillPromptBuilder.astro';
+import { loadRepoSnapshot } from '../../modules/impeccable/data/repo';
+
+const repo = await loadRepoSnapshot();
+
+const sections = [
+  { id: 'six-patterns', label: 'Six engineering patterns' },
+  { id: 'prompt-workbench', label: 'Blueprint desk' },
+];
+---
+
+<TimetableLayout
+  title="Craft a skill: six engineering lessons from Impeccable | Impeccable Field Guide"
+  description="Turn Impeccable's modular architecture into six practical rules and generate custom architectural prompts for Claude, Gemini, or Grok."
+  currentPath="impeccable/craft-a-skill"
+  chapterLabel="Chapter 3 of 3"
+  readingTime="5 min read"
+  sections={sections}
+  prev={{ href: 'impeccable/playbook', label: 'Chapter 2: How to use Impeccable' }}
+>
+  <section class="tt-chapter-opener">
+    <div class="tt-shell tt-opener-grid">
+      <h1>03 / CRAFT YOUR OWN SKILL</h1>
+      <p class="tt-opener-lead">
+        You do not need to hand-write every line of Markdown or Rust to ship modular agent skills. Once you know why Impeccable splits routers, playbooks, durable memory, and mechanical checks, you can direct Claude, Gemini, Grok, or Antigravity to scaffold clean skills instead of bloated single prompts.
+      </p>
+
+      <div class="tt-telemetry-strip" aria-label="Skill builder specifications">
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Lessons</span>
+          <span class="tt-telemetry-v">{repo.principles.length} PATTERNS</span>
+        </div>
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Presets</span>
+          <span class="tt-telemetry-v">{repo.archetypes.length} ARCHETYPES</span>
+        </div>
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Modules</span>
+          <span class="tt-telemetry-v">5 TOGGLEABLE</span>
+        </div>
+        <div class="tt-telemetry-cell">
+          <span class="tt-telemetry-k">Harnesses</span>
+          <span class="tt-telemetry-v">6 AI TOOLS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tt-band" id="six-patterns">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>SIX PATTERNS TO ASK FOR EVERY TIME YOU BUILD A SKILL</h2>
+        <p>
+          Each row contrasts a common beginner habit with the architectural pattern Impeccable ships in production. Expand any provenance drawer to inspect real repository lines.
+        </p>
+      </div>
+
+      <div class="tt-ivory-pane folio-sheet">
+        {repo.principles.map((item, idx) => (
+          <article class="folio-row">
+            <div class="folio-head">
+              <span class="tt-cell-tag">0{idx + 1}</span>
+              <h3 class="folio-title">{item.title.replace(/^\d+\.\s*/, '')}</h3>
+            </div>
+
+            <div class="folio-pair">
+              <div class="folio-col folio-col-bad">
+                <div class="folio-col-head">
+                  <span class="tt-cell-fail">Beginner habit</span>
+                </div>
+                <p class="tt-small">{item.beginnerHabit}</p>
+              </div>
+
+              <div class="folio-col folio-col-good">
+                <div class="folio-col-head">
+                  <span class="tt-cell-pass">Impeccable architecture</span>
+                </div>
+                <p class="tt-small">{item.impeccableWay}</p>
+              </div>
+            </div>
+
+            <TimetableFilePeek
+              filePath={item.repoExamplePath}
+              note={item.repoExampleSummary}
+              code={item.repoExcerpt}
+            />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="tt-band" id="prompt-workbench">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>STUDIO BLUEPRINT DESK: BUILD YOUR SKILL PROMPT</h2>
+        <p>
+          Choose an archetype, customize the skill name and job, toggle modules on the left, and copy the structured architectural prompt from the dark slate output plate on the right.
+        </p>
+      </div>
+      <SkillPromptBuilder archetypes={repo.archetypes} />
+    </div>
+  </section>
+</TimetableLayout>
+
+<style>
+  .folio-sheet {
+    padding: 0 24px;
+    min-width: 0;
+  }
+
+  .folio-row {
+    min-width: 0;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--tt-carbon);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .folio-row:last-child {
+    border-bottom: 0;
+  }
+
+  @media (max-width: 640px) {
+    .folio-sheet {
+      padding: 0 14px;
+    }
+
+    .folio-row {
+      padding: 18px 0;
+    }
+  }
+
+  .folio-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .folio-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--tt-carbon);
+  }
+
+  .folio-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--tt-rule);
+    border-bottom: 1px solid var(--tt-rule);
+  }
+
+  @media (max-width: 820px) {
+    .folio-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .folio-col {
+    min-width: 0;
+    padding: 12px 16px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+
+  .folio-col-bad {
+    border-right: 1px solid var(--tt-rule);
+    background: var(--tt-vermilion-wash);
+  }
+
+  .folio-col-good {
+    background: var(--tt-bottle-wash);
+  }
+
+  @media (max-width: 820px) {
+    .folio-col-bad {
+      border-right: 0;
+      border-bottom: 1px solid var(--tt-rule);
+    }
+  }
+
+  .folio-col-head {
+    display: flex;
+    align-items: center;
+  }
+</style>

@@ -1,0 +1,399 @@
+---
+import TimetableLayout from '../../modules/impeccable/layout.astro';
+import SlopCraftBench from '../../modules/impeccable/components/SlopCraftBench.astro';
+import { loadRepoSnapshot } from '../../modules/impeccable/data/repo';
+import { withBase } from '../../platform/paths';
+
+const repo = await loadRepoSnapshot();
+
+const sections = [
+  { id: 'slop-problem', label: 'Why slop happens' },
+  { id: 'learning-path', label: 'Three chapters' },
+];
+---
+
+<TimetableLayout
+  title="Impeccable Field Guide: Kill AI Slop by Design"
+  description={`An interactive field guide to how Impeccable replaces generic AI UI habits with ${repo.counts.commands} design commands, ${repo.counts.providers} tool builds, and ${repo.counts.rules} automated rules.`}
+  currentPath="impeccable"
+  chapterLabel="Overview"
+  readingTime="3 min read"
+  sections={sections}
+  next={{ href: 'impeccable/anatomy', label: 'Chapter 1: How Impeccable is built' }}
+>
+  <section class="tt-hero-fold" aria-label="Overview and live dissection bench">
+    <div class="tt-shell tt-hero-stage">
+      <div class="tt-hero-copy">
+        <h1 class="tt-hero-title">KILL AI SLOP<br />BY DESIGN</h1>
+        <p class="tt-hero-thesis">
+          Ask an AI assistant for a UI with no guardrails and it defaults to purple gradients, nested cards, and vague slogans. Toggle the {repo.counts.commands} named commands on the right to see {repo.counts.rules} deterministic checks fix the code live.
+        </p>
+        <div class="tt-btn-row">
+          <a class="tt-btn tt-btn-primary tt-rake" href={withBase('impeccable/anatomy')}>
+            <span class="tt-unrake">
+              <span>Start Anatomy</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+                <path d="M2 8h11M9 4l4 4-4 4" />
+              </svg>
+            </span>
+          </a>
+          <a class="tt-btn tt-btn-outline tt-rake" href={withBase('impeccable/playbook')}>
+            <span class="tt-unrake">Explore {repo.counts.commands} Verbs</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="tt-hero-bench">
+        <SlopCraftBench />
+      </div>
+    </div>
+
+    <div class="tt-carbon-bar tt-fold-telemetry" aria-label="Repository specifications">
+      <div class="tt-shell tt-fold-strip">
+        <div class="tt-fold-cell">
+          <span class="tt-fold-k">SKILL.src.md</span>
+          <span class="tt-fold-v tt-tabular">{repo.counts.skillLines} LINES</span>
+        </div>
+        <div class="tt-fold-cell">
+          <span class="tt-fold-k">PLAYBOOKS</span>
+          <span class="tt-fold-v tt-tabular">{repo.counts.referenceFiles} FILES</span>
+        </div>
+        <div class="tt-fold-cell">
+          <span class="tt-fold-k">TOOL BUILDS</span>
+          <span class="tt-fold-v tt-tabular">{repo.counts.providers} HARNESSES</span>
+        </div>
+        <div class="tt-fold-cell">
+          <span class="tt-fold-k">RUST ENGINE</span>
+          <span class="tt-fold-v tt-tabular">{repo.counts.rules} RULES · v{repo.counts.engineVersion}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tt-band" id="slop-problem">
+    <div class="tt-shell">
+      <div class="tt-ivory-pane tt-problem-sheet">
+        <div class="tt-problem-prose">
+          <h2>WHAT GOES WRONG WITHOUT DESIGN GUARDRAILS</h2>
+          <p>
+            Language models sample statistical averages from millions of web templates. When a prompt asks to "make a modern card" or "make it pop", the model emits the single safest pattern in its training weights.
+          </p>
+          <p>
+            Impeccable breaks that default in three places: {repo.counts.commands} scoped verbs under <code>skill/reference/</code>, one compiler targeting {repo.counts.providers} AI tools, and {repo.counts.rules} deterministic Rust checks that run after every edit.
+          </p>
+        </div>
+
+        <div class="tt-contrast-board" aria-label="Mechanism comparison">
+          <div class="tt-contrast-head tt-mono">
+            <span>DEFAULT HABIT</span>
+            <span>IMPECCABLE MECHANISM</span>
+          </div>
+          <div class="tt-contrast-row">
+            <span class="tt-contrast-bad">Vague prose requests</span>
+            <span class="tt-contrast-good tt-mono tt-tabular">{repo.counts.commands} exact verbs</span>
+          </div>
+          <div class="tt-contrast-row">
+            <span class="tt-contrast-bad">Manual per-tool copies</span>
+            <span class="tt-contrast-good tt-mono tt-tabular">{repo.counts.providers} compiled builds</span>
+          </div>
+          <div class="tt-contrast-row">
+            <span class="tt-contrast-bad">Unchecked CSS regressions</span>
+            <span class="tt-contrast-good tt-mono tt-tabular">{repo.counts.rules} Rust rules</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tt-band" id="learning-path">
+    <div class="tt-shell">
+      <div class="tt-band-head">
+        <h2>READ THE THREE CHAPTERS IN ORDER</h2>
+        <p>
+          Follow the three chapters below to inspect how the architecture loads context selectively, apply the commands inside your editor, and generate modular skills of your own.
+        </p>
+      </div>
+
+      <div class="tt-ivory-pane tt-path-board">
+        <article class="tt-path-col">
+          <h3 class="tt-path-title">
+            <span class="tt-path-num tt-mono" data-tone="slate">01</span>
+            <span>Anatomy of the repository</span>
+          </h3>
+          <p>
+            Trace the three layers, compare progressive disclosure byte counts across commands, inspect all {repo.counts.skillLines} lines of <code>skill/SKILL.src.md</code>, and check the {repo.counts.providers}-tool output matrix.
+          </p>
+          <p class="tt-mono tt-small tt-path-spec">Markdown + compiler + Rust</p>
+          <a class="tt-btn tt-btn-outline tt-btn-compact tt-rake" href={withBase('impeccable/anatomy')}>
+            <span class="tt-unrake">Open Anatomy</span>
+          </a>
+        </article>
+
+        <article class="tt-path-col">
+          <h3 class="tt-path-title">
+            <span class="tt-path-num tt-mono" data-tone="vermilion">02</span>
+            <span>Playbook and detector</span>
+          </h3>
+          <p>
+            Walk the five-step project cadence, test your instinct on real UI failures, filter all {repo.counts.commands} verbs by symptom, and search all {repo.counts.rules} automated rules.
+          </p>
+          <p class="tt-mono tt-small tt-path-spec">{repo.counts.commands} commands · {repo.counts.rules} rules</p>
+          <a class="tt-btn tt-btn-outline tt-btn-compact tt-rake" href={withBase('impeccable/playbook')}>
+            <span class="tt-unrake">Open Playbook</span>
+          </a>
+        </article>
+
+        <article class="tt-path-col">
+          <h3 class="tt-path-title">
+            <span class="tt-path-num tt-mono" data-tone="bottle">03</span>
+            <span>Skill craft workbench</span>
+          </h3>
+          <p>
+            Compare six engineering patterns against beginner habits and assemble a modular skill folder tree and starter prompt for Claude, Gemini, Grok, or Antigravity.
+          </p>
+          <p class="tt-mono tt-small tt-path-spec">6 lessons + prompt desk</p>
+          <a class="tt-btn tt-btn-outline tt-btn-compact tt-rake" href={withBase('impeccable/craft-a-skill')}>
+            <span class="tt-unrake">Open Craft a Skill</span>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+</TimetableLayout>
+
+<style>
+  .tt-hero-fold {
+    min-height: min(calc(100svh - 90px), 800px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .tt-hero-stage {
+    flex: 1 1 auto;
+    padding-top: 22px;
+    padding-bottom: 22px;
+    display: grid;
+    grid-template-columns: minmax(300px, 0.41fr) minmax(0, 0.59fr);
+    gap: clamp(20px, 3vw, 36px);
+    align-items: center;
+  }
+
+  @media (max-width: 1060px) {
+    .tt-hero-fold {
+      min-height: auto;
+    }
+
+    .tt-hero-stage {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 24px;
+      padding-bottom: 28px;
+    }
+  }
+
+  .tt-hero-copy {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .tt-hero-title {
+    font-size: clamp(3.6rem, 6vw, 5.85rem);
+    line-height: 0.86;
+  }
+
+  .tt-hero-thesis {
+    font-size: 1.03125rem;
+    line-height: 1.52;
+    color: var(--tt-carbon);
+    max-width: 44ch;
+  }
+
+  .tt-hero-bench {
+    min-width: 0;
+  }
+
+  .tt-fold-telemetry {
+    width: 100%;
+  }
+
+  .tt-fold-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 820px) {
+    .tt-fold-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .tt-fold-cell {
+    padding: 4px 16px;
+    border-right: 1px solid oklch(93% 0.025 88 / 0.24);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    font-family: var(--tt-mono);
+    font-size: 0.75rem;
+  }
+
+  .tt-fold-cell:last-child {
+    border-right: 0;
+  }
+
+  @media (max-width: 820px) {
+    .tt-fold-cell {
+      padding: 6px 10px;
+    }
+    .tt-fold-cell:nth-child(2n) {
+      border-right: 0;
+    }
+    .tt-fold-cell:nth-child(-n + 2) {
+      border-bottom: 1px solid var(--tt-slate-rule);
+    }
+  }
+
+  .tt-fold-k {
+    color: var(--tt-slate-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .tt-fold-v {
+    color: var(--tt-gold-on-dark);
+    font-weight: 700;
+  }
+
+  /* Band 2: Problem Contrast Sheet */
+  .tt-problem-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+    gap: 24px 36px;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    .tt-problem-sheet {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .tt-problem-prose {
+    display: grid;
+    gap: 12px;
+  }
+
+  .tt-contrast-board {
+    border: 1px solid var(--tt-carbon);
+    background: var(--tt-ivory-deep);
+  }
+
+  .tt-contrast-head {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 9px 12px;
+    background: var(--tt-slate);
+    color: var(--tt-gold-on-dark);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .tt-contrast-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 11px 12px;
+    border-top: 1px solid var(--tt-rule);
+    font-size: 0.9rem;
+    align-items: center;
+  }
+
+  .tt-contrast-bad {
+    color: var(--tt-vermilion);
+    font-weight: 600;
+  }
+
+  .tt-contrast-good {
+    color: var(--tt-bottle);
+    font-weight: 700;
+  }
+
+  /* Band 3: 3-Column Timetable Learning Path */
+  .tt-path-board {
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 940px) {
+    .tt-path-board {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .tt-path-col {
+    padding: 22px 24px;
+    border-right: 1px solid var(--tt-carbon);
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 10px;
+    align-items: start;
+  }
+
+  .tt-path-col .tt-btn {
+    justify-self: start;
+  }
+
+  .tt-path-col:last-child {
+    border-right: 0;
+  }
+
+  @media (max-width: 940px) {
+    .tt-path-col {
+      border-right: 0;
+      border-bottom: 1px solid var(--tt-carbon);
+    }
+
+    .tt-path-col:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .tt-path-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .tt-path-spec {
+    margin: 0;
+    color: var(--tt-ivory-muted);
+    font-weight: 600;
+  }
+
+  .tt-path-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 24px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--tt-ivory);
+    background: var(--tt-slate-raised);
+  }
+
+  .tt-path-num[data-tone="vermilion"] {
+    background: var(--tt-vermilion-fill);
+  }
+
+  .tt-path-num[data-tone="bottle"] {
+    background: var(--tt-bottle-fill);
+  }
+</style>
