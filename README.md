@@ -7,7 +7,7 @@ Interactive learning modules built with Astro static pages and bundled into stan
 | Module | Web Path | Visual System | Offline Bundle |
 |---|---|---|---|
 | **Impeccable Field Guide** | `/impeccable` | Raked Timetable Slide-Rack | [`exports/impeccable-field-guide.html`](https://github.com/moonymoonx/moon-learn/blob/main/exports/impeccable-field-guide.html) |
-| **pstack Field Guide** | `/pstack` | Paper and Instruments | [`exports/pstack-field-guide.html`](https://github.com/moonymoonx/moon-learn/blob/main/exports/pstack-field-guide.html) |
+| **pstack Field Guide** | `/pstack` | Step-by-Step Skill Assembly Manual | [`exports/pstack-field-guide.html`](https://github.com/moonymoonx/moon-learn/blob/main/exports/pstack-field-guide.html) |
 
 ## Offline Field Guides (Zero Install)
 

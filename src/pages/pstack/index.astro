@@ -17,8 +17,8 @@ const pieces = [
     num: '01',
     name: 'Router',
     analogy: 'Like a front desk receptionist',
-    detail: `One short ${pstack.counts.modeLines}-line file (poteto-mode/SKILL.md) reads your goal and points the AI to the right recipe instead of stuffing everything into one giant prompt.`,
-    stat: `${pstack.counts.modeLines} lines`,
+    detail: `One short ${pstack.modeLines.length}-line file (poteto-mode/SKILL.md) reads your goal and points the AI to the right recipe instead of stuffing everything into one giant prompt.`,
+    stat: `${pstack.modeLines.length} lines`,
   },
   {
     num: '02',
@@ -100,7 +100,7 @@ const pieces = [
         {pieces.map((piece) => (
           <article class="bm-piece-col">
             <div class="bm-piece-head">
-              <h3><span class="bm-piece-num bm-mono bm-tabular">{piece.num}</span> {piece.name}</h3>
+              <h3><span class="bm-piece-num bm-tabular">{piece.num}</span> {piece.name}</h3>
               <span class="bm-pill bm-pill-sky bm-tabular">{piece.stat}</span>
             </div>
             <p class="bm-piece-analogy">{piece.analogy}</p>
@@ -126,7 +126,7 @@ const pieces = [
         <article class="bm-bag-col">
           <div class="bm-bag-top">
             <h3>Bag 2 · How skills work inside</h3>
-            <span class="bm-mono bm-small">{pstack.counts.modeLines} lines · 4 bricks</span>
+            <span class="bm-tabular bm-small">{pstack.modeLines.length} lines · 4 bricks</span>
           </div>
           <p class="bm-small">
             Snap the four layers together in a cutaway diagram, read a plain-English tour of <code>SKILL.md</code>, and pick your AI coding app.
@@ -142,10 +142,10 @@ const pieces = [
         <article class="bm-bag-col">
           <div class="bm-bag-top">
             <h3>Bag 3 · Daily playbook &amp; starter kit</h3>
-            <span class="bm-mono bm-small">6 starter skills · 6 drills</span>
+            <span class="bm-tabular bm-small">6 starter skills · {pstack.instinctDrills.length} drills</span>
           </div>
           <p class="bm-small">
-            Match everyday problems to the right command, test your instincts in a 6-question drill, and browse the starter skills without overwhelm.
+            Match everyday problems to the right command, test your instincts in a {pstack.instinctDrills.length}-question drill, and browse the starter skills without overwhelm.
           </p>
           <a class="bm-bag-link" href={withBase('pstack/playbook')}>
             <span>Open Bag 3</span>
@@ -158,7 +158,7 @@ const pieces = [
         <article class="bm-bag-col">
           <div class="bm-bag-top">
             <h3>Bag 4 · Build &amp; download your skill</h3>
-            <span class="bm-mono bm-small">Live SKILL.md builder</span>
+            <span class="bm-small">Live SKILL.md builder</span>
           </div>
           <p class="bm-small">
             Snap together your own trigger, steps, guardrails, and proof check, validate it live, and download a ready-to-drop <code>SKILL.md</code>.
@@ -240,9 +240,12 @@ const pieces = [
   }
 
   .bm-piece-num {
+    font-family: var(--bm-font-display);
     color: var(--bm-red);
-    font-size: 0.9rem;
-    margin-right: 4px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-right: 5px;
   }
 
   .bm-piece-analogy {

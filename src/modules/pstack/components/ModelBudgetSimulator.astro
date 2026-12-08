@@ -79,7 +79,7 @@ const friendlyPresets: Record<PstackBudgetPreset['id'], { short: string; plain: 
         <button type="button" class="bm-btn bm-btn-dark bm-btn-sm" data-sim-copy>
           Copy settings file
         </button>
-        <span class="bm-small bm-mono" data-sim-note>Run /setup-pstack once to write this automatically.</span>
+        <span class="bm-small" data-sim-note>Run <code>/setup-pstack</code> once to write this automatically.</span>
       </div>
     </div>
 
@@ -89,7 +89,7 @@ const friendlyPresets: Record<PstackBudgetPreset['id'], { short: string; plain: 
   <details class="bm-budget-advanced">
     <summary class="bm-budget-advanced-summary">
       <span>Inspect all {roles.length} per-role model assignments (optional detail)</span>
-      <span class="bm-mono bm-small">Expand table</span>
+      <span class="bm-small">Expand table</span>
     </summary>
     <div class="bm-budget-table-wrap">
       <table class="bm-role-table">
@@ -167,7 +167,7 @@ const friendlyPresets: Record<PstackBudgetPreset['id'], { short: string; plain: 
         lines.push('---', 'alwaysApply: true', '---', '');
       }
       lines.push('# defaults: 3');
-      lines.push(`# budget: ${preset.id} (${preset.effortHeader})`);
+      lines.push(preset.effortHeader);
       lines.push('');
       for (const r of roles) {
         lines.push(`- ${r.role}: ${resolveModel(r, activeBudget)}`);
@@ -279,7 +279,9 @@ const friendlyPresets: Record<PstackBudgetPreset['id'], { short: string; plain: 
 
   .bm-budget-code {
     font-size: 0.78rem;
-    max-height: 290px;
+    max-height: 310px;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   .bm-budget-advanced {

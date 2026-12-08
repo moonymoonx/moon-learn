@@ -166,7 +166,7 @@ const fontCss = buildFontFaceCss(config.fonts, (file) => withBase(`fonts/${file}
           <details class="bm-mobile-toc" data-guide-mobile-toc>
             <summary class="bm-mobile-toc-summary">
               <span>Jump to section</span>
-              <span class="bm-mono">{chapterLabel} · {readingTime}</span>
+              <span class="bm-tabular bm-small">{chapterLabel} · {readingTime}</span>
             </summary>
             <nav class="bm-mobile-toc-links" aria-label="Page sections">
               {sections.map((sec) => (

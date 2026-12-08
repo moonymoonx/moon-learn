@@ -100,7 +100,7 @@ const dropTargets = [
   <!-- MODE 1: SKILL.md BRICK BUILDER -->
   <div class="bm-builder-pane" data-builder-pane="skill">
     <div class="bm-template-bar">
-      <span class="bm-mono bm-small bm-template-label">Starter template:</span>
+      <span class="bm-small bm-template-label">Starter template:</span>
       <div class="bm-template-btns" role="group" aria-label="Choose a starter skill template">
         {skillTemplates.map((tpl, idx) => (
           <button
@@ -126,7 +126,7 @@ const dropTargets = [
           </div>
           <div class="bm-field-group">
             <label class="bm-field-label" for="sb-desc">When should the AI load this skill?</label>
-            <input id="sb-desc" type="text" class="bm-input" data-sb-desc value={skillTemplates[0].description} placeholder="Use when..." />
+            <textarea id="sb-desc" class="bm-textarea bm-textarea-sm" rows="2" data-sb-desc placeholder="Use when...">{skillTemplates[0].description}</textarea>
           </div>
         </div>
 
@@ -166,7 +166,7 @@ const dropTargets = [
       <div class="bm-builder-output">
         <div class="bm-readiness">
           <div class="bm-readiness-head">
-            <span class="bm-mono bm-readiness-title">4-BRICK QUALITY CHECK</span>
+            <span class="bm-readiness-title">4-BRICK QUALITY CHECK</span>
             <span class="bm-pill bm-pill-green bm-tabular" data-sb-score>4 / 4 ready</span>
           </div>
           <div class="bm-readiness-pills">
@@ -218,7 +218,7 @@ const dropTargets = [
   <!-- MODE 2: PROMPT COMPOSER -->
   <div class="bm-builder-pane" data-builder-pane="prompt" hidden>
     <div class="bm-template-bar">
-      <span class="bm-mono bm-small bm-template-label">Task preset:</span>
+      <span class="bm-small bm-template-label">Task preset:</span>
       <div class="bm-template-btns" role="group" aria-label="Choose a prompt preset">
         {presets.map((preset, idx) => (
           <button
@@ -269,7 +269,7 @@ const dropTargets = [
       <div class="bm-builder-output">
         <div class="bm-readiness">
           <div class="bm-readiness-head">
-            <span class="bm-mono bm-readiness-title">ROUTED CHECKLIST</span>
+            <span class="bm-readiness-title">ROUTED CHECKLIST</span>
             <span class="bm-pill bm-pill-sky" data-pm-playbook>{presets[0]?.routedPlaybook}</span>
           </div>
           <p class="bm-small" data-pm-note>{presets[0]?.note}</p>
@@ -335,7 +335,7 @@ const dropTargets = [
     // --- Mode 1: SKILL.md Brick Builder ---
     const tplBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-skill-template]'));
     const nameInput = root.querySelector<HTMLInputElement>('[data-sb-name]');
-    const descInput = root.querySelector<HTMLInputElement>('[data-sb-desc]');
+    const descInput = root.querySelector<HTMLTextAreaElement>('[data-sb-desc]');
     const stepsInput = root.querySelector<HTMLTextAreaElement>('[data-sb-steps]');
     const doneInput = root.querySelector<HTMLTextAreaElement>('[data-sb-done]');
     const guardBoxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-sb-guard]'));
@@ -699,11 +699,15 @@ const dropTargets = [
     flex-wrap: wrap;
   }
 
+  .bm-textarea-sm {
+    min-height: 60px;
+  }
+
   .bm-check-pill {
     padding: 3px 9px;
     border-radius: var(--bm-radius-xs);
-    font-family: var(--bm-mono);
-    font-size: 0.74rem;
+    font-family: var(--bm-font);
+    font-size: 0.76rem;
     font-weight: 700;
   }
 

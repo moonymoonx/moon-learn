@@ -22,6 +22,46 @@ const recoveryRows = pstack.recoveryRows.map((row) => ({
   category: classifyRecoveryRow(row),
 }));
 
+const plainHabits: Array<{ title: string; weak: string; better: string }> = [
+  {
+    title: '1. Name how to check the result, not just what to try',
+    weak: 'Writing a vague ask like "make it better" or micromanaging every tiny click without saying what finished looks like.',
+    better: 'State the goal plus one clear check the AI can observe (a working page, a clean screenshot, or a passing check) and let the skill sequence the steps.',
+  },
+  {
+    title: '2. Confirm the problem first before changing anything',
+    weak: 'Letting the AI edit files right away based on a guess from an error message.',
+    better: 'Ask the AI to see and reproduce the exact problem first. If two fixes fail for the same reason, step back and question the assumption.',
+  },
+  {
+    title: '3. Give each fresh helper a clean desk',
+    weak: 'Cramming dozens of tasks and huge pasted logs into one endless chat until earlier instructions vanish.',
+    better: 'Hand each distinct job to a fresh helper with only the relevant file paths and a tiny 12-line starter note (worker.md).',
+  },
+  {
+    title: '4. Ask a fresh reviewer to challenge the work',
+    weak: 'Asking the same chat that just wrote the draft "does this look good?" and getting polite agreement.',
+    better: 'Run /interrogate or a fresh review pass where every complaint must be proven against the real output.',
+  },
+  {
+    title: '5. Turn repeated reminders into automatic checks',
+    weak: 'Pasting the same "please remember not to..." warning into your instructions week after week.',
+    better: 'Bake repeated mistakes into a simple script, template, or check so the mistake gets caught automatically every time.',
+  },
+  {
+    title: '6. Keep a simple decision log on long runs',
+    weak: 'Coming back to a big task with 20 edits and no record of why choices were made.',
+    better: 'Have the AI log one line per decision (what changed, why, and the proof checked) so you can review a long session in two minutes.',
+  },
+];
+
+const habits = pstack.lessons.map((lesson, idx) => ({
+  ...lesson,
+  title: plainHabits[idx]?.title || lesson.title,
+  weakHabit: plainHabits[idx]?.weak || lesson.weakHabit,
+  pstackHabit: plainHabits[idx]?.better || lesson.pstackHabit,
+}));
+
 const sections = [
   { id: 'skill-builder', label: 'SKILL.md Builder' },
   { id: 'six-habits', label: '6 habits that work' },
@@ -71,16 +111,16 @@ const sections = [
       </div>
 
       <div class="bm-habits-sheet">
-        {pstack.lessons.map((lesson, idx) => (
+        {habits.map((lesson) => (
           <article class="bm-habit-row">
-            <h3><span class="bm-mono bm-habit-num">0{idx + 1}</span> {lesson.title}</h3>
+            <h3>{lesson.title}</h3>
             <div class="bm-habit-cols">
               <div class="bm-habit-box bm-habit-trap">
-                <p class="bm-habit-tag bm-mono">COMMON TRAP</p>
+                <p class="bm-habit-tag">COMMON TRAP</p>
                 <p class="bm-small">{lesson.weakHabit}</p>
               </div>
               <div class="bm-habit-box bm-habit-good">
-                <p class="bm-habit-tag bm-mono">WHAT WORKS BETTER</p>
+                <p class="bm-habit-tag">WHAT WORKS BETTER</p>
                 <p class="bm-small">{lesson.pstackHabit}</p>
               </div>
             </div>

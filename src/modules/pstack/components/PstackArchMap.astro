@@ -15,13 +15,29 @@ const shortNames: Record<PstackLayer['id'], { num: string; brick: string; badge:
   skills: { num: '03', brick: 'Tools', badge: `${counts.workflowSkills} skills` },
   principles: { num: '04', brick: 'Checks', badge: `${counts.principles} rules` },
 };
+
+const plainOverrides: Partial<Record<PstackLayer['id'], { title: string; analogy: string; summary: string; whatLivesHere: string[]; whyItMatters: string }>> = {
+  mode: {
+    title: 'Front-desk router (poteto-mode/SKILL.md)',
+    analogy: 'Like a smart front-desk coordinator who hears your request, picks the right checklist, and delegates legwork so your main desk stays tidy.',
+    summary:
+      `One short ${counts.modeLines}-line instruction file acts as the traffic controller. It restates your goal in plain English, picks one matching checklist, and hands heavy file reading to fresh helpers.`,
+    whatLivesHere: [
+      `poteto-mode/SKILL.md (the ${counts.modeLines}-line main router)`,
+      'poteto-mode/worker.md (a 12-line starter note every fresh helper reads first)',
+      'Short routing rules so helpers know where to save notes and verify work',
+    ],
+    whyItMatters:
+      'Stuffing every rule and checklist into one giant prompt overwhelms the AI and makes it forget instructions. Keeping the router tiny lets the AI pull extra rules only when a task calls for them.',
+  },
+};
 ---
 
 <div class="bm-arch" data-arch-map>
   <div class="bm-arch-top">
     <div class="bm-arch-top-left">
-      <span class="bm-mono bm-arch-step" data-arch-step-tag>BRICK 01 OF 04</span>
-      <span class="bm-parts-box">1:1 PARTS · 4 LAYERS</span>
+      <span class="bm-arch-step bm-tabular" data-arch-step-tag>BRICK 01 OF 04</span>
+      <span class="bm-parts-box">1:1 PARTS · 4× LAYERS</span>
     </div>
 
     <div class="bm-seg-bar" role="tablist" aria-label="Select a pstack layer" data-arch-tablist>
@@ -38,7 +54,7 @@ const shortNames: Record<PstackLayer['id'], { num: string; brick: string; badge:
             data-arch-tab={layer.id}
             data-arch-idx={idx}
           >
-            <span class="bm-mono bm-tabular">{meta.num}</span>
+            <span class="bm-tabular">{meta.num}</span>
             <span>{meta.brick}</span>
           </button>
         );
@@ -71,10 +87,10 @@ const shortNames: Record<PstackLayer['id'], { num: string; brick: string; badge:
                 </span>
                 <span class="bm-stack-face">
                   <span class="bm-stack-left">
-                    <span class="bm-mono bm-tabular bm-stack-num">{meta.num}</span>
+                    <span class="bm-tabular bm-stack-num">{meta.num}</span>
                     <span class="bm-stack-title">{meta.brick}</span>
                   </span>
-                  <span class="bm-mono bm-tabular bm-stack-badge">{meta.badge}</span>
+                  <span class="bm-tabular bm-stack-badge">{meta.badge}</span>
                 </span>
               </button>
               {idx < layers.length - 1 && (
@@ -94,6 +110,7 @@ const shortNames: Record<PstackLayer['id'], { num: string; brick: string; badge:
     <div class="bm-arch-detail">
       {layers.map((layer, idx) => {
         const meta = shortNames[layer.id];
+        const plain = plainOverrides[layer.id];
         return (
           <div
             class="bm-arch-panel"
@@ -104,28 +121,28 @@ const shortNames: Record<PstackLayer['id'], { num: string; brick: string; badge:
             hidden={idx !== 0}
           >
             <div class="bm-arch-panel-head">
-              <h3><span class="bm-step-inline bm-step-inline-red">{meta.num}</span>{layer.title}</h3>
+              <h3><span class="bm-step-inline bm-step-inline-red">{meta.num}</span>{plain ? plain.title : layer.title}</h3>
               <span class="bm-pill bm-pill-sky bm-tabular">{meta.badge}</span>
             </div>
 
             <p class="bm-arch-analogy">
-              <strong>Everyday picture:</strong> {layer.analogy}
+              <strong>Everyday picture:</strong> {plain ? plain.analogy : layer.analogy}
             </p>
 
-            <p class="bm-copy">{layer.summary}</p>
+            <p class="bm-copy">{plain ? plain.summary : layer.summary}</p>
 
             <div class="bm-arch-lists">
               <div>
                 <p class="bm-arch-subhead">What lives in this brick</p>
                 <ul class="bm-arch-ul">
-                  {layer.whatLivesHere.map((item) => (
+                  {(plain ? plain.whatLivesHere : layer.whatLivesHere).map((item) => (
                     <li>{item}</li>
                   ))}
                 </ul>
               </div>
               <div class="bm-arch-why">
                 <p class="bm-arch-subhead">Why this keeps your AI sharper</p>
-                <p class="bm-small">{layer.whyItMatters}</p>
+                <p class="bm-small">{plain ? plain.whyItMatters : layer.whyItMatters}</p>
               </div>
             </div>
 
@@ -219,8 +236,11 @@ const shortNames: Record<PstackLayer['id'], { num: string; brick: string; badge:
   }
 
   .bm-arch-step {
-    font-size: 0.85rem;
+    font-family: var(--bm-font-display);
+    font-size: 1.35rem;
     font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
     color: var(--bm-ink);
   }
 

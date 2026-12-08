@@ -6,12 +6,28 @@ export interface Props {
 }
 
 const { drills } = Astro.props;
+
+const plainScenarios: Record<string, string> = {
+  'parallel-vs-review':
+    'You are torn between two different homepage designs and want the AI to draft competing versions so you can combine the cleanest ideas.',
+  'understand-vs-radius':
+    'You edited one shared header file and want to check whether any other page or feature quietly broke before you ship it.',
+  'rules-vs-ablation':
+    'Your instruction file grew to 900 lines of reminders the AI ignores, and you want repeatable rules turned into automatic checks while cutting the fluff.',
+  'catchup-scope':
+    'You stepped away for 20 minutes during a long chat and want a quick summary of what changed since your last message plus anything waiting on your decision.',
+};
+
+const beginnerDrills = drills.map((d) => ({
+  ...d,
+  scenario: plainScenarios[d.id] ?? d.scenario,
+}));
 ---
 
 <div class="bm-drill" data-instinct-drill>
   <div class="bm-drill-top">
     <div class="bm-drill-tabs" role="tablist" aria-label="Choose a practice scenario" data-drill-tablist>
-      {drills.map((drill, idx) => (
+      {beginnerDrills.map((drill, idx) => (
         <button
           type="button"
           class={`bm-drill-tab${idx === 0 ? ' is-active' : ''}`}
@@ -19,7 +35,7 @@ const { drills } = Astro.props;
           aria-selected={idx === 0 ? 'true' : 'false'}
           data-drill-idx={idx}
         >
-          <span class="bm-mono bm-tabular">0{idx + 1}</span>
+          <span class="bm-drill-num bm-tabular">0{idx + 1}</span>
           <span class="bm-drill-check" aria-hidden="true">
             <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
               <path d="M3 8.5L6.5 12L13 4.5" />
@@ -30,19 +46,19 @@ const { drills } = Astro.props;
     </div>
 
     <div class="bm-drill-score-wrap">
-      <span class="bm-pill bm-pill-green bm-tabular" data-drill-score>0 / {drills.length} solved</span>
+      <span class="bm-pill bm-pill-green bm-tabular" data-drill-score>0 / {beginnerDrills.length} solved</span>
       <button type="button" class="bm-btn bm-btn-secondary bm-btn-sm" data-drill-reset>Reset</button>
     </div>
   </div>
 
   <div class="bm-drill-body">
-    <p class="bm-drill-scenario" data-drill-scenario>{drills[0]?.scenario}</p>
+    <p class="bm-drill-scenario" data-drill-scenario>{beginnerDrills[0]?.scenario}</p>
 
     <div class="bm-drill-options" data-drill-options>
-      {drills[0]?.options.map((opt) => (
+      {beginnerDrills[0]?.options.map((opt) => (
         <button type="button" class="bm-drill-opt" data-option-id={opt.id}>
           <code class="bm-drill-opt-cmd">{opt.command}</code>
-          <span class="bm-small">{opt.note}</span>
+          <span class="bm-small bm-drill-pick-hint">Pick this command</span>
         </button>
       ))}
     </div>
@@ -51,7 +67,7 @@ const { drills } = Astro.props;
       <p class="bm-drill-verdict" data-drill-verdict></p>
       <div class="bm-drill-prompt-wrap" data-drill-prompt-wrap hidden>
         <div class="bm-drill-prompt-head">
-          <span class="bm-mono bm-small">Example prompt to try</span>
+          <span class="bm-small">Example prompt to try</span>
           <button type="button" class="bm-btn bm-btn-dark bm-btn-sm" data-drill-copy>Copy prompt</button>
         </div>
         <pre class="bm-code-plate bm-drill-code"><code data-drill-prompt></code></pre>
@@ -59,7 +75,7 @@ const { drills } = Astro.props;
     </div>
   </div>
 
-  <script type="application/json" data-drill-payload set:html={JSON.stringify(drills)} />
+  <script type="application/json" data-drill-payload set:html={JSON.stringify(beginnerDrills)} />
 </div>
 
 <script>
@@ -149,8 +165,8 @@ const { drills } = Astro.props;
           code.textContent = opt.command;
 
           const span = document.createElement('span');
-          span.className = 'bm-small';
-          span.textContent = opt.note;
+          span.className = 'bm-small bm-drill-pick-hint';
+          span.textContent = 'Pick this command';
 
           btn.append(code, span);
           btn.addEventListener('click', () => handlePick(opt.id, btn));

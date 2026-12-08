@@ -7,14 +7,22 @@ export interface Props {
 
 const { skills } = Astro.props;
 
-const STARTER_IDS = new Set([
-  'poteto-mode',
-  'sharpen',
-  'teach',
-  'blast-radius',
-  'interrogate',
-  'unslop',
-]);
+const STARTER_COPY: Record<string, string> = {
+  'poteto-mode':
+    'Main everyday mode. Restates your goal, follows a step-by-step checklist, keeps your chat clean, and checks the real result before replying done.',
+  sharpen:
+    'Takes a rough or vague idea and turns it into a crisp, clear brief before any work begins.',
+  teach:
+    'Explains how an unfamiliar folder, feature, or codebase works in plain English with zero jargon.',
+  'blast-radius':
+    'Before you finish a small change, checks what else it could accidentally break and proves it is safe.',
+  interrogate:
+    'Gives your draft a tough, honest second opinion and only lists issues it can actually verify.',
+  unslop:
+    'Cuts stiff AI-sounding filler words and buzzwords out of any writing or documentation.',
+};
+
+const STARTER_IDS = new Set(Object.keys(STARTER_COPY));
 
 const groups: Array<{ id: 'starter' | 'all' | SkillGroupId; label: string }> = [
   { id: 'starter', label: 'Starter 6' },
@@ -52,7 +60,7 @@ const groups: Array<{ id: 'starter' | 'all' | SkillGroupId; label: string }> = [
         placeholder="Search by goal (e.g. review, vague, diagram)..."
         data-skill-search
       />
-      <span class="bm-mono bm-tabular bm-small bm-catalog-count" data-skill-count>
+      <span class="bm-tabular bm-small bm-catalog-count" data-skill-count>
         Showing 6 starter skills
       </span>
     </div>
@@ -61,7 +69,8 @@ const groups: Array<{ id: 'starter' | 'all' | SkillGroupId; label: string }> = [
   <div class="bm-catalog-list" data-skill-list>
     {skills.map((skill) => {
       const isStarter = STARTER_IDS.has(skill.id);
-      const searchText = `${skill.id} ${skill.groupLabel} ${skill.description} ${skill.symptoms.join(' ')}`.toLowerCase();
+      const displayDesc = STARTER_COPY[skill.id] || skill.description;
+      const searchText = `${skill.id} ${skill.groupLabel} ${displayDesc} ${skill.description} ${skill.symptoms.join(' ')}`.toLowerCase();
       return (
         <div
           class="bm-catalog-row"
@@ -77,7 +86,7 @@ const groups: Array<{ id: 'starter' | 'all' | SkillGroupId; label: string }> = [
               <span class="bm-pill bm-pill-sky">{skill.groupLabel}</span>
               {isStarter && <span class="bm-pill bm-pill-yellow">START HERE</span>}
             </div>
-            <p class="bm-small bm-row-desc">{skill.description}</p>
+            <p class="bm-small bm-row-desc">{displayDesc}</p>
           </div>
 
           <div class="bm-row-action">

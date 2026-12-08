@@ -32,10 +32,10 @@ const steps: StepSpec[] = [
     role: 'Front desk',
     guided: {
       pct: 12,
-      pctLabel: '12% clean context',
+      pctLabel: '12% clean',
       heading: 'Restates the goal and picks one checklist',
       summary:
-        'You ask to fix a broken signup form without breaking mobile. The short router file reads your goal, picks the Bug Fix checklist, and checks what is actually broken before touching a file.',
+        'The short router file reads your goal, picks the Bug Fix checklist, and checks what is actually broken before changing a single file.',
       verdict: 'Root cause confirmed before any edits start.',
       skillSnippet: `# SKILL.md (front desk router)
 - First: restate the goal in one sentence.
@@ -47,10 +47,10 @@ Route selected: playbooks/bug-fix.md`,
     },
     loose: {
       pct: 36,
-      pctLabel: '36% crowded chat',
+      pctLabel: '36% crowded',
       heading: 'Starts editing files immediately from a guess',
       summary:
-        'Without a skill, the AI reads your loose message and immediately rewrites CSS padding on a hunch. It never checked why the signup button actually failed.',
+        'Without a skill, the AI rewrites styles on a hunch without checking why the signup button actually failed on phones.',
       trap: 'Trap: AI guesses and edits before reproducing the real issue.',
       skillSnippet: `# No skill loaded
 User: "Fix my signup form, it looks broken."
@@ -66,25 +66,25 @@ AI: "Sure! Updating 4 stylesheets right away..."`,
     role: 'Step checklist',
     guided: {
       pct: 18,
-      pctLabel: '18% clean context',
+      pctLabel: '18% clean',
       heading: 'Hands heavy reading to a fresh helper',
       summary:
-        'Following the checklist, the main chat sends a fresh helper to inspect the form files. Only a 5-line summary comes back, so your main thread stays crisp and focused.',
-      verdict: 'Main thread stays light; rules never get forgotten.',
+        'Following the checklist, the main chat sends a fresh helper to inspect the form files. Only a 5-line summary returns, keeping your thread light.',
+      verdict: 'Main thread stays light; your rules never get forgotten.',
       skillSnippet: `# playbooks/bug-fix.md (step checklist)
-1. Send file paths, not pasted logs, to a fresh worker.
-2. Worker opens worker.md on line 1.
+1. Send file paths, not pasted logs, to a fresh helper.
+2. Helper opens worker.md on line 1.
 3. Return only the root cause and small diff.`,
-      rawLog: `worker kickoff: Read poteto-mode/worker.md first.
+      rawLog: `helper kickoff: Read poteto-mode/worker.md first.
 files: signup-form.html, form.css
 summary returned: fixed flex-wrap on .signup-row (4 lines)`,
     },
     loose: {
       pct: 68,
-      pctLabel: '68% crowded chat',
+      pctLabel: '68% crowded',
       heading: 'Dumps entire files into one growing chat',
       summary:
-        'The AI pastes full stylesheets and error traces into the same conversation. Your earlier rule ("do not break mobile") gets pushed out of memory.',
+        'The AI pastes full stylesheets and logs into the same conversation. Your earlier rule ("do not break mobile") gets pushed out of memory.',
       trap: 'Trap: Long chat pushes your constraints out of focus.',
       skillSnippet: `# No handoff rule
 Chat history now holds 1,400 lines of pasted code.
@@ -100,10 +100,10 @@ Dropped instruction: "keep 390px mobile layout intact"`,
     role: 'Specialist skill',
     guided: {
       pct: 22,
-      pctLabel: '22% clean context',
+      pctLabel: '22% clean',
       heading: 'Pulls one specialist check off the pegboard',
       summary:
-        'Because this change touches layout, the recipe pulls in one targeted check to inspect desktop and phone widths — then puts the tool away when done.',
+        'Because this edit touches layout, the recipe pulls in one targeted check for desktop and phone widths — then puts the tool away when done.',
       verdict: 'Loads expert checks only for the step that needs them.',
       skillSnippet: `# Loaded on demand for this step only
 skill: blast-radius
@@ -115,10 +115,10 @@ skill: blast-radius
     },
     loose: {
       pct: 81,
-      pctLabel: '81% crowded chat',
+      pctLabel: '81% crowded',
       heading: 'Applies generic fixes with zero side-effect checks',
       summary:
-        'The AI adds a quick fixed pixel width that looks okay on desktop, never noticing it pushed the submit button off-screen on phones.',
+        'The AI adds a fixed pixel width that looks fine on desktop, never noticing it pushed the submit button off-screen on phones.',
       trap: 'Trap: Fixing one spot silently breaks the phone screen.',
       skillSnippet: `# No specialist check
 AI adds: .signup-row { width: 520px; }
@@ -134,10 +134,10 @@ Mobile:  never checked (horizontal overflow +130px)`,
     role: 'Proof rule',
     guided: {
       pct: 24,
-      pctLabel: '24% clean context',
+      pctLabel: '24% clean',
       heading: 'Proves the fix works before replying done',
       summary:
-        'The safety rule forbids claiming success from memory. The AI submits the form on desktop and mobile, verifies the real result, and gives you a short plain reply.',
+        'The safety rule forbids claiming success from memory. The AI submits the form on desktop and mobile, confirms the real result, and replies plainly.',
       verdict: 'Verified working on real screens, ready to ship.',
       skillSnippet: `# principle-prove-it-works/SKILL.md
 - Never say "done" just because code compiles.
@@ -148,7 +148,7 @@ PASS mobile  390x844:  form submitted, 0 overflow`,
     },
     loose: {
       pct: 89,
-      pctLabel: '89% crowded chat',
+      pctLabel: '89% crowded',
       heading: 'Says "All fixed!" without running the form',
       summary:
         'The build succeeds, so the AI confidently reports victory. You open the site on your phone and discover the signup button is still clipped.',
@@ -166,14 +166,14 @@ Reality: Submit button is off-screen on mobile.`,
 <div class="bm-bench" data-assembly-bench>
   <div class="bm-bench-top">
     <div class="bm-bench-title-row">
-      <span class="bm-step-num bm-mono bm-tabular" data-bench-step-label>STEP 01</span>
+      <span class="bm-step-num bm-tabular" data-bench-step-label>STEP 01</span>
       <span class="bm-parts-box">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <rect x="2" y="5" width="12" height="8" rx="1.5" fill="var(--bm-sheet)" stroke="var(--bm-keyline)" stroke-width="1.4" />
           <rect x="4" y="2.5" width="3.5" height="2.5" fill="var(--bm-red)" stroke="var(--bm-keyline)" stroke-width="1.2" />
           <rect x="8.5" y="2.5" width="3.5" height="2.5" fill="var(--bm-sheet)" stroke="var(--bm-keyline)" stroke-width="1.2" />
         </svg>
-        <span>1:1 PARTS · 4 BRICKS</span>
+        <span>1:1 PARTS · 4× BRICKS</span>
       </span>
     </div>
 
@@ -214,7 +214,7 @@ Reality: Submit button is off-screen on mobile.`,
             <span></span>
           </span>
           <span class="bm-brick-face">
-            <span class="bm-brick-code bm-mono bm-tabular">{step.num}</span>
+            <span class="bm-brick-code bm-tabular">{step.num}</span>
             <span class="bm-brick-name">{step.brick}</span>
             <span class="bm-brick-role">{step.role}</span>
           </span>
@@ -222,29 +222,28 @@ Reality: Submit button is off-screen on mobile.`,
       ))}
     </div>
 
-    <div class="bm-connector-col" aria-hidden="true">
-      <svg class="bm-arrow-svg" viewBox="0 0 40 220" fill="none">
-        <path
-          data-bench-arrow
-          d="M2 28 C20 28, 16 110, 34 110"
-          stroke="var(--bm-red)"
-          stroke-width="2"
-          stroke-dasharray="4 4"
-        />
-        <path
-          d="M28 104 L36 110 L28 116"
-          stroke="var(--bm-red)"
-          stroke-width="2"
-          stroke-linecap="square"
-          fill="none"
-        />
-      </svg>
-    </div>
-
     <div class="bm-stage-col">
-      <div class="bm-stage-scenario">
-        <span class="bm-pill bm-pill-sky">TASK</span>
-        <span class="bm-stage-task-text">Fix a broken signup form without breaking mobile</span>
+      <div class="bm-snap-strip">
+        <div class="bm-iso-brick" data-bench-iso-brick>
+          <svg class="bm-iso-svg" width="36" height="26" viewBox="0 0 36 26" fill="none" aria-hidden="true">
+            <polygon points="4,9 14,3 34,3 24,9" fill="currentColor" opacity="0.22" stroke="var(--bm-keyline)" stroke-width="1.4" stroke-linejoin="round" />
+            <rect x="4" y="9" width="20" height="14" fill="currentColor" stroke="var(--bm-keyline)" stroke-width="1.4" />
+            <polygon points="24,9 34,3 34,17 24,23" fill="currentColor" opacity="0.72" stroke="var(--bm-keyline)" stroke-width="1.4" stroke-linejoin="round" />
+            <ellipse cx="14" cy="6" rx="3.2" ry="1.4" fill="var(--bm-sheet)" stroke="var(--bm-keyline)" stroke-width="1.2" />
+            <ellipse cx="23.5" cy="6" rx="3.2" ry="1.4" fill="var(--bm-sheet)" stroke="var(--bm-keyline)" stroke-width="1.2" />
+          </svg>
+          <span class="bm-iso-label" data-bench-active-brick>01 Router</span>
+        </div>
+
+        <svg class="bm-snap-arrow" width="30" height="14" viewBox="0 0 30 14" fill="none" aria-hidden="true">
+          <path d="M1 7H26" stroke="var(--bm-red)" stroke-width="1.8" stroke-dasharray="4 3" />
+          <path d="M21 2.5L27.5 7L21 11.5" stroke="var(--bm-red)" stroke-width="1.8" stroke-linecap="square" />
+        </svg>
+
+        <div class="bm-snap-slot">
+          <span class="bm-pill bm-pill-sky">TASK</span>
+          <span class="bm-stage-task-text">Fix broken signup form on mobile</span>
+        </div>
       </div>
 
       <div class="bm-stage-card">
@@ -260,23 +259,29 @@ Reality: Submit button is off-screen on mobile.`,
 
         <div class="bm-meter-block">
           <div class="bm-meter-head">
-            <span class="bm-mono bm-meter-label">Sample chat memory</span>
-            <span class="bm-mono bm-tabular bm-meter-val" data-bench-pct-label>{steps[0].guided.pctLabel} (sample)</span>
+            <span class="bm-meter-label">Sample chat memory</span>
+            <span class="bm-tabular bm-meter-val" data-bench-pct-label>{steps[0].guided.pctLabel} (sample)</span>
           </div>
           <div class="bm-meter-track">
             <div class="bm-meter-fill is-clean" data-bench-meter style={`width: ${steps[0].guided.pct}%`}></div>
           </div>
         </div>
 
-        <div class="bm-snippet-wrap">
-          <div class="bm-snippet-head">
-            <span class="bm-mono bm-snippet-label" data-bench-snippet-label>Plain SKILL.md rule</span>
-            <button type="button" class="bm-snippet-toggle" data-bench-raw-toggle aria-pressed="false">
-              Show raw log
-            </button>
+        <details class="bm-bench-peek" data-bench-peek>
+          <summary class="bm-bench-peek-summary">
+            <span class="bm-snippet-label" data-bench-snippet-label>Peek at <code>SKILL.md</code> rule</span>
+            <span class="bm-bench-peek-cta">Toggle rule / log</span>
+          </summary>
+          <div class="bm-bench-peek-body">
+            <div class="bm-snippet-head">
+              <span class="bm-small" data-bench-mode-caption>Plain SKILL.md rule</span>
+              <button type="button" class="bm-snippet-toggle" data-bench-raw-toggle aria-pressed="false">
+                Show raw log
+              </button>
+            </div>
+            <pre class="bm-code-plate bm-bench-code" data-bench-code><code>{steps[0].guided.skillSnippet}</code></pre>
           </div>
-          <pre class="bm-code-plate bm-bench-code" data-bench-code><code>{steps[0].guided.skillSnippet}</code></pre>
-        </div>
+        </details>
       </div>
     </div>
   </div>
@@ -293,7 +298,7 @@ Reality: Submit button is off-screen on mobile.`,
         Play all 4 steps
       </button>
     </div>
-    <span class="bm-mono bm-tabular bm-small" data-bench-counter>Step 1 of 4</span>
+    <span class="bm-tabular bm-small" data-bench-counter>Step 1 of 4</span>
   </div>
 
   <script type="application/json" data-bench-payload set:html={JSON.stringify(steps)} />
@@ -325,7 +330,8 @@ Reality: Submit button is off-screen on mobile.`,
     const brickBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bench-step]'));
 
     const stepLabelEl = root.querySelector<HTMLElement>('[data-bench-step-label]');
-    const arrowPath = root.querySelector<SVGPathElement>('[data-bench-arrow]');
+    const activeBrickEl = root.querySelector<HTMLElement>('[data-bench-active-brick]');
+    const isoBrickEl = root.querySelector<HTMLElement>('[data-bench-iso-brick]');
     const headingEl = root.querySelector<HTMLElement>('[data-bench-heading]');
     const summaryEl = root.querySelector<HTMLElement>('[data-bench-summary]');
     const calloutEl = root.querySelector<HTMLElement>('[data-bench-callout]');
@@ -333,15 +339,13 @@ Reality: Submit button is off-screen on mobile.`,
     const verdictEl = root.querySelector<HTMLElement>('[data-bench-verdict]');
     const pctLabelEl = root.querySelector<HTMLElement>('[data-bench-pct-label]');
     const meterEl = root.querySelector<HTMLElement>('[data-bench-meter]');
-    const snippetLabelEl = root.querySelector<HTMLElement>('[data-bench-snippet-label]');
+    const modeCaptionEl = root.querySelector<HTMLElement>('[data-bench-mode-caption]');
     const codeEl = root.querySelector<HTMLElement>('[data-bench-code] code');
     const rawToggleBtn = root.querySelector<HTMLButtonElement>('[data-bench-raw-toggle]');
     const prevBtn = root.querySelector<HTMLButtonElement>('[data-bench-prev]');
     const nextBtn = root.querySelector<HTMLButtonElement>('[data-bench-next]');
     const playBtn = root.querySelector<HTMLButtonElement>('[data-bench-play]');
     const counterEl = root.querySelector<HTMLElement>('[data-bench-counter]');
-
-    const brickY = [28, 84, 140, 194];
 
     function stopPlayback() {
       if (timer !== null) {
@@ -359,6 +363,8 @@ Reality: Submit button is off-screen on mobile.`,
       const data = mode === 'guided' ? step.guided : step.loose;
 
       if (stepLabelEl) stepLabelEl.textContent = `STEP ${step.num}`;
+      if (activeBrickEl) activeBrickEl.textContent = `${step.num} ${step.brick}`;
+      if (isoBrickEl) isoBrickEl.classList.toggle('is-loose', mode === 'loose');
       if (counterEl) counterEl.textContent = `Step ${stepIndex + 1} of ${steps.length}`;
       if (headingEl) headingEl.textContent = data.heading;
       if (summaryEl) summaryEl.textContent = data.summary;
@@ -383,8 +389,8 @@ Reality: Submit button is off-screen on mobile.`,
         );
       }
 
-      if (snippetLabelEl) {
-        snippetLabelEl.textContent = showRaw ? 'Observed terminal log' : 'Plain SKILL.md rule';
+      if (modeCaptionEl) {
+        modeCaptionEl.textContent = showRaw ? 'Observed terminal log' : 'Plain SKILL.md rule';
       }
       if (rawToggleBtn) {
         rawToggleBtn.setAttribute('aria-pressed', String(showRaw));
@@ -407,11 +413,6 @@ Reality: Submit button is off-screen on mobile.`,
         btn.classList.toggle('is-past', isPast);
         btn.classList.toggle('is-loose', mode === 'loose');
       });
-
-      if (arrowPath) {
-        const startY = brickY[stepIndex] ?? 28;
-        arrowPath.setAttribute('d', `M2 ${startY} C20 ${startY}, 16 110, 34 110`);
-      }
 
       if (prevBtn) prevBtn.disabled = stepIndex === 0;
       if (nextBtn) nextBtn.disabled = stepIndex === steps.length - 1;
@@ -512,24 +513,26 @@ Reality: Submit button is off-screen on mobile.`,
   }
 
   .bm-step-num {
-    font-size: 1.125rem;
+    font-family: var(--bm-font-display);
+    font-size: 1.75rem;
     font-weight: 800;
+    line-height: 0.95;
     color: var(--bm-ink);
     letter-spacing: 0.02em;
   }
 
   .bm-bench-body {
     display: grid;
-    grid-template-columns: 158px 36px minmax(0, 1fr);
-    align-items: stretch;
+    grid-template-columns: 156px minmax(0, 1fr);
+    align-items: start;
     padding: 16px;
-    gap: 4px;
+    gap: 18px;
   }
 
   .bm-brick-col {
     display: grid;
-    gap: 10px;
-    align-content: center;
+    gap: 9px;
+    align-content: start;
   }
 
   .bm-brick-btn {
@@ -541,7 +544,7 @@ Reality: Submit button is off-screen on mobile.`,
     cursor: pointer;
     display: block;
     width: 100%;
-    transition: transform var(--bm-fast) var(--bm-ease), opacity var(--bm-fast) var(--bm-ease);
+    transition: transform var(--bm-fast) var(--bm-ease);
   }
 
   .bm-brick-btn:hover {
@@ -578,8 +581,10 @@ Reality: Submit button is off-screen on mobile.`,
   }
 
   .bm-brick-code {
-    font-size: 0.72rem;
-    font-weight: 700;
+    font-family: var(--bm-font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1;
     color: var(--bm-muted);
   }
 
@@ -596,7 +601,6 @@ Reality: Submit button is off-screen on mobile.`,
     line-height: 1.2;
   }
 
-  /* Prior bricks ghosted like assembly booklet steps */
   .bm-brick-btn.is-past .bm-brick-studs span,
   .bm-brick-btn.is-past .bm-brick-face {
     background: var(--bm-sheet-tint);
@@ -609,7 +613,6 @@ Reality: Submit button is off-screen on mobile.`,
     color: var(--bm-ghost-ink);
   }
 
-  /* Active brick snaps in bright brick-red */
   .bm-brick-btn.is-active .bm-brick-studs span,
   .bm-brick-btn.is-active .bm-brick-face {
     background: var(--bm-red);
@@ -622,7 +625,6 @@ Reality: Submit button is off-screen on mobile.`,
     color: oklch(96% 0.015 30);
   }
 
-  /* Loose prompt mode turns active brick into warning outline */
   .bm-brick-btn.is-active.is-loose .bm-brick-studs span,
   .bm-brick-btn.is-active.is-loose .bm-brick-face {
     background: var(--bm-yellow);
@@ -634,45 +636,74 @@ Reality: Submit button is off-screen on mobile.`,
     color: var(--bm-body);
   }
 
-  .bm-connector-col {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .bm-arrow-svg {
-    width: 36px;
-    height: 220px;
-  }
-
   .bm-stage-col {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     align-content: start;
     min-width: 0;
   }
 
-  .bm-stage-scenario {
+  .bm-snap-strip {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--bm-sheet-tint);
+    border: 1px solid var(--bm-line-strong);
+    border-radius: var(--bm-radius-sm);
+  }
+
+  .bm-iso-brick {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    color: var(--bm-red);
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+
+  .bm-iso-brick.is-loose {
+    color: var(--bm-yellow);
+  }
+
+  .bm-iso-label {
+    color: var(--bm-ink);
+  }
+
+  .bm-snap-arrow {
+    flex-shrink: 0;
+  }
+
+  .bm-snap-slot {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-size: 0.84rem;
+    gap: 7px;
+    min-width: 0;
+    font-size: 0.82rem;
     font-weight: 600;
+    line-height: 1.3;
     color: var(--bm-ink);
+  }
+
+  .bm-snap-slot .bm-pill {
+    flex-shrink: 0;
+  }
+
+  .bm-stage-task-text {
+    min-width: 0;
   }
 
   .bm-stage-card {
     display: grid;
     gap: 12px;
-    padding-top: 8px;
-    border-top: 1px solid var(--bm-line);
     min-width: 0;
   }
 
   .bm-stage-heading {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.08rem;
     font-weight: 800;
     line-height: 1.25;
     color: var(--bm-ink);
@@ -680,8 +711,8 @@ Reality: Submit button is off-screen on mobile.`,
 
   .bm-stage-summary {
     margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.52;
+    font-size: 0.92rem;
+    line-height: 1.54;
     color: var(--bm-body);
   }
 
@@ -689,9 +720,9 @@ Reality: Submit button is off-screen on mobile.`,
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    padding: 8px 11px;
+    padding: 9px 12px;
     border-radius: var(--bm-radius-xs);
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     font-weight: 600;
     line-height: 1.4;
   }
@@ -723,11 +754,12 @@ Reality: Submit button is off-screen on mobile.`,
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 0.76rem;
+    font-size: 0.8rem;
   }
 
   .bm-meter-label {
     color: var(--bm-muted);
+    font-weight: 600;
   }
 
   .bm-meter-val {
@@ -757,10 +789,42 @@ Reality: Submit button is off-screen on mobile.`,
     background: var(--bm-red);
   }
 
-  .bm-snippet-wrap {
+  .bm-bench-peek {
+    border: 1px solid var(--bm-line-strong);
+    border-radius: var(--bm-radius-xs);
+    background: var(--bm-sheet-tint);
+    overflow: hidden;
+  }
+
+  .bm-bench-peek-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--bm-ink);
+    list-style: none;
+  }
+
+  .bm-bench-peek-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .bm-bench-peek-cta {
+    font-size: 0.76rem;
+    color: var(--bm-sky-ink);
+    font-weight: 600;
+  }
+
+  .bm-bench-peek-body {
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--bm-line);
+    background: var(--bm-sheet);
     display: grid;
-    gap: 6px;
-    min-width: 0;
+    gap: 8px;
   }
 
   .bm-snippet-head {
@@ -770,21 +834,15 @@ Reality: Submit button is off-screen on mobile.`,
     gap: 8px;
   }
 
-  .bm-snippet-label {
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: var(--bm-muted);
-  }
-
   .bm-snippet-toggle {
     appearance: none;
     background: transparent;
     border: 1px solid var(--bm-line-strong);
     border-radius: var(--bm-radius-xs);
     padding: 2px 8px;
-    font-family: var(--bm-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-family: var(--bm-font);
+    font-size: 0.75rem;
+    font-weight: 700;
     color: var(--bm-sky-ink);
     cursor: pointer;
   }
@@ -797,6 +855,8 @@ Reality: Submit button is off-screen on mobile.`,
     padding: 10px 12px;
     font-size: 0.76rem;
     line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   .bm-bench-foot {
@@ -830,7 +890,7 @@ Reality: Submit button is off-screen on mobile.`,
 
     .bm-bench-body {
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 12px;
       padding: 12px;
     }
 
@@ -841,10 +901,6 @@ Reality: Submit button is off-screen on mobile.`,
 
     .bm-brick-face {
       padding: 6px 8px;
-    }
-
-    .bm-connector-col {
-      display: none;
     }
   }
 
@@ -859,6 +915,15 @@ Reality: Submit button is off-screen on mobile.`,
 
     .bm-brick-studs span {
       height: 4px;
+    }
+
+    .bm-snap-strip {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .bm-snap-arrow {
+      display: none;
     }
   }
 </style>

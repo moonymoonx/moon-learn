@@ -57,7 +57,7 @@ const quickSteps = [
       <div class="bm-quick-grid">
         {quickSteps.map((step) => (
           <article class="bm-quick-col">
-            <h3><span class="bm-mono bm-quick-num">{step.num}</span> {step.title}</h3>
+            <h3><span class="bm-tabular bm-quick-num">{step.num}</span> {step.title}</h3>
             <p class="bm-small">{step.detail}</p>
             <div class="bm-quick-cmd-row">
               <code class="bm-quick-cmd">{step.cmd}</code>
@@ -166,9 +166,12 @@ const quickSteps = [
   }
 
   .bm-quick-num {
+    font-family: var(--bm-font-display);
     color: var(--bm-red);
-    font-size: 0.86rem;
-    margin-right: 4px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-right: 5px;
   }
 
   .bm-quick-cmd-row {

@@ -7,29 +7,51 @@ export interface Props {
 }
 
 const { lines, zones } = Astro.props;
+const maxLine = lines.length;
+
+function clampedEnd(zone: PstackXRayZone): number {
+  return Math.min(zone.endLine, maxLine);
+}
+
+function plainZoneLabel(zone: PstackXRayZone): string {
+  if (zone.label.toLowerCase().includes('frontmatter')) {
+    return 'Skill header card (Frontmatter)';
+  }
+  return zone.label.replace(/,\s*lines\s+\d+\s+to\s+\d+$/i, '');
+}
+
+function plainZoneSummary(zone: PstackXRayZone): string {
+  if (zone.label.toLowerCase().includes('frontmatter')) {
+    return 'Every skill file starts with a tiny header block between two --- dashes (called "frontmatter"). It gives the skill a name, tells the AI when to open it, and sets disable-model-invocation: true so it only runs when you type /poteto-mode.';
+  }
+  return zone.summary;
+}
 
 function sliceExcerpt(startLine: number, endLine: number): PstackModeLine[] {
-  return lines.filter((line) => line.lineNumber >= startLine && line.lineNumber <= endLine);
+  return lines.filter((line) => line.lineNumber >= startLine && line.lineNumber <= Math.min(endLine, maxLine));
 }
 ---
 
 <div class="bm-xray" data-mode-xray>
   <div class="bm-xray-top">
     <div class="bm-xray-zones" role="tablist" aria-label="Sections inside poteto-mode/SKILL.md" data-xray-tablist>
-      {zones.map((zone, idx) => (
-        <button
-          type="button"
-          class={`bm-xray-chip${idx === 0 ? ' is-active' : ''}`}
-          role="tab"
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          data-xray-zone={zone.id}
-          data-start={zone.startLine}
-          data-end={zone.endLine}
-        >
-          <span class="bm-mono bm-tabular bm-chip-lines">L{zone.startLine}–{zone.endLine}</span>
-          <span>{zone.label}</span>
-        </button>
-      ))}
+      {zones.map((zone, idx) => {
+        const end = clampedEnd(zone);
+        return (
+          <button
+            type="button"
+            class={`bm-xray-chip${idx === 0 ? ' is-active' : ''}`}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-xray-zone={zone.id}
+            data-start={zone.startLine}
+            data-end={end}
+          >
+            <span class="bm-mono bm-tabular bm-chip-lines">L{zone.startLine}–{end}</span>
+            <span>{plainZoneLabel(zone)}</span>
+          </button>
+        );
+      })}
     </div>
 
     <button type="button" class="bm-btn bm-btn-secondary bm-btn-sm" data-xray-full-toggle aria-pressed="false">
@@ -39,27 +61,30 @@ function sliceExcerpt(startLine: number, endLine: number): PstackModeLine[] {
 
   <div class="bm-xray-grid">
     <div class="bm-xray-guide">
-      {zones.map((zone, idx) => (
-        <div class="bm-xray-note" data-xray-note={zone.id} hidden={idx !== 0}>
-          <div class="bm-xray-note-head">
-            <h3>{zone.label}</h3>
-            <span class="bm-pill bm-pill-yellow bm-tabular">Lines {zone.startLine}–{zone.endLine}</span>
-          </div>
+      {zones.map((zone, idx) => {
+        const end = clampedEnd(zone);
+        return (
+          <div class="bm-xray-note" data-xray-note={zone.id} hidden={idx !== 0}>
+            <div class="bm-xray-note-head">
+              <h3>{plainZoneLabel(zone)}</h3>
+              <span class="bm-pill bm-pill-yellow bm-tabular">Lines {zone.startLine}–{end}</span>
+            </div>
 
-          <p class="bm-copy">{zone.summary}</p>
+            <p class="bm-copy">{plainZoneSummary(zone)}</p>
 
           <div class="bm-xray-callouts">
             <div class="bm-xray-box">
               <p class="bm-xray-box-label">Why this section exists</p>
               <p class="bm-small">{zone.whyPotetoDoesIt}</p>
             </div>
-            <div class="bm-xray-box bm-xray-box-lesson">
-              <p class="bm-xray-box-label">Copy this pattern in your own skill</p>
-              <p class="bm-small">{zone.lessonForYourSkills}</p>
+              <div class="bm-xray-box bm-xray-box-lesson">
+                <p class="bm-xray-box-label">Copy this pattern in your own skill</p>
+                <p class="bm-small">{zone.lessonForYourSkills}</p>
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
 
     <div class="bm-xray-code-pane">
